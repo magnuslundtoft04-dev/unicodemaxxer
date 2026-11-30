@@ -9,7 +9,9 @@ import { toMathML } from './render'
 import { displayNodes, finalNodes, typeAll } from './word'
 
 const CHAR_NORMALIZE: Record<string, string> = {
-  '-': '−', '*': '∗', '·': '⋅', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
+  '-': '−', '*': '∗', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
+  // multiplication is officially * here; \cdot (⋅) and · count as the same
+  '⋅': '∗', '·': '∗',
 }
 
 function ch(s: string) {

@@ -57,6 +57,20 @@ export function caretBox(field: Element, pos: number, textLength: number): Caret
   return at(math.getBoundingClientRect().left, math.getBoundingClientRect())
 }
 
+/** The symbol nearest to (x, y): its text range, or null. */
+export function symbolAt(field: Element, x: number, y: number): [number, number] | null {
+  const math = field.querySelector('math')
+  if (!math) return null
+  let best: Sym | null = null
+  let bestD = Infinity
+  for (const s of symbols(math)) {
+    const dx = x < s.r.left ? s.r.left - x : x > s.r.right ? x - s.r.right : 0
+    const dy = y < s.r.top ? s.r.top - y : y > s.r.bottom ? y - s.r.bottom : 0
+    if (dx + dy * 2 < bestD) { bestD = dx + dy * 2; best = s }
+  }
+  return best && best.b > best.a ? [best.a, best.b] : null
+}
+
 /** Which text position a click at (x, y) means. */
 export function posFromPoint(field: Element, x: number, y: number, textLength: number): number {
   const math = field.querySelector('math')

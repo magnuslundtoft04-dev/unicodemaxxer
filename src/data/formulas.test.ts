@@ -22,6 +22,9 @@ describe('formula bank', () => {
     expect(typingScore(f.src)).toBeGreaterThanOrEqual(2)
   })
 
+  it('writes multiplication as * (not \\cdot)', () => {
+    for (const f of FORMULAS) expect(f.src).not.toMatch(/\\cdot(?![A-Za-z])/)
+  })
   it('has no duplicates', () => {
     const keys = FORMULAS.map((f) => canonical(f.src))
     const dupes = keys.filter((k, i) => keys.indexOf(k) !== i)

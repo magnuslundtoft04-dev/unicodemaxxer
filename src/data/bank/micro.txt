@@ -9,11 +9,11 @@
 # --- elasticities ---
 price elasticity of demand: \varepsilon=(\Delta Q/Q)/(\Delta p/p)
 price elasticity, rewritten: \varepsilon=(\Delta Q/\Delta p)(p/Q)
-point elasticity: \varepsilon=\partial Q/\partial p\cdot p/Q
+point elasticity: \varepsilon=\partial Q/\partial p*p/Q
 elasticity of a linear demand curve: \varepsilon=-b p/Q
 constant-elasticity demand: Q=Ap^\varepsilon
 income elasticity: \xi=(\Delta Q/Q)/(\Delta Y/Y)
-income elasticity, derivative: \xi=\partial Q/\partial Y\cdot Y/Q
+income elasticity, derivative: \xi=\partial Q/\partial Y*Y/Q
 cross-price elasticity: \varepsilon_(Q,p_o)=(\Delta Q/Q)/(\Delta p_o/p_o)
 elasticity of supply: \eta=(\Delta Q/Q)/(\Delta p/p)
 tax incidence on consumers: \Delta p/\Delta \tau=\eta/(\eta-\varepsilon)
@@ -76,8 +76,7 @@ stackelberg leader: q_1=(a-m)/(2b)
 stackelberg follower: q_2=(a-m)/(4b)
 
 # --- factor markets and capital ---
-marginal revenue product of labour: MRP_L=MR\cdot MP_L
-competitive labour demand: w=p\cdot MP_L
+marginal revenue product of labour: MRP_L=MR*MP_L
 present value: PV=f/(1+i)^t
 present value of a payment stream: PV=f/(1+i)+f/(1+i)^2+\cdots+f/(1+i)^t
 net present value: NPV=\sum_(t=0)^T (R_t-C_t)/(1+i)^t

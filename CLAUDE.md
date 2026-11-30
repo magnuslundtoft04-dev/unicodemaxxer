@@ -76,7 +76,12 @@ a box it turns the thing back into typed text.
 A third marker, `BB`, goes after a closing bracket once Word has built it, so
 only the first space after `)` is eaten. Spaces Word keeps are shown (thin
 space, like Word) and can be selected and deleted. Selection works with the
-mouse, Shift+arrows and Ctrl+A.
+mouse, Shift+arrows, Ctrl+A and double-click (a word or number). Ctrl+Z /
+Ctrl+Y undo and redo; the first Ctrl+Z after a build-up gives back the
+typed text, like Word.
+
+Multiplication is written `*` in the formula bank (shown as ∗, like Word);
+`\cdot` and `·` are accepted as the same when you type.
 
 **Word is the reference, nothing extra.** Rules come from Word's math engine
 (Murray Sargent's UnicodeMathML grammar and its reference tests). The

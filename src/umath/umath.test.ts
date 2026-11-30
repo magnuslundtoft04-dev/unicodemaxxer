@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canonical, canonicalLive as live, matches, renderLive, renderWord } from './compare'
 import { SC, SO } from './parse'
-import { applyInput, backspace, moveCaret, moveVertical, typeAll, typeChar, type Edit } from './word'
+import { applyInput, backspace, moveCaret, moveVertical, typeAll, typeChar, wordAt, type Edit } from './word'
 
 describe('canonical form', () => {
   it('builds fractions from operand runs', () => {
@@ -374,5 +374,41 @@ describe('quotes and spaces, like in Word', () => {
     let e: Edit = { s: typeAll('a   '), p: typeAll('a   ').length }
     e = backspace(e) ?? applyInput(e, e.s.slice(0, -1), e.p - 1)
     expect(renderLive(e.s).split('<mspace').length - 1).toBe(2)
+  })
+})
+
+describe('moving like Word, part 2', () => {
+  it('up/down goes between subscript and superscript', () => {
+    let e = type({ s: '', p: 0 }, 'x_i^2 ')
+    // caret into the subscript: from the end, left until inside "i"
+    let p = e.s.indexOf('i') + 1
+    p = moveVertical(e.s, p, -1)! // up to the superscript
+    e = type({ s: e.s, p }, '3')
+    expect(show(e)).toBe('S{x}{i}{23}')
+    p = moveVertical(e.s, e.p, 1)! // and down again
+    e = type({ s: e.s, p }, 'j')
+    expect(show(e)).toBe('S{x}{ij}{23}')
+  })
+
+  it('double-click picks the word or number', () => {
+    const s = typeAll('MU_x=12+ab')
+    const on = (ch: string) => s.slice(...wordAt(s, s.indexOf(ch), s.indexOf(ch) + 1))
+    expect(on('2')).toBe('12')
+    expect(on('b')).toBe('ab')
+    expect(on('+')).toBe('+')
+  })
+})
+
+describe('multiplication is *', () => {
+  it('accepts \\cdot and · for *', () => {
+    expect(matches(typeAll('w=p\\cdot MP_L'), 'w=p*MP_L')).toBe(true)
+    expect(matches(typeAll('w=p·MP_L'), 'w=p*MP_L')).toBe(true)
+    expect(matches(typeAll('w=p*MP_L'), 'w=p*MP_L')).toBe(true)
+    expect(matches(typeAll('w=pMP_L'), 'w=p*MP_L')).toBe(false)
+  })
+
+  it('shows * as Word does (∗) and leaves \\cdots alone', () => {
+    expect(renderWord('a*b')).toContain('∗')
+    expect(canonical('a+\\cdots')).toBe('a+⋯')
   })
 })

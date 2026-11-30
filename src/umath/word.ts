@@ -202,7 +202,7 @@ export function typeAll(typed: string): string {
 }
 
 /** Remove box markers that lost their partner (after deleting a selection). */
-function tidy(s: string): string {
+export function tidy(s: string): string {
   const drop = new Set<number>()
   const stack: number[] = []
   for (let k = 0; k < s.length; k++) {
@@ -306,11 +306,19 @@ function enclosingBox(s: string, p: number): number {
   return -1
 }
 
-/** Up/down between numerator and denominator. Returns null if not in a fraction. */
+/** Up/down between numerator and denominator, or subscript and superscript. Null if neither. */
 export function moveVertical(s: string, p: number, dir: 1 | -1): number | null {
   for (let k = enclosingBox(s, p); k >= 0; k = enclosingBox(s, k)) {
     const end = matchingClose(s, k)
     const offset = p - (k + 1)
+    // subscript ↔ superscript of the same thing (x_i^2)
+    if (dir === -1 && s[k - 1] === '_' && s[end + 1] === '^' && s[end + 2] === SO) {
+      return Math.min(end + 3 + Math.max(0, offset), matchingClose(s, end + 2))
+    }
+    if (dir === 1 && s[k - 1] === '^' && s[k - 2] === SC) {
+      const sub = matchingOpen(s, k - 2)
+      if (s[sub - 1] === '_') return Math.min(sub + 1 + Math.max(0, offset), k - 2)
+    }
     if (dir === 1 && (s[end + 1] === '/' || s[end + 1] === '¦') && s[end + 2] === SO) {
       const den = end + 2
       return Math.min(den + 1 + Math.max(0, offset), matchingClose(s, den))
@@ -386,4 +394,13 @@ export function displayNodes(text: string): Node[] {
 export function finalNodes(text: string): Node[] {
   const done = text.replace(/\\([A-Za-z]+)/g, (m, w: string) => CONTROL_WORDS[w] ?? m)
   return parseText(done)
+}
+
+/** Double-click on the symbol typed at a … b-1: its whole word or number, or just it. */
+export function wordAt(s: string, a: number, b: number): [number, number] {
+  const isWord = (c: string | undefined) => !!c && /[\p{L}\p{N}\u0300-\u036f\u20d0-\u20ff]/u.test(c)
+  if (!Array.from(s.slice(a, b)).every(isWord)) return [a, b]
+  while (isWord(s[a - 1])) a--
+  while (isWord(s[b])) b++
+  return [a, b]
 }

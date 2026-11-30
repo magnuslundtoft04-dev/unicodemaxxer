@@ -4,10 +4,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
 import { matches, renderLive, renderWord } from '../umath/compare'
-import { applyInput, backspace, deleteForward, moveCaret, moveVertical, snapCaret, type Edit } from '../umath/word'
+import { applyInput, backspace, deleteForward, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { MathView } from './MathView'
-import { caretBox, posFromPoint, selectionRects, type CaretBox, type SelRect } from './caret'
+import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
+
+type Snap = { s: string; a: number; c: number } // text, selection anchor, caret
 
 interface Props {
   formulas: Formula[]
@@ -35,6 +37,11 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [caretAt, setCaretAt] = useState<CaretBox | null>(null)
   const [selRects, setSelRects] = useState<SelRect[]>([])
   const dragging = useRef(false)
+  // undo / redo (Ctrl+Z, Ctrl+Y), like Word: the first Ctrl+Z after a
+  // build-up gives back what you typed, before Word built it
+  const past = useRef<Snap[]>([])
+  const future = useRef<Snap[]>([])
+  const lastWasTyping = useRef(false)
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
@@ -80,8 +87,35 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   }, [live, caret, anchor, input, selStart, selEnd])
 
   function edit(e: Edit) {
+    if (e.s !== input) remember()
     select(e.p, e.p)
     if (e.s !== input) change(e.s, e.p)
+  }
+
+  // save the state before a change; letters typed in a row are one undo step
+  function remember(unbuilt?: Snap, typing = false) {
+    if (!(typing && lastWasTyping.current)) past.current.push({ s: input, a: anchor, c: caret })
+    if (unbuilt && unbuilt.s !== input) past.current.push(unbuilt)
+    if (past.current.length > 300) past.current.splice(0, past.current.length - 300)
+    future.current = []
+    lastWasTyping.current = typing
+  }
+
+  function undoRedo(from: React.MutableRefObject<Snap[]>, to: React.MutableRefObject<Snap[]>) {
+    const snap = from.current.pop()
+    if (!snap) return
+    to.current.push({ s: input, a: anchor, c: caret })
+    lastWasTyping.current = false
+    setInput(snap.s)
+    select(snap.a, snap.c)
+  }
+
+  function onDoubleClick(e: React.MouseEvent) {
+    if (!fieldRef.current || !input) return
+    const hit = symbolAt(fieldRef.current, e.clientX, e.clientY)
+    if (!hit) return
+    const [a, b] = wordAt(input, hit[0], hit[1])
+    select(a, b)
   }
 
   function pointAt(e: { clientX: number; clientY: number }) {
@@ -133,6 +167,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     setIdx((i) => i + 1)
     setInput('')
     select(0, 0)
+    past.current = []
+    future.current = []
     setPeeked(false)
     if (skip) {
       const r = { ...result, skipped: result.skipped + 1 }
@@ -144,7 +180,10 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   // the browser changed the hidden input: redo it the Word way
   function onChange(el: HTMLInputElement) {
     if (flash || done.current) return
-    const e = applyInput({ s: input, p: selStart }, el.value, el.selectionEnd ?? el.value.length)
+    const caretAfter = el.selectionEnd ?? el.value.length
+    const e = applyInput({ s: input, p: selStart }, el.value, caretAfter)
+    const typed = e.s === el.value && e.s.length === input.length + 1 && selStart === selEnd && /[\p{L}\p{N}]/u.test(e.s[e.p - 1] ?? '')
+    remember(e.s !== el.value ? { s: tidy(el.value), a: caretAfter, c: caretAfter } : undefined, typed)
     change(e.s, e.p)
   }
 
@@ -174,7 +213,12 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     const mods = e.ctrlKey || e.metaKey || e.altKey
     const collapsed = selStart === selEnd
     const arrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
-    if (!mods && arrow) {
+    const z = e.key === 'z' || e.key === 'Z'
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (z || e.key === 'y' || e.key === 'Y')) {
+      e.preventDefault()
+      if (z && !e.shiftKey) undoRedo(past, future)
+      else undoRedo(future, past)
+    } else if (!mods && arrow) {
       e.preventDefault()
       const dir = e.key === 'ArrowLeft' ? -1 : 1
       if (e.shiftKey) select(anchor, moveCaret(input, caret, dir)) // grow the selection
@@ -224,7 +268,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
       {/* The real input is invisible; what you see is the equation as Word
           would show it right now, built up on space, = , + and so on. */}
-      <label ref={fieldRef} className={'answer' + (flash ? ' ok' : '')} onMouseDown={onMouseDown}>
+      <label ref={fieldRef} className={'answer' + (flash ? ' ok' : '')} onMouseDown={onMouseDown} onDoubleClick={onDoubleClick}>
         <input
           ref={inputRef}
           value={input}
