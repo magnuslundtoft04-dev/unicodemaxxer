@@ -3,8 +3,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
-import { matches, renderLive, renderWord } from '../umath/compare'
-import { applyInput, backspace, deleteForward, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
+import { isDone, renderLive, renderWord } from '../umath/compare'
+import { applyInput, backspace, buildAll, deleteForward, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { MathView } from './MathView'
 import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
@@ -192,7 +192,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     if (!startedAt && value) setStartedAt(Date.now())
     setInput(value)
     select(p, p)
-    if (matches(value, formula.src)) {
+    if (isDone(value, formula.src)) {
       const r = {
         ...result,
         solved: result.solved + 1,
@@ -245,6 +245,14 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       e.preventDefault()
       if (!duration) finish(result)
       else if (allowRestart) onRestart?.()
+    } else if (e.key === 'Enter' && !e.shiftKey && !mods) {
+      // Enter = done: build it all up, like leaving the equation in Word
+      e.preventDefault()
+      const built = buildAll(input)
+      if (built !== input) {
+        remember()
+        change(built, built.length)
+      }
     } else if (e.key === 'Enter' && e.shiftKey) {
       e.preventDefault()
       setPeeked(true)
@@ -311,7 +319,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       )}
 
       <div className="keys hint">
-        tab = skip · shift+enter = show answer{allowRestart || !duration ? ` · esc = ${duration ? 'restart' : 'stop'}` : ''}
+        enter = done · tab = skip · shift+enter = show answer{allowRestart || !duration ? ` · esc = ${duration ? 'restart' : 'stop'}` : ''}
       </div>
     </div>
   )

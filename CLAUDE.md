@@ -88,7 +88,14 @@ Multiplication is written `*` in the formula bank (shown as ∗, like Word);
 "Word's own reference cases" block in `umath.test.ts` is taken from those
 tests – if you change behaviour, check it against that, not against taste.
 
-`canonical()` takes the finished equation (as if you pressed space at the end)
+**An answer counts only when it is done:** the field must look exactly like
+the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
+unfinished `\mu` or an empty box is not done. Space/operators build like in
+Word; **Enter** builds everything at once, like leaving the equation in Word.
+\epsilon/\varepsilon, \phi/\varphi, | and \mid count as the same (same
+symbol on the syllabus), and \cdot counts as *.
+
+`canonical()` takes the finished equation (as if you pressed Enter at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,
 n-ary). Two inputs match if their structures match – so `x_i^2` equals `x^2_i`,
 `▒` after `\sum` is optional. When you change the parser, add a test in

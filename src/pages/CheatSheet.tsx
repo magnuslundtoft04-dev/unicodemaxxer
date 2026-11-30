@@ -56,7 +56,9 @@ export function CheatSheet() {
       <h2>how to type it in word</h2>
       <p>
         In Word, press <kbd>Alt</kbd>+<kbd>=</kbd> to start an equation, type the stuff on the left, and Word builds
-        it up when you hit space. That's exactly what you practise here.
+        it up when you hit space (or an operator like <code>=</code>). That's exactly what you practise here: an
+        answer counts when it looks exactly like the formula, all built up. <kbd>Enter</kbd> builds up the rest at
+        once, like leaving the equation in Word.
       </p>
       <p>
         One gotcha: the space after a control word like <code>\alpha</code> gets eaten when Word converts it. So{' '}

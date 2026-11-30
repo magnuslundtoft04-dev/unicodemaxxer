@@ -72,6 +72,16 @@ export function matches(text: string, targetTyped: string): boolean {
   return canonicalText(text) === canonical(targetTyped)
 }
 
+/**
+ * Is the answer done? Only when the field looks exactly like the target – all
+ * of it built up, as Word shows it. "1/n" still as text, an unfinished \mu or
+ * an empty box is not done yet (press space, an operator, or Enter).
+ */
+export function isDone(text: string, targetTyped: string): boolean {
+  if (!text.trim()) return false
+  return seq(displayNodes(text)) === canonical(targetTyped)
+}
+
 /** Structure of what Word shows right now after typing this (for tests). */
 export function canonicalLive(typed: string): string {
   return seq(displayNodes(typeAll(typed)))

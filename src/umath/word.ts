@@ -404,3 +404,11 @@ export function wordAt(s: string, a: number, b: number): [number, number] {
   while (isWord(s[b])) b++
   return [a, b]
 }
+
+/**
+ * Enter: like leaving the equation in Word, everything is built up at once
+ * (unfinished control words included).
+ */
+export function buildAll(text: string): string {
+  return serialize(finalNodes(text))
+}

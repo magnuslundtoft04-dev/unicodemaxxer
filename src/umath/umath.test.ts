@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { canonical, canonicalLive as live, matches, renderLive, renderWord } from './compare'
+import { canonical, canonicalLive as live, isDone, matches, renderLive, renderWord } from './compare'
 import { SC, SO } from './parse'
-import { applyInput, backspace, moveCaret, moveVertical, typeAll, typeChar, wordAt, type Edit } from './word'
+import { applyInput, backspace, buildAll, moveCaret, moveVertical, typeAll, typeChar, wordAt, type Edit } from './word'
 
 describe('canonical form', () => {
   it('builds fractions from operand runs', () => {
@@ -450,5 +450,31 @@ describe('signs', () => {
     expect(renderWord('(-b)')).toContain('form="prefix"')
     expect(renderWord('a-b')).not.toContain('form="prefix"')
     expect(renderWord('(a)-b')).not.toContain('form="prefix"')
+  })
+})
+
+describe('an answer counts only when it is done (looks exactly like the formula)', () => {
+  it('not while part of it is still typed text', () => {
+    expect(isDone(typeAll('1/n'), '1/n')).toBe(false)
+    expect(isDone(typeAll('1/n '), '1/n')).toBe(true)
+    expect(isDone(typeAll('x_i'), 'x_i')).toBe(false)
+    expect(isDone(typeAll('x_i '), 'x_i')).toBe(true)
+    expect(isDone(typeAll('E(X)=\\mu'), 'E(X)=\\mu')).toBe(false) // \mu not finished
+    expect(isDone(typeAll('E(X)=\\mu '), 'E(X)=\\mu')).toBe(true)
+    expect(isDone(typeAll('1/ '), '1/n')).toBe(false) // empty box
+  })
+
+  it('a control word space alone does not build – like Word you need another key', () => {
+    expect(isDone(typeAll('z=(x-\\mu)/\\sigma '), 'z=(x-\\mu)/\\sigma')).toBe(false)
+    expect(isDone(typeAll('z=(x-\\mu)/\\sigma  '), 'z=(x-\\mu)/\\sigma')).toBe(true)
+  })
+
+  it('Enter builds everything up at once', () => {
+    expect(isDone(buildAll(typeAll('z=(x-\\mu)/\\sigma')), 'z=(x-\\mu)/\\sigma')).toBe(true)
+    expect(isDone(buildAll(typeAll('1/n')), '1/n')).toBe(true)
+  })
+
+  it('things with nothing to build are done right away', () => {
+    expect(isDone(typeAll('P(A)+P(B)'), 'P(A)+P(B)')).toBe(true)
   })
 })

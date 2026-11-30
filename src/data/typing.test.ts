@@ -1,8 +1,8 @@
 // Every formula in the bank must be typeable in the ways people really type.
 import { describe, expect, it } from 'vitest'
 import { FORMULAS } from './formulas'
-import { matches, renderLive } from '../umath/compare'
-import { applyInput, backspace, typeChar, type Edit } from '../umath/word'
+import { isDone, matches, renderLive } from '../umath/compare'
+import { applyInput, backspace, buildAll, typeChar, type Edit } from '../umath/word'
 
 // type key by key through the answer field's logic, like the browser does
 function keys(typed: string, start: Edit = { s: '', p: 0 }): Edit {
@@ -34,6 +34,16 @@ describe.each(FORMULAS.map((f) => [f.src, f]))('%s', (src) => {
     e = press(e, 'Backspace')
     e = keys(src.slice(half), e)
     expect(matches(e.s, src)).toBe(true)
+  })
+
+  it('is done after Enter (everything built, looks exactly like the target)', () => {
+    expect(isDone(buildAll(keys(src).s), src)).toBe(true)
+  })
+
+  it('is done after typing it and then spaces until it is built', () => {
+    let e = keys(src)
+    for (let k = 0; k < 3 && !isDone(e.s, src); k++) e = typeChar(e, ' ')
+    expect(isDone(e.s, src)).toBe(true)
   })
 
   it('with a space at the end', () => {
