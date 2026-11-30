@@ -162,7 +162,8 @@ function Figure({ c, color, top, letter }: { c: number; color: string; top: bool
   const hip: P = { x: CX + sway, y: y(c + 2.3) }
   const chest: P = { x: CX + sway * 0.4, y: y(c + 3.95) }
   const headY = chest.y - 4 - 3 - HEAD
-  const shR: P = { x: chest.x + TORSO_W / 2 - 3, y: chest.y }, shL: P = { x: chest.x - TORSO_W / 2 + 3, y: chest.y }
+  // shoulders sit on the outer edge of the torso, so the arms come out from the sides
+  const shR: P = { x: chest.x + TORSO_W / 2 - 1, y: chest.y + 2 }, shL: P = { x: chest.x - TORSO_W / 2 + 1, y: chest.y + 2 }
   const hpR: P = { x: hip.x + 4.5, y: hip.y }, hpL: P = { x: hip.x - 4.5, y: hip.y }
   // hands grip the rails, feet stand on the rungs near them
   const handX = top ? 16 : RAIL - 4
@@ -249,16 +250,17 @@ export function Ladders({ climbers }: { climbers: Climber[] }) {
 function Standing({ color, up, letter }: { color: string; up: boolean; letter: string }) {
   const hip: P = { x: 0, y: -27 }
   const chest: P = { x: 0, y: -55 }
-  const sh = TORSO_W / 2 - 3
-  const hands: [P, P] = up ? [{ x: 15, y: -84 }, { x: -15, y: -84 }] : [{ x: 13, y: -30 }, { x: -13, y: -30 }]
+  const sh = TORSO_W / 2 - 1
+  // arms hang beside the body with a little air, or go up for the winner
+  const hands: [P, P] = up ? [{ x: 19, y: -86 }, { x: -19, y: -86 }] : [{ x: 18, y: -29 }, { x: -18, y: -29 }]
   return (
-    <svg viewBox="-30 -104 60 106" className="standing" aria-hidden>
+    <svg viewBox="-32 -104 64 106" className="standing" aria-hidden>
       <g strokeLinecap="round" strokeLinejoin="round" fill="none">
         <path d={limbPath({ x: 4.5, y: hip.y }, { x: 7, y: -5 }, 2)} strokeWidth={LEG} stroke={color} />
         <path d={limbPath({ x: -4.5, y: hip.y }, { x: -7, y: -5 }, -2)} strokeWidth={LEG} stroke={color} />
         <Torso hip={hip} chest={chest} color={color} letter={letter} />
-        <Part d={limbPath({ x: sh, y: chest.y }, hands[0], up ? 3 : 4)} w={ARM} color={color} />
-        <Part d={limbPath({ x: -sh, y: chest.y }, hands[1], up ? -3 : -4)} w={ARM} color={color} />
+        <Part d={limbPath({ x: sh, y: chest.y + 2 }, hands[0], up ? 4 : 2)} w={ARM} color={color} />
+        <Part d={limbPath({ x: -sh, y: chest.y + 2 }, hands[1], up ? -4 : -2)} w={ARM} color={color} />
         <circle cx={0} cy={chest.y - 7 - HEAD} r={HEAD + EDGE} fill="var(--bg)" />
         <circle cx={0} cy={chest.y - 7 - HEAD} r={HEAD} fill={color} />
       </g>

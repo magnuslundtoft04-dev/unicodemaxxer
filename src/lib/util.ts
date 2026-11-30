@@ -54,9 +54,9 @@ export function formulaWeight(f: Formula) {
 
 // How many average formulas it takes to get from −3 to 12. Exam formulas are
 // longer, so fewer of them; two minutes is a little easier per minute. HARDER
-// makes every character count 30 % less than in the first version.
+// asks 20 % more typing than the first version (between it and a 43 % try).
 const FORMULAS_TO_TOP: Record<Level, number> = { 1: 4, 2: 3, 3: 2.5 }
-const HARDER = 1 / 0.7
+const HARDER = 1.2
 
 /** Total weight needed to climb from −3 to 12 in a race with these settings. */
 export function ladderTotal(subject: Subject, level: Level, duration: number) {
