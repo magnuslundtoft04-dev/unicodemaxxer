@@ -47,7 +47,7 @@ hypergeometric distribution: P(x)=(C_x^S C_(n-x)^(N-S))/C_n^N
 covariance, joint distribution: Cov(X,Y)=\sum_x \sum_y (x-\mu_X)(y-\mu_Y)P(x,y)
 covariance shortcut: Cov(X,Y)=E(XY)-\mu_X \mu_Y
 correlation: \rho=Cov(X,Y)/(\sigma_X \sigma_Y)
-correlation via variances: Corr(X,Y)=Cov(X,Y)/\sqrt(Var(X)\cdot Var(Y))
+correlation via variances: Corr(X,Y)=Cov(X,Y)/\sqrt(Var(X)*Var(Y))
 portfolio mean: E(W)=\mu_W=a\mu_X+b\mu_Y
 portfolio variance: \sigma_W^2=a^2 \sigma_X^2+b^2 \sigma_Y^2+2abCov(X,Y)
 variance of a weighted sum: Var(aX+bY)=a^2 Var(X)+b^2 Var(Y)+2abCov(X,Y)
@@ -64,7 +64,7 @@ exponential mean: \mu=1/\lambda
 
 # --- sampling distributions ---
 standard error of the mean: \sigma_(x\bar)=\sigma/\sqrt(n)
-finite population correction: \sigma_(x\bar)^2=\sigma^2/n\cdot (N-n)/(N-1)
+finite population correction: \sigma_(x\bar)^2=\sigma^2/n*(N-n)/(N-1)
 z for a sample mean: Z=(x\bar-\mu)/(\sigma/\sqrt(n))
 standard error of a proportion: \sigma_(p\hat)=\sqrt(P(1-P)/n)
 z for a sample proportion: Z=(p\hat-P)/\sigma_(p\hat)
