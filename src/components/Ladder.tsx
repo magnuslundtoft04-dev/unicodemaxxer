@@ -302,9 +302,9 @@ export function Podium({ climbers }: { climbers: Climber[] }) {
   return (
     <>
       <div className="podium">
-        {block(second, 2, 60)}
-        {block(first, 1, 92)}
-        {block(third, 3, 38)}
+        {block(second, 2, 51)}
+        {block(first, 1, 78)}
+        {block(third, 3, 32)}
       </div>
       {climbers.length > 3 && (
         <ol className="rest" start={4}>

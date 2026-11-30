@@ -19,7 +19,7 @@ messages in English.
 1. **It must not look AI-made.** No gradients, glassmorphism, rounded cards,
    drop shadows, emoji, icon packs (lucide etc.), Tailwind default look, Inter,
    purple, "hero sections", or marketing copy. The look is "a Word document":
-   white page (or a dark theme via the moon/sun switch), Source Serif 4
+   off-white page (#f8f6f1, or a dark theme via the moon/sun switch), Source Serif 4
    (Cambria as fallback), lowercase. Centred and widening down the page:
    title, menu, settings, formula, answer line widest. The only colours are
    link blue and the levels: basic green, mid yellow, maxx red. If unsure,

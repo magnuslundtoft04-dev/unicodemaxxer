@@ -4,7 +4,7 @@
    the answer line widest of all. */
 
 :root {
-  --bg: #ffffff;
+  --bg: #f8f6f1; /* warm off-white, easier on the eyes than pure white */
   --fg: #111111;
   --muted: #808080;
   --rule: #cccccc;
@@ -61,7 +61,7 @@ html, body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 15.5px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -72,13 +72,13 @@ a.off { color: var(--muted); pointer-events: none; text-decoration: none; }
 .hint { color: var(--muted); font-size: 0.85em; }
 .err { color: var(--bad); }
 code, kbd { font-family: var(--mono); font-size: 0.9em; }
-kbd { border: 1px solid var(--rule); padding: 0 4px; }
+kbd { border: 1px solid var(--rule); padding: 0 3.5px; }
 
 .wrap {
   position: relative;
-  max-width: 1040px;
+  max-width: 884px;
   margin: 0 auto;
-  padding: clamp(40px, 7vh, 84px) 20px 32px;
+  padding: clamp(34px, 6vh, 71.5px) 17px 27px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -92,32 +92,32 @@ kbd { border: 1px solid var(--rule); padding: 0 4px; }
    top right corner; the theme switch further out, in the window's corner. */
 header {
   text-align: center;
-  margin-bottom: clamp(36px, 8vh, 96px);
+  margin-bottom: clamp(30.5px, 7vh, 81.5px);
 }
 header h1 {
-  font-size: 34px;
+  font-size: 29px;
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.1;
   margin: 0;
 }
 header h1 a { color: var(--fg); text-decoration: none; }
-.tagline { margin: 10px 0 0; color: var(--muted); font-size: 15px; font-style: italic; }
-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 30px; margin-top: clamp(24px, 3.5vh, 44px); font-size: 17px; }
+.tagline { margin: 8.5px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 25.5px; margin-top: clamp(20.5px, 3vh, 37.5px); font-size: 14.5px; }
 nav a { text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--fg); }
 nav b { font-weight: normal; color: var(--fg); border-bottom: 1px solid var(--fg); }
 
-.corner { position: absolute; top: calc(clamp(40px, 7vh, 84px) - 2px); right: 20px; display: flex; align-items: center; gap: 14px; }
-.theme-corner { position: absolute; top: 28px; right: 28px; }
+.corner { position: absolute; top: calc(clamp(34px, 6vh, 71.5px) - 2px); right: 17px; display: flex; align-items: center; gap: 12px; }
+.theme-corner { position: absolute; top: 24px; right: 24px; }
 /* where the window is not much wider than the column, keep the flags clear of the switch */
-@media (max-width: 1160px) {
-  .corner { top: 30px; right: 64px; }
+@media (max-width: 1000px) {
+  .corner { top: 25.5px; right: 54.5px; }
 }
 button.theme {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 18.5px;
+  height: 18.5px;
   padding: 0;
   border: none;
   background: none;
@@ -129,11 +129,11 @@ button.theme:hover:not(:disabled) { color: var(--fg); background: none; }
 button.theme:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 /* language: two small flags, the one in use at full strength */
-.flags { display: inline-flex; gap: 6px; }
+.flags { display: inline-flex; gap: 5px; }
 button.flag {
   display: block;
-  width: 22px;
-  height: 15px;
+  width: 18.5px;
+  height: 13px;
   padding: 0;
   border: none;
   background: none;
@@ -148,10 +148,10 @@ button.flag:focus-visible { outline: 2px solid var(--link); outline-offset: 1px;
 main { flex: 1; }
 
 footer {
-  margin-top: 48px;
-  padding-top: 8px;
+  margin-top: 41px;
+  padding-top: 7px;
   text-align: center;
-  font-size: 13px;
+  font-size: 11px;
   color: var(--muted);
 }
 footer a { color: var(--muted); }
@@ -162,7 +162,7 @@ footer a { color: var(--muted); }
    line. When the column gets too narrow for that (a small phone, or a big
    browser zoom) they stack, one per line. Sizes are in px, so zooming in
    narrows the column and the switch happens on its own. */
-.settings-wrap { container-type: inline-size; margin-bottom: 12px; }
+.settings-wrap { container-type: inline-size; margin-bottom: 10px; }
 .settings {
   display: grid;
   grid-template-columns: repeat(3, auto);
@@ -173,17 +173,17 @@ footer a { color: var(--muted); }
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 0 26px;
+  padding: 0 22px;
   border-left: 1px solid var(--rule);
 }
 .pick:first-child { border-left: none; }
-.pick-label { color: var(--muted); font-size: 12px; }
-.pick-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 16px; font-size: 16px; }
+.pick-label { color: var(--muted); font-size: 11px; }
+.pick-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 13.5px; font-size: 13.5px; }
 .pick a, .pick b { white-space: nowrap; }
 .pick a { color: var(--muted); text-decoration: none; }
 .pick a:hover { color: var(--fg); }
 .pick a.off, .pick a.off:hover { color: var(--muted); cursor: default; }
-.pick b { font-weight: normal; color: var(--fg); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.pick b { font-weight: normal; color: var(--fg); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 /* the three levels keep their colour, the chosen one at full strength */
 .pick .lv1 { color: var(--lv1); }
 .pick .lv2 { color: var(--lv2); }
@@ -192,13 +192,13 @@ footer a { color: var(--muted); }
 .pick a.lv1:hover, .pick a.lv2:hover, .pick a.lv3:hover { opacity: 1; }
 .pick a.off.lv1, .pick a.off.lv2, .pick a.off.lv3 { opacity: 0.35; }
 
-@container (max-width: 599px) {
-  .settings { grid-template-columns: minmax(0, 340px); }
+@container (max-width: 509px) {
+  .settings { grid-template-columns: minmax(0, 289px); }
   .pick {
     flex-direction: row;
     align-items: baseline;
-    gap: 12px;
-    padding: 7px 0;
+    gap: 10px;
+    padding: 6px 0;
     border-left: none;
     border-top: 1px solid var(--rule);
   }
@@ -212,10 +212,10 @@ footer a { color: var(--muted); }
 .run-stats {
   display: flex;
   justify-content: space-between;
-  gap: 4px 20px;
-  font-size: 13px;
+  gap: 3.5px 17px;
+  font-size: 11px;
   color: var(--muted);
-  margin-bottom: 4px;
+  margin-bottom: 3.5px;
 }
 .run-stats > span { white-space: nowrap; }
 .run-stats b { color: var(--fg); font-weight: normal; font-variant-numeric: tabular-nums; }
@@ -225,12 +225,12 @@ footer a { color: var(--muted); }
 .math .acc { math-depth: 0; }
 
 .target {
-  margin: clamp(44px, 11vh, 140px) 0 12px;
-  min-height: 110px;
+  margin: clamp(37.5px, 9.5vh, 119px) 0 10px;
+  min-height: 93.5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  font-size: 30.5px;
   transition: color 0.12s;
 }
 .target.ok { color: var(--ok); }
@@ -239,8 +239,8 @@ footer a { color: var(--muted); }
   text-align: center;
   color: var(--muted);
   font-style: italic;
-  font-size: 14px;
-  margin-bottom: clamp(36px, 8vh, 96px);
+  font-size: 12px;
+  margin-bottom: clamp(30.5px, 7vh, 81.5px);
 }
 
 .answer {
@@ -248,10 +248,10 @@ footer a { color: var(--muted); }
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 72px;
-  padding: 6px 2px;
+  min-height: 61px;
+  padding: 5px 2px;
   border-bottom: 2px solid var(--fg);
-  font-size: 26px;
+  font-size: 22px;
   cursor: text;
   transition: background 0.12s;
 }
@@ -263,12 +263,12 @@ footer a { color: var(--muted); }
   width: 100%;
   opacity: 0;
   border: none;
-  font-size: 16px;
+  font-size: 16px; /* not smaller: iPhones zoom in on inputs under 16px */
   cursor: text;
 }
 .answer .typed { display: inline-flex; align-items: center; }
 .answer .math math { display: inline-block; }
-.answer .placeholder { color: var(--muted); font-style: italic; font-size: 19px; margin-left: 4px; }
+.answer .placeholder { color: var(--muted); font-style: italic; font-size: 16px; margin-left: 3.5px; }
 .caret {
   display: none;
   width: 1px;
@@ -287,73 +287,73 @@ footer a { color: var(--muted); }
 .math .ph { color: var(--rule); }
 .math .unk { color: var(--bad); font-family: var(--mono); font-size: 0.8em; }
 
-.peek { text-align: center; margin: 6px 0; white-space: pre-wrap; }
+.peek { text-align: center; margin: 5px 0; white-space: pre-wrap; }
 /* skip / show answer / restart: small, quiet buttons under the answer */
 .controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin-top: clamp(24px, 3.5vh, 44px);
+  gap: 7px;
+  margin-top: clamp(20.5px, 3vh, 37.5px);
 }
 .controls button {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--muted);
   border-color: var(--rule);
-  padding: 3px 10px;
+  padding: 2.5px 8.5px;
 }
 .controls button:hover:not(:disabled) { color: var(--fg); border-color: var(--fg); background: none; }
 .controls button:disabled { opacity: 0.5; }
 .controls kbd {
   border: none;
   padding: 0;
-  margin-left: 4px;
+  margin-left: 3.5px;
   font-size: 11px;
   color: var(--muted);
   opacity: 0.8;
 }
 
-.result { margin-top: 44px; text-align: center; }
-.result .big { font-size: 44px; margin: 0 0 4px; }
-.result p { margin: 0 0 10px; }
-.newbest { color: var(--ok); font-size: 16px; vertical-align: middle; margin-left: 10px; }
+.result { margin-top: 37.5px; text-align: center; }
+.result .big { font-size: 37.5px; margin: 0 0 3.5px; }
+.result p { margin: 0 0 8.5px; }
+.newbest { color: var(--ok); font-size: 13.5px; vertical-align: middle; margin-left: 8.5px; }
 
 /* ---- other pages ---- */
 
-.page { padding-top: 10px; max-width: 760px; width: 100%; margin: 0 auto; }
-.page h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
-.page h3 { font-size: 17px; font-weight: 600; margin: 22px 0 4px; }
-.page p { margin: 0 0 12px; }
+.page { padding-top: 8.5px; max-width: 646px; width: 100%; margin: 0 auto; }
+.page h2 { font-size: 18.5px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 7px; }
+.page h3 { font-size: 14.5px; font-weight: 600; margin: 18.5px 0 3.5px; }
+.page p { margin: 0 0 10px; }
 
-table { border-collapse: collapse; margin: 18px 0; }
-caption { text-align: left; font-weight: 600; padding-bottom: 4px; font-family: var(--serif); }
-td, th { padding: 4px 16px 4px 0; text-align: left; vertical-align: middle; }
+table { border-collapse: collapse; margin: 15.5px 0; }
+caption { text-align: left; font-weight: 600; padding-bottom: 3.5px; font-family: var(--serif); }
+td, th { padding: 3.5px 13.5px 3.5px 0; text-align: left; vertical-align: middle; }
 
-table.bests td, table.bests th { border-bottom: 1px solid var(--rule); min-width: 60px; }
+table.bests td, table.bests th { border-bottom: 1px solid var(--rule); min-width: 51px; }
 table.bests thead th { color: var(--muted); font-weight: normal; }
 
 table.cheat { width: 100%; }
 table.cheat td { border-bottom: 1px solid var(--rule); }
 table.cheat td.mono { width: 42%; white-space: pre-wrap; overflow-wrap: anywhere; }
-table.cheat td.res { font-size: 20px; width: 28%; }
+table.cheat td.res { font-size: 17px; width: 28%; }
 table.cheat .math math { display: inline-block; }
 
 /* ---- race ---- */
 
 button {
   font: inherit;
-  font-size: 16px;
+  font-size: 13.5px;
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--fg);
-  padding: 3px 12px;
+  padding: 2.5px 10px;
   cursor: pointer;
 }
 button:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
 button:disabled { color: var(--muted); border-color: var(--rule); cursor: default; }
 
 input.line {
-  font-size: 16px;
+  font-size: 16px; /* not smaller: iPhones zoom in on inputs under 16px */
   border: none;
   border-bottom: 1px solid var(--fg);
   background: transparent;
@@ -361,13 +361,13 @@ input.line {
   outline: none;
   padding: 2px;
 }
-input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px; }
-.roomcode { font-size: 24px; letter-spacing: 4px; }
+input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5px; }
+.roomcode { font-size: 20.5px; letter-spacing: 3.5px; }
 
 .countdown {
-  font-size: 96px;
+  font-size: 81.5px;
   text-align: center;
-  margin: 20px 0 10px;
+  margin: 17px 0 8.5px;
 }
 
 /* the ladders: one per player, side by side, sharing the width – the fewer
@@ -377,16 +377,16 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  margin: 22px 0 8px;
+  gap: 7px;
+  margin: 18.5px 0 7px;
   border-top: 1px solid var(--rule);
-  padding-top: 10px;
+  padding-top: 8.5px;
 }
 .ladder {
   margin: 0;
-  flex: 0 1 calc((100% - (var(--n) - 1) * 8px) / var(--n));
-  max-width: calc(65vh * 160 / 330); /* the ladder is 160 × 330: at most 65 % of the window height */
-  min-width: 52px; /* below that they wrap onto a second row (10 players on a phone: 2 × 5) */
+  flex: 0 1 calc((100% - (var(--n) - 1) * 7px) / var(--n));
+  max-width: calc(55vh * 160 / 330); /* the ladder is 160 × 330: at most 55 % of the window height */
+  min-width: 44px; /* below that they wrap onto a second row (10 players on a phone: 2 × 5) */
   text-align: center;
 }
 .ladder svg { display: block; width: 100%; height: auto; overflow: hidden; }
@@ -398,53 +398,53 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
 .ladder .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 13px; fill: var(--bg); stroke: none; }
 .ladder .grade-label { font-family: var(--serif); font-size: 14px; fill: var(--muted); }
 .ladder .grade-label.here { font-weight: bold; font-size: 17px; }
-.ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 4px; }
-.ladder .who { font-weight: bold; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ladder.me .who { text-decoration: underline; text-underline-offset: 3px; }
-.ladder .grade { font-family: var(--serif); font-size: 22px; }
+.ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 3.5px; }
+.ladder .who { font-weight: bold; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ladder.me .who { text-decoration: underline; text-underline-offset: 2.5px; }
+.ladder .grade { font-family: var(--serif); font-size: 18.5px; }
 .ladder.gone { opacity: 0.35; }
-.ladders.many .who { font-size: 13px; }
-.ladders.many .grade { font-size: 17px; }
+.ladders.many .who { font-size: 11px; }
+.ladders.many .grade { font-size: 14.5px; }
 
 /* the hint after 10 s without solving */
 .hint-pop {
   text-align: center;
-  margin: 10px auto 0;
+  margin: 8.5px auto 0;
   color: var(--muted);
 }
-.hint-pop code { color: var(--fg); font-size: 17px; margin-left: 4px; }
+.hint-pop code { color: var(--fg); font-size: 14.5px; margin-left: 3.5px; }
 
 /* the end: a podium */
-.result-race h2 { font-size: 28px; margin-bottom: 2px; }
-.podium { display: flex; justify-content: center; align-items: flex-end; margin: 26px 0 6px; }
-.podium .step { margin: 0; width: 130px; text-align: center; }
-.podium .standing { display: block; width: 56px; margin: 0 auto 2px; }
+.result-race h2 { font-size: 24px; margin-bottom: 2px; }
+.podium { display: flex; justify-content: center; align-items: flex-end; margin: 22px 0 5px; }
+.podium .step { margin: 0; width: 110.5px; text-align: center; }
+.podium .standing { display: block; width: 47.5px; margin: 0 auto 2px; }
 .podium .block { border: 1.5px solid var(--fg); border-bottom: none; display: flex; justify-content: center; align-items: flex-start; }
-.podium .place { font-family: var(--serif); font-size: 22px; margin-top: 4px; }
-.podium figcaption { display: flex; flex-direction: column; padding-top: 6px; border-top: 1.5px solid var(--fg); }
+.podium .place { font-family: var(--serif); font-size: 18.5px; margin-top: 3.5px; }
+.podium figcaption { display: flex; flex-direction: column; padding-top: 5px; border-top: 1.5px solid var(--fg); }
 .podium .who { font-weight: bold; }
-.podium .me .who { text-decoration: underline; text-underline-offset: 3px; }
-.podium .grade { font-family: var(--serif); font-size: 20px; }
-.rest { margin: 12px auto 0; width: fit-content; color: var(--muted); }
+.podium .me .who { text-decoration: underline; text-underline-offset: 2.5px; }
+.podium .grade { font-family: var(--serif); font-size: 17px; }
+.rest { margin: 10px auto 0; width: fit-content; color: var(--muted); }
 .rest .me { color: var(--fg); font-weight: bold; }
 
 /* a formula too wide for the screen is scaled down to fit */
 .math.fit { display: inline-block; transform-origin: center; }
 
 @media (max-width: 600px) {
-  .wrap { padding-top: 64px; }
-  .theme-corner { top: 18px; right: 16px; }
-  .corner { top: 20px; right: 54px; }
-  header h1 { font-size: 28px; }
-  nav { gap: 2px 16px; font-size: 15px; margin-top: 16px; }
-  header { margin-bottom: 32px; }
-  .target { margin-top: 40px; }
-  .target { font-size: 26px; margin-top: 32px; min-height: 80px; }
-  .run-stats { font-size: 12px; gap: 4px 10px; }
-  .formula-name { margin-bottom: 26px; }
-  html, body { font-size: 16px; }
+  .wrap { padding-top: 54.5px; }
+  .theme-corner { top: 15.5px; right: 13.5px; }
+  .corner { top: 17px; right: 46px; }
+  header h1 { font-size: 24px; }
+  nav { gap: 2px 13.5px; font-size: 13px; margin-top: 13.5px; }
+  header { margin-bottom: 27px; }
+  .target { margin-top: 34px; }
+  .target { font-size: 22px; margin-top: 27px; min-height: 68px; }
+  .run-stats { font-size: 11px; gap: 3.5px 8.5px; }
+  .formula-name { margin-bottom: 22px; }
+  html, body { font-size: 15px; }
   /* how to type: what you type and how it looks side by side, the note below */
-  table.cheat tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; border-bottom: 1px solid var(--rule); padding: 4px 0; }
+  table.cheat tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; border-bottom: 1px solid var(--rule); padding: 3.5px 0; }
   table.cheat td { border-bottom: none; width: auto !important; padding: 0; }
   table.cheat td.hint { grid-column: 1 / -1; }
   table.cheat td.hint:empty { display: none; }

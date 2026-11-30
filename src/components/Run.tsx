@@ -384,7 +384,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
               <span
                 key={caret}
                 className="caret moved"
-                style={{ left: caretAt.left, top: caretAt.top, height: Math.max(caretAt.height, 18) }}
+                style={{ left: caretAt.left, top: caretAt.top, height: Math.max(caretAt.height, 15) }}
               />
             )}
           </span>
