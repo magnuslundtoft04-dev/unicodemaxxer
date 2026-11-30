@@ -10,8 +10,8 @@ import { useEffect, useRef, useState } from 'react'
 import { GRADES, TOP, gradeAt } from '../lib/util'
 import { useT } from '../lib/i18n'
 
-// One clear colour per player (no purple – see CLAUDE.md).
-export const COLORS = ['#1f5fbf', '#c0392b', '#2e8b57', '#d9822b', '#333333']
+// One clear colour per player, readable on light and dark pages (no purple – see CLAUDE.md).
+export const COLORS = ['#1f5fbf', '#c0392b', '#2e8b57', '#d9822b', '#c2185b']
 
 export interface Climber {
   id: string
@@ -86,42 +86,104 @@ function limb(c: number, offset: number, base: number): { rung: number; lift: nu
   return { rung: base + cycle * 2 + 2 * ease(f), lift: f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0 }
 }
 
+type P = { x: number; y: number }
+
+/**
+ * A limb from a to b with a soft bend pushed `out` sideways (elbow, knee).
+ * The more the limb is folded (a and b close together), the further the joint
+ * sticks out – a knee lifted to a high rung points outwards, like a climber's.
+ */
+function limbPath(a: P, b: P, out: number, full = 0) {
+  const fold = full ? Math.max(0, Math.min(1, 1 - Math.hypot(b.x - a.x, b.y - a.y) / full)) : 0
+  const push = out + Math.sign(out) * fold * 16
+  const m = { x: (a.x + b.x) / 2 + push, y: (a.y + b.y) / 2 + 2 - fold * 6 }
+  return `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${m.x.toFixed(1)} ${m.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+}
+
+// Pictogram style, like the figures on road signs: a solid torso, a round
+// head with a gap, thick rounded arms and legs. Arms and torso carry a thin
+// outline in the page colour, so the parts stay crisp where they overlap.
+// On the back, like a sports shirt: the player's initial.
+const ARM = 8
+const LEG = 10
+const TORSO_W = 19
+const HEAD = 10.5
+const EDGE = 2.4
+
+function Part({ d, w, color }: { d: string; w: number; color: string }) {
+  return (
+    <>
+      <path d={d} strokeWidth={w + EDGE * 2} stroke="var(--bg)" />
+      <path d={d} strokeWidth={w} stroke={color} />
+    </>
+  )
+}
+
+/** Torso from hip to chest (a rounded slab, tilted with the body) with the initial on it. */
+function Torso({ hip, chest, color, letter }: { hip: P; chest: P; color: string; letter: string }) {
+  const len = Math.hypot(chest.x - hip.x, chest.y - hip.y)
+  const angle = (Math.atan2(chest.x - hip.x, hip.y - chest.y) * 180) / Math.PI
+  const cx = (hip.x + chest.x) / 2
+  const cy = (hip.y + chest.y) / 2
+  const h = len + 8
+  return (
+    <g transform={`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${angle.toFixed(1)})`}>
+      <rect x={-TORSO_W / 2 - EDGE} y={-h / 2 - EDGE} width={TORSO_W + EDGE * 2} height={h + EDGE * 2} rx={8} fill="var(--bg)" />
+      <rect x={-TORSO_W / 2} y={-h / 2} width={TORSO_W} height={h} rx={6.5} fill={color} />
+      <text x={0} y={4.5} textAnchor="middle" className="shirt">{letter}</text>
+    </g>
+  )
+}
+
 /** The climber from behind, feet at rung c. y grows downwards; rung r is at -r*R. */
-function Figure({ c, color, top }: { c: number; color: string; top: boolean }) {
+function Figure({ c, color, top, letter }: { c: number; color: string; top: boolean; letter: string }) {
   const y = (r: number) => -r * R
-  // feet on the rungs around c, hips two rungs up, hands reaching above the head
-  const hip = { x: CX, y: y(c + 2.3) }
-  const shoulder = y(c + 4.3)
-  const head = y(c + 4.3) - 14
-  let rh = limb(c, 0, 5), lf = limb(c, 0.5, 0), lh = limb(c, 1, 6), rf = limb(c, 1.5, -1)
-  const ground = (l: { rung: number; lift: number }) => (l.rung < 0 ? { rung: 0, lift: 0 } : l)
+  let rh = limb(c, 0, 5), lf = limb(c, 0.5, 1), lh = limb(c, 1, 6), rf = limb(c, 1.5, 0)
+  // a trailing foot lifts a little early instead of stretching the leg; never below the ground
+  const ground = (l: { rung: number; lift: number }) => {
+    const rung = Math.max(0, Math.max(l.rung, c - 0.4))
+    return { rung, lift: rung > l.rung ? Math.max(l.lift, 0.35) : l.lift }
+  }
   rf = ground(rf)
   lf = ground(lf)
+  // at the very start: both feet on the ground, ready to go; the first step
+  // lifts the left foot onto the bottom rung
+  if (c < 0.5) {
+    rf = { rung: 0, lift: 0 }
+    lf = { rung: ease(c / 0.5) * 1, lift: c > 0 ? Math.sin(Math.PI * (c / 0.5)) : 0 }
+  }
   if (top) {
     // made it: standing on the 12 rung, both arms up
     rf = lf = { rung: c, lift: 0 }
-    rh = lh = { rung: c + 6.3, lift: 0 }
+    rh = lh = { rung: c + 6.6, lift: 0 }
   }
-  const handX = top ? 20 : RAIL - 3
-  const H = { r: { x: CX + handX + rh.lift * 10, y: y(rh.rung) }, l: { x: CX - handX - lh.lift * 10, y: y(lh.rung) } }
-  const F = { r: { x: CX + 14 + rf.lift * 9, y: y(rf.rung) }, l: { x: CX - 14 - lf.lift * 9, y: y(lf.rung) } }
-  const joint = (a: { x: number; y: number }, b: { x: number; y: number }, out: number) => ({ x: (a.x + b.x) / 2 + out, y: (a.y + b.y) / 2 + 3 })
-  const sR = { x: CX + 9, y: shoulder }, sL = { x: CX - 9, y: shoulder }
-  const hR = { x: CX + 6, y: hip.y }, hL = { x: CX - 6, y: hip.y }
-  const eR = joint(sR, H.r, top ? 5 : 11), eL = joint(sL, H.l, top ? -5 : -11)
-  const kR = joint(hR, F.r, 11), kL = joint(hL, F.l, -11)
-  const path = (...p: { x: number; y: number }[]) => 'M' + p.map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(' L')
+  // the body leans a little towards the higher foot, so the climb looks weighted
+  const sway = top ? 0 : Math.max(-2.5, Math.min(2.5, (rf.rung - lf.rung) * 1.6))
+  const hip: P = { x: CX + sway, y: y(c + 2.3) }
+  const chest: P = { x: CX + sway * 0.4, y: y(c + 3.95) }
+  const headY = chest.y - 4 - 3 - HEAD
+  const shR: P = { x: chest.x + TORSO_W / 2 - 3, y: chest.y }, shL: P = { x: chest.x - TORSO_W / 2 + 3, y: chest.y }
+  const hpR: P = { x: hip.x + 4.5, y: hip.y }, hpL: P = { x: hip.x - 4.5, y: hip.y }
+  // hands grip the rails, feet stand on the rungs near them
+  const handX = top ? 16 : RAIL - 4
+  const hR: P = { x: CX + handX + rh.lift * 3, y: y(rh.rung) }, hL: P = { x: CX - handX - lh.lift * 3, y: y(lh.rung) }
+  const fR: P = { x: CX + 11 + rf.lift * 3, y: y(rf.rung) - LEG / 2 + 1 }, fL: P = { x: CX - 11 - lf.lift * 3, y: y(lf.rung) - LEG / 2 + 1 }
   return (
-    <g stroke={color} strokeLinecap="round" strokeLinejoin="round" fill="none">
-      <path d={path(hR, kR, F.r)} strokeWidth={4.5} />
-      <path d={path(hL, kL, F.l)} strokeWidth={4.5} />
-      <path d={path({ x: CX, y: hip.y }, { x: CX, y: shoulder - 2 })} strokeWidth={7} />
-      <path d={path(sL, sR)} strokeWidth={5} />
-      <path d={path(sR, eR, H.r)} strokeWidth={4} />
-      <path d={path(sL, eL, H.l)} strokeWidth={4} />
-      <circle cx={CX} cy={head} r={9.5} fill={color} stroke="none" />
+    <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d={limbPath(hpR, fR, 5, 2.4 * R)} strokeWidth={LEG} stroke={color} />
+      <path d={limbPath(hpL, fL, -5, 2.4 * R)} strokeWidth={LEG} stroke={color} />
+      <Torso hip={hip} chest={chest} color={color} letter={letter} />
+      <Part d={limbPath(shR, hR, top ? 3 : 6, 3 * R)} w={ARM} color={color} />
+      <Part d={limbPath(shL, hL, top ? -3 : -6, 3 * R)} w={ARM} color={color} />
+      <circle cx={chest.x} cy={headY} r={HEAD + EDGE} fill="var(--bg)" />
+      <circle cx={chest.x} cy={headY} r={HEAD} fill={color} />
     </g>
   )
+}
+
+/** The letter on the back of the shirt. */
+function initial(name: string) {
+  return (Array.from(name.trim())[0] ?? '?').toUpperCase()
 }
 
 function LadderView({ c: climber }: { c: Climber }) {
@@ -131,7 +193,7 @@ function LadderView({ c: climber }: { c: Climber }) {
   const c = pos * RUNGS_PER_GRADE // in rungs
   const top = climber.pos >= TOP && pos > TOP - 0.02
   // the camera: keep the climber a bit below the middle; never below the ground
-  const ty = Math.max(VH - 26, VH * 0.6 + (c + 3.2) * R)
+  const ty = Math.max(VH - 26, VH * 0.6 + (c + 3.4) * R)
   const firstRung = Math.max(0, Math.floor(c - (VH - (VH * 0.62)) / R) - 2)
   const lastRung = Math.min(TOP_RUNG + EXTRA, Math.ceil(c + VH / R) + 2)
   const rungs: number[] = []
@@ -141,26 +203,27 @@ function LadderView({ c: climber }: { c: Climber }) {
     <figure className={'ladder' + (climber.me ? ' me' : '') + (climber.gone ? ' gone' : '')}>
       <svg viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label={`${climber.name}: ${gradeAt(pos)}`}>
         <g transform={`translate(0 ${ty.toFixed(1)})`}>
-          {/* ground */}
-          <line x1={CX - RAIL - 30} y1={0} x2={CX + RAIL + 30} y2={0} className="ground" />
-          {/* rails */}
-          <line x1={CX - RAIL} y1={0} x2={CX - RAIL} y2={-(TOP_RUNG + EXTRA) * R} className="rail" />
-          <line x1={CX + RAIL} y1={0} x2={CX + RAIL} y2={-(TOP_RUNG + EXTRA) * R} className="rail" />
+          <line x1={CX - RAIL - 26} y1={0} x2={CX + RAIL + 26} y2={0} className="ground" />
+          {/* the finish: a small flag in the player's colour on the 12 rung */}
+          <path d={`M${CX + RAIL} ${-TOP_RUNG * R} l17 -6.5 l-17 -6.5 z`} fill={climber.color} />
           {rungs.map((r) => {
             const grade = r % RUNGS_PER_GRADE === 0 && r <= TOP_RUNG ? r / RUNGS_PER_GRADE : -1
+            const here = grade === near
             return (
               <g key={r}>
                 <line x1={CX - RAIL} y1={-r * R} x2={CX + RAIL} y2={-r * R} className={grade >= 0 ? 'rung grade-rung' : 'rung'} />
                 {grade >= 0 && (
-                  <text x={CX - RAIL - 9} y={-r * R + 5} textAnchor="end" className={'grade-label' + (grade === near ? ' here' : '')}>
+                  <text x={CX - RAIL - 10} y={-r * R + 5} textAnchor="end" className={'grade-label' + (here ? ' here' : '')} style={here ? { fill: climber.color } : undefined}>
                     {GRADES[grade]}
                   </text>
                 )}
               </g>
             )
           })}
+          <line x1={CX - RAIL} y1={0} x2={CX - RAIL} y2={-(TOP_RUNG + EXTRA) * R} className="rail" />
+          <line x1={CX + RAIL} y1={0} x2={CX + RAIL} y2={-(TOP_RUNG + EXTRA) * R} className="rail" />
           <g transform={`translate(0 ${-hop})`}>
-            <Figure c={c} color={climber.color} top={top} />
+            <Figure c={c} color={climber.color} top={top} letter={initial(climber.name)} />
           </g>
         </g>
       </svg>
@@ -183,15 +246,21 @@ export function Ladders({ climbers }: { climbers: Climber[] }) {
 }
 
 /** A standing figure for the podium, from behind; the winner has its arms up. */
-function Standing({ color, up }: { color: string; up: boolean }) {
+function Standing({ color, up, letter }: { color: string; up: boolean; letter: string }) {
+  const hip: P = { x: 0, y: -27 }
+  const chest: P = { x: 0, y: -55 }
+  const sh = TORSO_W / 2 - 3
+  const hands: [P, P] = up ? [{ x: 15, y: -84 }, { x: -15, y: -84 }] : [{ x: 13, y: -30 }, { x: -13, y: -30 }]
   return (
-    <svg viewBox="-30 -78 60 80" className="standing" aria-hidden>
-      <g stroke={color} strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <path d="M-6 -30 L-9 -14 L-8 0 M6 -30 L9 -14 L8 0" strokeWidth={4.5} />
-        <path d="M0 -30 L0 -58" strokeWidth={7} />
-        <path d="M-9 -56 L9 -56" strokeWidth={5} />
-        <path d={up ? 'M9 -56 L16 -66 L19 -78 M-9 -56 L-16 -66 L-19 -78' : 'M9 -56 L13 -42 L12 -30 M-9 -56 L-13 -42 L-12 -30'} strokeWidth={4} />
-        <circle cx={0} cy={-68} r={9.5} fill={color} stroke="none" />
+    <svg viewBox="-30 -104 60 106" className="standing" aria-hidden>
+      <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <path d={limbPath({ x: 4.5, y: hip.y }, { x: 7, y: -5 }, 2)} strokeWidth={LEG} stroke={color} />
+        <path d={limbPath({ x: -4.5, y: hip.y }, { x: -7, y: -5 }, -2)} strokeWidth={LEG} stroke={color} />
+        <Torso hip={hip} chest={chest} color={color} letter={letter} />
+        <Part d={limbPath({ x: sh, y: chest.y }, hands[0], up ? 3 : 4)} w={ARM} color={color} />
+        <Part d={limbPath({ x: -sh, y: chest.y }, hands[1], up ? -3 : -4)} w={ARM} color={color} />
+        <circle cx={0} cy={chest.y - 7 - HEAD} r={HEAD + EDGE} fill="var(--bg)" />
+        <circle cx={0} cy={chest.y - 7 - HEAD} r={HEAD} fill={color} />
       </g>
     </svg>
   )
@@ -203,7 +272,7 @@ export function Podium({ climbers }: { climbers: Climber[] }) {
   const block = (c: Climber | undefined, place: number, height: number) =>
     c ? (
       <figure className={'step' + (c.me ? ' me' : '')}>
-        <Standing color={c.color} up={place === 1} />
+        <Standing color={c.color} up={place === 1} letter={initial(c.name)} />
         <div className="block" style={{ height }}>
           <span className="place">{place}</span>
         </div>

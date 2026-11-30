@@ -328,12 +328,14 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
 }
 .ladder { margin: 0; flex: 1 1 0; max-width: 230px; min-width: 0; text-align: center; }
 .ladder svg { display: block; width: 100%; height: auto; overflow: hidden; }
-.ladder .rail { stroke: var(--fg); stroke-width: 2.2; }
-.ladder .rung { stroke: var(--fg); stroke-width: 1.4; opacity: 0.55; }
-.ladder .grade-rung { stroke-width: 2.4; opacity: 1; }
-.ladder .ground { stroke: var(--rule); stroke-width: 2; }
-.ladder .grade-label { font-family: var(--serif); font-size: 15px; fill: var(--muted); }
-.ladder .grade-label.here { fill: var(--fg); font-weight: bold; font-size: 17px; }
+.ladder .rail { stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
+.ladder .rung { stroke: var(--rule); stroke-width: 1.4; }
+.ladder .grade-rung { stroke: var(--fg); stroke-width: 1.8; }
+.ladder .ground { stroke: var(--rule); stroke-width: 1.5; }
+/* the initial on the figure's back, like a sports shirt */
+.ladder .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 13px; fill: var(--bg); stroke: none; }
+.ladder .grade-label { font-family: var(--serif); font-size: 14px; fill: var(--muted); }
+.ladder .grade-label.here { font-weight: bold; font-size: 17px; }
 .ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 4px; }
 .ladder .who { font-weight: bold; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ladder.me .who { text-decoration: underline; text-underline-offset: 3px; }
