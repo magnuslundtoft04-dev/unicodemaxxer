@@ -1,16 +1,17 @@
 /* Deliberately plain. Looks like a Word document, not a startup.
-   No rounded cards, no gradients, no shadows, no icon packs. */
+   No rounded cards, no gradients, no shadows, no icon packs.
+   One narrow column, everything on the same left and right edge. */
 
 :root {
   --bg: #ffffff;
   --fg: #111111;
-  --muted: #777777;
+  --muted: #808080;
   --rule: #cccccc;
   --link: #0b3fa8;
   --ok: #157a2b;
   --ok-bg: #eaf6ec;
   --bad: #b3261e;
-  --serif: Cambria, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --serif: 'Source Serif 4', Cambria, 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   --mathfont: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math;
   --mono: Consolas, 'Lucida Console', Menlo, monospace;
 }
@@ -36,7 +37,8 @@ html, body {
   color: var(--fg);
   font-family: var(--serif);
   font-size: 18px;
-  line-height: 1.45;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 a { color: var(--link); }
@@ -48,9 +50,9 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 kbd { border: 1px solid var(--rule); padding: 0 4px; }
 
 .wrap {
-  max-width: 780px;
+  max-width: 680px;
   margin: 0 auto;
-  padding: 28px 20px 40px;
+  padding: 28px 20px 32px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -59,27 +61,34 @@ kbd { border: 1px solid var(--rule); padding: 0 4px; }
 /* ---- header ---- */
 
 header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 20px;
   border-bottom: 1px solid var(--fg);
-  padding-bottom: 6px;
-  margin-bottom: 22px;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
 }
 header h1 {
-  display: inline;
-  font-size: 26px;
-  margin: 0 10px 0 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
 }
 header h1 a { color: var(--fg); text-decoration: none; }
-.tagline { color: var(--muted); font-style: italic; }
-nav { margin-top: 6px; }
-nav > * { margin-right: 18px; }
+nav { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 15px; }
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav b { font-weight: normal; border-bottom: 1px solid var(--fg); }
 
 main { flex: 1; }
 
 footer {
-  margin-top: 40px;
-  padding-top: 6px;
+  margin-top: 48px;
+  padding-top: 8px;
   border-top: 1px solid var(--rule);
-  font-size: 14px;
+  font-size: 13px;
   color: var(--muted);
 }
 footer a { color: var(--muted); }
@@ -89,34 +98,42 @@ footer a { color: var(--muted); }
 .settings {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 26px;
-  font-size: 16px;
-  margin-bottom: 26px;
+  gap: 2px 22px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 8px;
 }
+.pick a, .pick b { white-space: nowrap; }
 .pick-label { color: var(--muted); }
-.slash { color: var(--rule); }
+.pick a { color: var(--muted); text-decoration: none; }
+.pick a:hover { color: var(--link); text-decoration: underline; }
+.pick a.off:hover { color: var(--muted); text-decoration: none; }
+.pick b { font-weight: normal; color: var(--fg); border-bottom: 1px solid var(--fg); }
+.slash { color: var(--muted); }
 
 /* ---- the game ---- */
 
 .run-stats {
   display: flex;
-  gap: 22px;
-  font-size: 15px;
+  justify-content: space-between;
+  gap: 4px 20px;
+  font-size: 13px;
   color: var(--muted);
+  margin-bottom: 4px;
 }
-.run-stats span:first-child { color: var(--fg); min-width: 3.5em; }
-.run-stats .low { color: var(--bad) !important; }
+.run-stats b { color: var(--fg); font-weight: normal; font-variant-numeric: tabular-nums; }
+.run-stats .low, .run-stats .low b { color: var(--bad); }
 
 .math math { font-family: var(--mathfont); }
 .math .acc { math-depth: 0; }
 
 .target {
-  margin: 34px 0 4px;
-  min-height: 90px;
+  margin: 44px 0 8px;
+  min-height: 96px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 34px;
+  font-size: 36px;
   transition: color 0.12s;
 }
 .target.ok { color: var(--ok); }
@@ -125,8 +142,8 @@ footer a { color: var(--muted); }
   text-align: center;
   color: var(--muted);
   font-style: italic;
-  font-size: 15px;
-  margin-bottom: 30px;
+  font-size: 14px;
+  margin-bottom: 36px;
 }
 
 .answer {
@@ -174,19 +191,23 @@ footer a { color: var(--muted); }
 .math .unk { color: var(--bad); font-family: var(--mono); font-size: 0.8em; }
 
 .peek { text-align: center; margin: 6px 0; white-space: pre-wrap; }
-.keys { margin-top: 22px; text-align: center; }
+.keys { margin-top: 26px; text-align: center; font-size: 13px; }
+.keys .key { white-space: nowrap; }
 
-.result { margin-top: 30px; }
-.result .big { font-size: 40px; margin: 0; }
-.newbest { color: var(--ok); font-size: 18px; vertical-align: middle; margin-left: 10px; }
+.result { margin-top: 44px; text-align: center; }
+.result .big { font-size: 44px; margin: 0 0 4px; }
+.result p { margin: 0 0 10px; }
+.newbest { color: var(--ok); font-size: 16px; vertical-align: middle; margin-left: 10px; }
 
 /* ---- other pages ---- */
 
-.page h2 { font-size: 22px; margin: 0 0 8px; }
-.page h3 { font-size: 17px; margin: 22px 0 4px; }
+.page { padding-top: 10px; }
+.page h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+.page h3 { font-size: 17px; font-weight: 600; margin: 22px 0 4px; }
+.page p { margin: 0 0 12px; }
 
 table { border-collapse: collapse; margin: 18px 0; }
-caption { text-align: left; font-weight: bold; padding-bottom: 4px; font-family: var(--serif); }
+caption { text-align: left; font-weight: 600; padding-bottom: 4px; font-family: var(--serif); }
 td, th { padding: 4px 16px 4px 0; text-align: left; vertical-align: middle; }
 
 table.bests td, table.bests th { border-bottom: 1px solid var(--rule); min-width: 60px; }
@@ -235,6 +256,8 @@ table.scores tr.me td { font-weight: bold; }
 }
 
 @media (max-width: 600px) {
-  .target { font-size: 24px; }
+  .wrap { padding-top: 20px; }
+  .target { font-size: 26px; margin-top: 32px; min-height: 80px; }
+  .formula-name { margin-bottom: 26px; }
   html, body { font-size: 16px; }
 }

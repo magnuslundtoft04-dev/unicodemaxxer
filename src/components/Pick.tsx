@@ -1,4 +1,4 @@
-// A row of plain-text options: "level: basic / mid / exam"
+// A row of plain-text options: "level basic / mid / exam"
 
 interface Props<T extends string | number> {
   label: string
@@ -11,7 +11,7 @@ interface Props<T extends string | number> {
 export function Pick<T extends string | number>({ label, options, value, onChange, disabled }: Props<T>) {
   return (
     <span className="pick">
-      <span className="pick-label">{label}:</span>{' '}
+      <span className="pick-label">{label}</span>{' '}
       {options.map((o, i) => (
         <span key={String(o.value)}>
           {i > 0 && <span className="slash"> / </span>}
