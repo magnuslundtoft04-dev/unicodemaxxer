@@ -493,3 +493,10 @@ describe('race helpers', () => {
     expect(partialMatch(typeAll('q'), t)).toBe(0)
   })
 })
+
+describe('\\times is * too', () => {
+  it('accepts \\times and × as *', () => {
+    expect(matches(typeAll('Y_t=T_t\\times S_t\\times I_t'), 'Y_t=T_t*S_t*I_t')).toBe(true)
+    expect(matches(typeAll('Y_t=T_t×S_t×I_t'), 'Y_t=T_t*S_t*I_t')).toBe(true)
+  })
+})

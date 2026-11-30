@@ -54,8 +54,9 @@ export const CHEATSHEET: CheatSection[] = [
     da: 'operatorer og relationer',
     rows: [
       r('a*b', 'times – we use *', 'gange – vi bruger *'),
-      r('a\\cdot b', 'centred dot, also accepted', 'midterprik, accepteres også'),
-      r('a\\times b \\div c', '', ''),
+      r('a\\cdot b', 'centred dot, also accepted as *', 'midterprik, accepteres også som *'),
+      r('a\\times b', 'cross, also accepted as *', 'kryds, accepteres også som *'),
+      r('a\\div b', '', ''),
       r('a\\pm b', 'plus-minus (also +-)', 'plus-minus (også +-)'),
       r('a\\le b \\ge c', 'also <= and >=', 'også <= og >='),
       r('a\\ne b', 'not equal', 'forskellig fra'),

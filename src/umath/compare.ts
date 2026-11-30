@@ -10,8 +10,8 @@ import { displayNodes, finalNodes, typeAll } from './word'
 
 const CHAR_NORMALIZE: Record<string, string> = {
   '-': '−', '*': '∗', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
-  // multiplication is officially * here; \cdot (⋅) and · count as the same
-  '⋅': '∗', '·': '∗',
+  // multiplication is officially * here; \cdot (⋅), · and \times (×) count as the same
+  '⋅': '∗', '·': '∗', '×': '∗',
 }
 
 function ch(s: string) {
