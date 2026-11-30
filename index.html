@@ -12,6 +12,13 @@
       href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
     />
     <title>unicodemaxxer</title>
+    <script>
+      // the theme you picked last time, before the first paint (no flash)
+      try {
+        var th = JSON.parse(localStorage.getItem('umx:theme'))
+        if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

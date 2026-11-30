@@ -13,6 +13,8 @@ export const LANGS: Lang[] = ['en', 'da']
 const en = {
   langName: 'English',
   tagline: 'get fast at typing equations in word',
+  toDark: 'dark theme',
+  toLight: 'light theme',
   nav: { practice: 'practice', race: 'race', help: 'how to type', bests: 'your bests' },
   footer: 'made by magnus & grzegorz between lectures',
   source: 'source',
@@ -97,6 +99,8 @@ export type Strings = typeof en
 const da: Strings = {
   langName: 'Dansk',
   tagline: 'bliv hurtig til at skrive ligninger i word',
+  toDark: 'mørkt tema',
+  toLight: 'lyst tema',
   nav: { practice: 'øv', race: 'kapløb', help: 'sådan skriver du', bests: 'dine rekorder' },
   footer: 'lavet af magnus & grzegorz mellem forelæsningerne',
   source: 'kildekode',
