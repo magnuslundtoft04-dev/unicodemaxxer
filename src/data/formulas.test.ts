@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FORMULAS } from './formulas'
+import { FORMULAS, typingScore } from './formulas'
 import { canonical, matches } from '../umath/compare'
 
 describe('formula bank', () => {
@@ -8,14 +8,26 @@ describe('formula bank', () => {
       expect(FORMULAS.filter((f) => f.subject === s && f.level === l).length).toBeGreaterThanOrEqual(10)
     }
   })
+
   it.each(FORMULAS.map((f) => [f.src, f]))('%s parses cleanly', (_src, f) => {
     const c = canonical(f.src)
     expect(c).not.toContain('□') // no empty slot
     expect(c).not.toContain('?\\') // no unknown control word
     expect(matches(f.src, f.src)).toBe(true)
   })
+
+  it.each(FORMULAS.map((f) => [f.src, f]))('%s actually trains something', (_src, f) => {
+    // at least two Word tricks (fraction, script, root, sum, accent, \greek …)
+    expect(typingScore(f.src)).toBeGreaterThanOrEqual(2)
+  })
+
   it('has no duplicates', () => {
     const keys = FORMULAS.map((f) => canonical(f.src))
-    expect(new Set(keys).size).toBe(keys.length)
+    const dupes = keys.filter((k, i) => keys.indexOf(k) !== i)
+    expect(dupes).toEqual([])
+  })
+
+  it('has a name for every formula', () => {
+    for (const f of FORMULAS) expect(f.name.length).toBeGreaterThan(2)
   })
 })
