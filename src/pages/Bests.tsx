@@ -31,7 +31,7 @@ export function Bests() {
               <tbody>
                 {LEVELS.map((l) => (
                   <tr key={l}>
-                    <th>{t.levels[l]}</th>
+                    <th className={'lv' + l}>{t.levels[l]}</th>
                     {DURATIONS.map((d) => {
                       const b = bests[bestKey(s, l, d)]
                       return (

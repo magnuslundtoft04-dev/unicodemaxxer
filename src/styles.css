@@ -347,6 +347,10 @@ td, th { padding: 3.5px 13.5px 3.5px 0; text-align: left; vertical-align: middle
 .bests-row table.bests { margin: 12px 0 4px; font-size: 13px; }
 .bests-row table.bests td, .bests-row table.bests th { padding: 3px 8px; min-width: 38px; }
 .bests-row table.bests th:first-child { text-align: left; padding-left: 0; }
+/* basic green, mid yellow, maxx red – the same as in the settings */
+table.bests th.lv1 { color: var(--lv1); }
+table.bests th.lv2 { color: var(--lv2); }
+table.bests th.lv3 { color: var(--lv3); }
 .bests-row caption { text-align: center; }
 /* race start, lobby and podium: centred like the rest */
 .page.race { text-align: center; }
