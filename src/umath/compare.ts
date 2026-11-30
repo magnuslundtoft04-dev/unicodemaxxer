@@ -82,6 +82,39 @@ export function isDone(text: string, targetTyped: string): boolean {
   return seq(displayNodes(text)) === canonical(targetTyped)
 }
 
+// The symbols of an equation in reading order (brackets left out, since Word
+// drops some of them when it builds), for measuring progress.
+function leaves(nodes: Node[] | undefined, out: string[] = []): string[] {
+  for (const n of nodes ?? []) {
+    switch (n.t) {
+      case 'mi': case 'mn': case 'mo': case 'fn': case 'text': case 'unk':
+        out.push(ch(n.v)); break
+      case 'group': leaves(n.body, out); break
+      case 'frac': leaves(n.num, out); leaves(n.den, out); break
+      case 'script': leaves([n.base], out); leaves(n.sub, out); leaves(n.sup, out); break
+      case 'acc': leaves([n.base], out); out.push(n.acc); break
+      case 'sqrt': out.push('√'); leaves(n.body, out); break
+      case 'nary': out.push(n.op); leaves(n.sub, out); leaves(n.sup, out); leaves(n.body, out); break
+    }
+  }
+  return out
+}
+
+/**
+ * How much of the target is right so far, 0 … 1, for the race ladder: how
+ * many of the target's symbols, in reading order, the answer already has.
+ * Capped below 1 – only a done answer counts fully.
+ */
+export function partialMatch(text: string, targetTyped: string): number {
+  if (!text.trim()) return 0
+  if (isDone(text, targetTyped)) return 1
+  const t = leaves(finalNodes(typeAll(targetTyped)))
+  const u = leaves(finalNodes(text))
+  let k = 0
+  while (k < t.length && k < u.length && t[k] === u[k]) k++
+  return Math.min(0.9, (0.9 * k) / Math.max(1, t.length))
+}
+
 /** Structure of what Word shows right now after typing this (for tests). */
 export function canonicalLive(typed: string): string {
   return seq(displayNodes(typeAll(typed)))

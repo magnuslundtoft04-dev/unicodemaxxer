@@ -1,7 +1,7 @@
 import { LEVEL_LABEL, SUBJECT_LABEL, type Level, type Subject } from '../data/formulas'
 import { bestKey, cpm, store, type Best } from '../lib/util'
 
-const DURATIONS = [30, 60, 120, 0]
+const DURATIONS = [60, 120, 0]
 
 export function Bests() {
   const bests = store.get<Record<string, Best>>('bests', {})

@@ -54,6 +54,7 @@ npm run build    # type-check + production build
 | `src/data/bank/*.txt` | **the formula bank** – one text file per subject, `name: formula` per line. Add formulas here. |
 | `src/data/formulas.ts` | reads the bank files, sets levels automatically |
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
+| `src/components/Ladder.tsx` | race view: ladders −3 → 12 with stick figures, and the podium |
 | `src/pages/*` | practice, race, how-to-type, your bests |
 
 ## How matching works
@@ -101,6 +102,28 @@ n-ary). Two inputs match if their structures match – so `x_i^2` equals `x^2_i`
 `▒` after `\sum` is optional. When you change the parser, add a test in
 `src/umath/umath.test.ts`; `src/data/typing.test.ts` types every formula in
 the bank several ways (extra spaces, a typo fixed with backspace …).
+
+## The race
+
+2–5 players, PeerJS (peer-to-peer). The host's browser is in charge: it keeps
+everyone's place, ends the race and relays scores. Settings: subject, level,
+60 or 120 s (no zen in a race). Times everywhere are 60 s, 120 s and (practice
+only) zen – 30 s is gone.
+
+- Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. Progress =
+  weight of solved formulas (`formulaWeight` = typed length) + the part of the
+  current one that's right (`partialMatch`, symbols in reading order). Reaching
+  12 takes `ladderTotal()` – about 4 / 3 / 2.5 average formulas (basic / mid /
+  exam) in 60 s, ×1.75 in 120 s (a bit easier per minute).
+- First to 12 wins and the race stops for everyone; otherwise the highest when
+  time runs out (grade = nearest rung). Then a podium and "new game".
+- After 10 s without solving, a hint shows the hardest part of the formula as
+  typed (`src/lib/hint.ts`). No "show answer" in a race.
+- Heartbeat every second both ways: a guest who goes quiet for 6 s is greyed
+  out ("left") and doesn't block anything; guests are told if the host goes.
+  Nobody can join a full room (5) or a race that's already running.
+- To test locally without the public signalling server, run a local PeerJS
+  server and point the browser at it (the race tests in the PR did this).
 
 ## Working together without stepping on each other
 
