@@ -22,4 +22,5 @@ npm run dev
 
 Open the subject's file in `src/data/bank/` (`stats.txt`, `micro.txt`,
 `macro.txt`) and add a line `name: formula`, written the way you'd type it in
-Word. Run `npm test`. The level is set automatically.
+Word. Add its Danish name to `src/data/bank/da.txt` (`english name: dansk
+navn`). Run `npm test`. The level is set automatically.

@@ -1,4 +1,7 @@
-// A row of plain-text options: "level basic / mid / exam"
+// One of the settings: a small label over a row of plain-text options.
+//
+//   level
+//   basic  mid  exam
 
 interface Props<T extends string | number> {
   label: string
@@ -10,17 +13,20 @@ interface Props<T extends string | number> {
 
 export function Pick<T extends string | number>({ label, options, value, onChange, disabled }: Props<T>) {
   return (
-    <span className="pick">
-      <span className="pick-label">{label}</span>{' '}
-      {options.map((o, i) => (
-        <span key={String(o.value)}>
-          {i > 0 && <span className="slash"> / </span>}
-          {o.value === value ? (
-            <b>{o.label}</b>
+    <div className={'pick' + (disabled ? ' disabled' : '')} role="group" aria-label={label}>
+      <span className="pick-label">{label}</span>
+      <span className="pick-opts">
+        {options.map((o) =>
+          o.value === value ? (
+            <b key={String(o.value)} aria-current="true">
+              {o.label}
+            </b>
           ) : (
             <a
+              key={String(o.value)}
               href="#"
               className={disabled ? 'off' : ''}
+              aria-disabled={disabled || undefined}
               onClick={(e) => {
                 e.preventDefault()
                 if (!disabled) onChange(o.value)
@@ -28,9 +34,9 @@ export function Pick<T extends string | number>({ label, options, value, onChang
             >
               {o.label}
             </a>
-          )}
-        </span>
-      ))}
-    </span>
+          ),
+        )}
+      </span>
+    </div>
   )
 }

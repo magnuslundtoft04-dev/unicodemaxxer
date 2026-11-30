@@ -60,12 +60,13 @@ kbd { border: 1px solid var(--rule); padding: 0 4px; }
 
 /* ---- header ---- */
 
+/* logo left; menu and flags right. On a phone: logo and flags on the first
+   line, the menu across the second. */
 header {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: baseline;
-  gap: 4px 20px;
+  gap: 4px 22px;
   border-bottom: 1px solid var(--fg);
   padding-bottom: 8px;
   margin-bottom: 14px;
@@ -74,13 +75,30 @@ header h1 {
   font-size: 21px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  margin: 0;
+  margin: 0 auto 0 0; /* pushes menu and flags to the right */
 }
 header h1 a { color: var(--fg); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 15px; }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 nav b { font-weight: normal; border-bottom: 1px solid var(--fg); }
+
+/* language: two small flags, the one in use at full strength */
+.flags { display: inline-flex; gap: 6px; align-self: center; }
+button.flag {
+  display: block;
+  width: 22px;
+  height: 15px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: none;
+  opacity: 0.35;
+  cursor: pointer;
+}
+button.flag svg { display: block; width: 100%; height: 100%; }
+button.flag:hover:not(:disabled) { opacity: 0.8; background: none; }
+button.flag.on { opacity: 1; border-color: var(--muted); }
+button.flag:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 
 main { flex: 1; }
 
@@ -95,21 +113,46 @@ footer a { color: var(--muted); }
 
 /* ---- settings row ---- */
 
+/* Three separate choices – subject, level, time – as three ruled cells on one
+   line. When the column gets too narrow for that (a small phone, or a big
+   browser zoom) they stack, one per line. Sizes are in px, so zooming in
+   narrows the column and the switch happens on its own. */
+.settings-wrap { container-type: inline-size; margin-bottom: 8px; }
 .settings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 22px;
-  font-size: 14px;
-  color: var(--muted);
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  border-bottom: 1px solid var(--rule);
 }
+.pick {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 16px 10px;
+  border-left: 1px solid var(--rule);
+}
+.pick:first-child { border-left: none; padding-left: 0; }
+.pick-label { color: var(--muted); font-size: 13px; }
+.pick-opts { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 16px; }
 .pick a, .pick b { white-space: nowrap; }
-.pick-label { color: var(--muted); }
 .pick a { color: var(--muted); text-decoration: none; }
-.pick a:hover { color: var(--link); text-decoration: underline; }
-.pick a.off:hover { color: var(--muted); text-decoration: none; }
-.pick b { font-weight: normal; color: var(--fg); border-bottom: 1px solid var(--fg); }
-.slash { color: var(--muted); }
+.pick a:hover { color: var(--link); }
+.pick a.off, .pick a.off:hover { color: var(--muted); cursor: default; }
+.pick b { font-weight: normal; color: var(--fg); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+
+@container (max-width: 599px) {
+  .settings { grid-template-columns: 1fr; }
+  .pick {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 0;
+    padding-top: 7px;
+    border-left: none;
+    border-top: 1px solid var(--rule);
+  }
+  .pick:first-child { border-top: none; }
+  .pick-label { flex: 0 0 4.5em; }
+}
 
 /* ---- the game ---- */
 
@@ -191,8 +234,30 @@ footer a { color: var(--muted); }
 .math .unk { color: var(--bad); font-family: var(--mono); font-size: 0.8em; }
 
 .peek { text-align: center; margin: 6px 0; white-space: pre-wrap; }
-.keys { margin-top: 26px; text-align: center; font-size: 13px; }
-.keys .key { white-space: nowrap; }
+/* skip / show answer / restart: small, quiet buttons under the answer */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+.controls button {
+  font-size: 14px;
+  color: var(--muted);
+  border-color: var(--rule);
+  padding: 3px 10px;
+}
+.controls button:hover:not(:disabled) { color: var(--fg); border-color: var(--fg); background: none; }
+.controls button:disabled { opacity: 0.5; }
+.controls kbd {
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0.8;
+}
 
 .result { margin-top: 44px; text-align: center; }
 .result .big { font-size: 44px; margin: 0 0 4px; }
@@ -215,7 +280,7 @@ table.bests thead th { color: var(--muted); font-weight: normal; }
 
 table.cheat { width: 100%; }
 table.cheat td { border-bottom: 1px solid var(--rule); }
-table.cheat td.mono { width: 38%; }
+table.cheat td.mono { width: 42%; white-space: pre-wrap; overflow-wrap: anywhere; }
 table.cheat td.res { font-size: 20px; width: 28%; }
 table.cheat .math math { display: inline-block; }
 
@@ -301,7 +366,13 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
 
 @media (max-width: 600px) {
   .wrap { padding-top: 20px; }
+  header nav { order: 3; flex-basis: 100%; gap: 2px 13px; font-size: 14px; }
   .target { font-size: 26px; margin-top: 32px; min-height: 80px; }
   .formula-name { margin-bottom: 26px; }
   html, body { font-size: 16px; }
+  /* how to type: what you type and how it looks side by side, the note below */
+  table.cheat tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; border-bottom: 1px solid var(--rule); padding: 4px 0; }
+  table.cheat td { border-bottom: none; width: auto !important; padding: 0; }
+  table.cheat td.hint { grid-column: 1 / -1; }
+  table.cheat td.hint:empty { display: none; }
 }

@@ -8,6 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { GRADES, TOP, gradeAt } from '../lib/util'
+import { useT } from '../lib/i18n'
 
 // One clear colour per player (no purple – see CLAUDE.md).
 export const COLORS = ['#1f5fbf', '#c0392b', '#2e8b57', '#d9822b', '#333333']
@@ -124,6 +125,7 @@ function Figure({ c, color, top }: { c: number; color: string; top: boolean }) {
 }
 
 function LadderView({ c: climber }: { c: Climber }) {
+  const t = useT()
   const pos = useGlide(climber.pos)
   const hop = useHop(climber.hops)
   const c = pos * RUNGS_PER_GRADE // in rungs
@@ -164,7 +166,7 @@ function LadderView({ c: climber }: { c: Climber }) {
       </svg>
       <figcaption>
         <span className="who" style={{ color: climber.color }}>{climber.name}</span>
-        <span className="grade">{climber.gone ? 'left' : gradeAt(pos)}</span>
+        <span className="grade">{climber.gone ? t.gone : gradeAt(pos)}</span>
       </figcaption>
     </figure>
   )

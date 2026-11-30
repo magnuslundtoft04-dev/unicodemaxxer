@@ -3,12 +3,15 @@ import { Practice } from './pages/Practice'
 import { Race } from './pages/Race'
 import { CheatSheet } from './pages/CheatSheet'
 import { Bests } from './pages/Bests'
+import { Flags } from './components/Flags'
+import { LangContext, LANGS, STRINGS, type Lang } from './lib/i18n'
+import { store } from './lib/util'
 
 const PAGES = {
-  practice: { label: 'practice', el: <Practice /> },
-  race: { label: 'race', el: <Race /> },
-  help: { label: 'how to type', el: <CheatSheet /> },
-  bests: { label: 'your bests', el: <Bests /> },
+  practice: <Practice />,
+  race: <Race />,
+  help: <CheatSheet />,
+  bests: <Bests />,
 }
 type PageId = keyof typeof PAGES
 
@@ -17,8 +20,15 @@ function pageFromHash(): PageId {
   return h in PAGES ? (h as PageId) : 'practice'
 }
 
+function savedLang(): Lang {
+  const l = store.get<string>('lang', 'en')
+  return (LANGS as string[]).includes(l) ? (l as Lang) : 'en'
+}
+
 export default function App() {
   const [page, setPage] = useState<PageId>(pageFromHash)
+  const [lang, setLang] = useState<Lang>(savedLang)
+  const t = STRINGS[lang]
 
   useEffect(() => {
     const onHash = () => setPage(pageFromHash())
@@ -26,31 +36,40 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  useEffect(() => {
+    store.set('lang', lang)
+    document.documentElement.lang = lang
+  }, [lang])
+
   return (
-    <div className="wrap">
-      <header>
-        <h1>
-          <a href="#practice" title="get fast at typing equations in word">unicodemaxxer</a>
-        </h1>
-        <nav>
-          {(Object.keys(PAGES) as PageId[]).map((id) =>
-            id === page ? (
-              <b key={id}>{PAGES[id].label}</b>
-            ) : (
-              <a key={id} href={'#' + id}>
-                {PAGES[id].label}
-              </a>
-            ),
-          )}
-        </nav>
-      </header>
+    <LangContext.Provider value={lang}>
+      <div className="wrap">
+        <header>
+          <h1>
+            <a href="#practice" title={t.tagline}>
+              unicodemaxxer
+            </a>
+          </h1>
+          <nav>
+            {(Object.keys(PAGES) as PageId[]).map((id) =>
+              id === page ? (
+                <b key={id}>{t.nav[id]}</b>
+              ) : (
+                <a key={id} href={'#' + id}>
+                  {t.nav[id]}
+                </a>
+              ),
+            )}
+          </nav>
+          <Flags lang={lang} onChange={setLang} />
+        </header>
 
-      <main>{PAGES[page].el}</main>
+        <main>{PAGES[page]}</main>
 
-      <footer>
-        made by magnus &amp; grzegorz between lectures ·{' '}
-        <a href="https://github.com/magnuslundtoft04-dev/unicodemaxxer">source</a>
-      </footer>
-    </div>
+        <footer>
+          {t.footer} · <a href="https://github.com/magnuslundtoft04-dev/unicodemaxxer">{t.source}</a>
+        </footer>
+      </div>
+    </LangContext.Provider>
   )
 }

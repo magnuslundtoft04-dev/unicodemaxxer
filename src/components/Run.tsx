@@ -7,6 +7,7 @@ import { isDone, partialMatch, renderLive, renderWord } from '../umath/compare'
 import { applyInput, backspace, buildAll, deleteForward, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { hardestPart } from '../lib/hint'
+import { formulaName, useLang, useT } from '../lib/i18n'
 import { MathView } from './MathView'
 import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
 
@@ -29,6 +30,8 @@ interface Props {
 }
 
 export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true }: Props) {
+  const t = useT()
+  const lang = useLang()
   const [idx, setIdx] = useState(0)
   const [input, setInput] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(startNow ? Date.now() : null)
@@ -286,8 +289,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       if (!flash) next(true)
     } else if (e.key === 'Escape') {
       e.preventDefault()
-      if (!duration) finish(result)
-      else if (allowRestart) onRestart?.()
+      escape()
     } else if (e.key === 'Enter' && !e.shiftKey && !mods) {
       // Enter = done: build it all up, like leaving the equation in Word
       e.preventDefault()
@@ -305,6 +307,18 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     if (['Enter', 'Escape', 'Tab'].includes(e.key)) e.stopPropagation()
   }
 
+  // Esc: stop a zen round, restart a timed one
+  function escape() {
+    if (!duration) finish(result)
+    else if (allowRestart) onRestart?.()
+  }
+
+  // a control button was clicked: do it, and keep typing in the answer
+  function act(f: () => void) {
+    f()
+    inputRef.current?.focus()
+  }
+
   const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter(formula) * 1000
 
   return (
@@ -312,21 +326,26 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       <div ref={targetRef} className={'target' + (flash ? ' ok' : '')}>
         <MathView mathml={target} />
       </div>
-      <div className="formula-name">{formula.name}</div>
+      <div className="formula-name">{formulaName(formula, lang)}</div>
 
       {/* right above the answer, where your eyes already are */}
       <div className="run-stats mono">
         <span className={duration && left < 10 && startedAt ? 'low' : ''}>
           {duration ? (
             <>
-              <b>{formatTime(startedAt ? left : duration)}</b> left
+              <b>{formatTime(startedAt ? left : duration)}</b> {t.left}
             </>
           ) : (
-            'zen'
+            t.zen
           )}
         </span>
         <span>
-          <b>{result.solved}</b> solved{showPoints && <> · <b>{result.points}</b> pts</>}
+          <b>{result.solved}</b> {t.solved}
+          {showPoints && (
+            <>
+              {' '}· <b>{result.points}</b> {t.pts}
+            </>
+          )}
         </span>
       </div>
 
@@ -344,7 +363,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
-          aria-label="your answer"
+          aria-label={t.yourAnswer}
         />
         {live ? (
           <span className="typed">
@@ -363,31 +382,38 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         ) : (
           <span className="typed">
             <span className="caret" />
-            {idx === 0 && !startedAt && <span className="hint placeholder">type it like you would in word …</span>}
+            {idx === 0 && !startedAt && <span className="hint placeholder">{t.placeholder}</span>}
           </span>
         )}
       </label>
 
       {showHint && (
         <div className="hint-pop">
-          stuck? the hard part is typed <code className="mono">{hardestPart(formula.src)}</code>
+          {t.stuck} <code className="mono">{hardestPart(formula.src)}</code>
         </div>
       )}
 
       {peeked && (
         <div className="peek mono">
-          {formula.src} <span className="hint">(no points for this one)</span>
+          {formula.src} <span className="hint">{t.noPoints}</span>
         </div>
       )}
 
-      <div className="keys hint">
-        {['enter done', 'tab skip', ...(allowPeek ? ['shift+enter show answer'] : []), ...(allowRestart || !duration ? [`esc ${duration ? 'restart' : 'stop'}`] : [])].map(
-          (k, i) => (
-            <span key={k}>
-              {i > 0 && ' · '}
-              <span className="key">{k}</span>
-            </span>
-          ),
+      {/* Buttons that do what the keys do. They never take the focus away from
+          the answer, so you can click one and keep typing. */}
+      <div className="controls" onMouseDown={(e) => e.preventDefault()}>
+        <button type="button" onClick={() => act(() => !flash && next(true))}>
+          {t.skip} <kbd>tab</kbd>
+        </button>
+        {allowPeek && (
+          <button type="button" disabled={peeked} onClick={() => act(() => setPeeked(true))}>
+            {t.showAnswer}
+          </button>
+        )}
+        {(allowRestart || !duration) && (
+          <button type="button" onClick={() => act(escape)}>
+            {duration ? t.restart : t.stop} <kbd>esc</kbd>
+          </button>
         )}
       </div>
     </div>

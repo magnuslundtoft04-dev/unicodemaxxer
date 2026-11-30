@@ -35,7 +35,6 @@ export function formulaSequence(subject: Subject, level: Level, seed: number, le
 
 // Time options everywhere. Zen (0) is practice only.
 export const TIMES = [60, 120]
-export const TIME_OPTIONS = [{ value: 60, label: '60s' }, { value: 120, label: '120s' }]
 
 /** Old saved settings may still say 30s; that option is gone. */
 export function validTime(d: number, zen = true) {
