@@ -1,6 +1,6 @@
 // Node tree → MathML string. Browsers render MathML natively.
 
-import type { Node, Src } from './parse'
+import { SO, type Node, type Src } from './parse'
 
 const ACCENT_GLYPH: Record<string, string> = {
   '̅': '‾', '̄': '‾', '̂': 'ˆ', '̃': '˜', '̇': '˙',
@@ -58,13 +58,14 @@ function node(n: Node): string {
     case 'unk':
       return `<mtext class="unk"${src(n)}>${esc(n.v)}</mtext>`
     case 'ph':
-      return `<mi class="ph">⬚</mi>`
+      return `<mi class="ph"${src(n)}>⬚</mi>`
     case 'lit':
       // not built up yet: show the character exactly as typed
       if (Array.from(n.v).length > 1) return `<mtext${src(n)}>${esc(n.v)}</mtext>`
       return `<mo lspace="0" rspace="0" stretchy="false" largeop="false" movablelimits="false"${src(n)}>${esc(n.v)}</mo>`
     case 'group':
       {
+      if (n.open === SO) return n.body.length ? n.body.map(node).join('') : node({ t: 'ph', a: (n.oa ?? -1) + 1, b: (n.oa ?? -1) + 1 })
       const tall = isTall(n.body)
       return `<mrow>${fence(n.open, tall, n.oa)}${n.body.map(node).join('')}${n.close ? fence(n.close, tall, n.ca) : ''}</mrow>`
     }

@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
 import { matches, renderLive, renderWord } from '../umath/compare'
+import { applyInput, backspace, deleteForward, moveCaret, moveVertical, snapCaret, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { MathView } from './MathView'
 import { caretBox, posFromPoint, type CaretBox } from './caret'
@@ -34,28 +35,40 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
-  const live = useMemo(() => (input ? renderLive(input, formula.src) : ''), [input, formula])
+  const live = useMemo(() => (input ? renderLive(input) : ''), [input])
 
   const elapsed = startedAt ? (now - startedAt) / 1000 : 0
   const left = duration ? duration - elapsed : 0
 
   useEffect(() => inputRef.current?.focus(), [])
 
-  // The caret: arrow keys, Home/End and clicks move it, like in Word.
+  // The caret: arrow keys, Home/End and clicks move it, like in Word. The
+  // browser's own caret in the hidden input is kept in step with ours.
   function readCaret() {
     const el = inputRef.current
-    if (el) setCaret(el.selectionDirection === 'backward' ? el.selectionStart ?? 0 : el.selectionEnd ?? 0)
+    if (!el || el.selectionStart !== el.selectionEnd) return
+    const p = snapCaret(el.value, el.selectionEnd ?? 0)
+    if (p !== caret) setCaret(p)
   }
 
   useLayoutEffect(() => {
+    const el = inputRef.current
+    if (el && document.activeElement === el && el.selectionStart === el.selectionEnd && el.selectionEnd !== caret) {
+      el.setSelectionRange(caret, caret)
+    }
     setCaretAt(fieldRef.current && input ? caretBox(fieldRef.current, caret, input.length) : null)
   }, [live, caret, input])
+
+  function edit(e: Edit) {
+    setCaret(e.p)
+    if (e.s !== input) change(e.s, e.p)
+  }
 
   function onMouseDown(e: React.MouseEvent) {
     const el = inputRef.current
     if (!el || !fieldRef.current) return
     e.preventDefault()
-    const pos = posFromPoint(fieldRef.current, e.clientX, e.clientY, input.length)
+    const pos = snapCaret(input, posFromPoint(fieldRef.current, e.clientX, e.clientY, input.length))
     el.focus()
     el.setSelectionRange(pos, pos)
     setCaret(pos)
@@ -89,11 +102,18 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     }
   }
 
-  function onChange(value: string) {
+  // the browser changed the hidden input: redo it the Word way
+  function onChange(el: HTMLInputElement) {
+    if (flash || done.current) return
+    const e = applyInput({ s: input, p: caret }, el.value, el.selectionEnd ?? el.value.length)
+    change(e.s, e.p)
+  }
+
+  function change(value: string, p: number) {
     if (flash || done.current) return
     if (!startedAt && value) setStartedAt(Date.now())
     setInput(value)
-    readCaret()
+    setCaret(p)
     if (matches(value, formula.src)) {
       const r = {
         ...result,
@@ -112,7 +132,22 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'Tab') {
+    const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey
+    const collapsed = inputRef.current?.selectionStart === inputRef.current?.selectionEnd
+    if (plain && collapsed && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault()
+      edit({ s: input, p: moveCaret(input, caret, e.key === 'ArrowLeft' ? -1 : 1) })
+    } else if (plain && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault()
+      const p = moveVertical(input, caret, e.key === 'ArrowUp' ? -1 : 1)
+      if (p !== null) edit({ s: input, p })
+    } else if (plain && collapsed && e.key === 'Backspace') {
+      const r = backspace({ s: input, p: caret })
+      if (r) { e.preventDefault(); edit(r) }
+    } else if (plain && collapsed && e.key === 'Delete') {
+      const r = deleteForward({ s: input, p: caret })
+      if (r) { e.preventDefault(); edit(r) }
+    } else if (e.key === 'Tab') {
       e.preventDefault()
       if (!flash) next(true)
     } else if (e.key === 'Escape') {
@@ -146,7 +181,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         <input
           ref={inputRef}
           value={input}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(e.target)}
           onKeyDown={onKeyDown}
           onSelect={readCaret}
           spellCheck={false}
