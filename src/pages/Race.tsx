@@ -81,7 +81,7 @@ export function Race() {
   const setError = (e: Err | null) => setErrorFn(() => e)
   const [myId, setMyId] = useState('')
   const [players, setPlayers] = useState<Record<string, Player>>({})
-  const [settings, setSettings] = useState<Settings>({ subject: store.get('subject', 'stats'), level: store.get('level', 1), duration: validTime(store.get('raceDuration', 60), false) })
+  const [settings, setSettings] = useState<Settings>({ subject: store.get('subject', 'stats'), level: store.get('level', 1), duration: validTime(store.get('raceDuration', 60)) })
   const [seed, setSeed] = useState(0)
   const [count, setCount] = useState(COUNTDOWN)
   const [end, setEnd] = useState<End | null>(null)
@@ -449,7 +449,7 @@ export function Race() {
           <div className="settings">
             <Pick label={t.subject} options={subjectOptions(t)} value={settings.subject} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, subject: v })} />
             <Pick label={t.level} options={levelOptions(t)} value={settings.level} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, level: v })} />
-            <Pick label={t.time} options={timeOptions(t, false)} value={settings.duration} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, duration: v })} />
+            <Pick label={t.time} options={timeOptions(t, t.firstTo12)} value={settings.duration} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, duration: v })} />
           </div>
         </div>
         <h3>
@@ -495,6 +495,8 @@ export function Race() {
           key={seed}
           formulas={formulas}
           duration={settings.duration}
+          untimedLabel={t.firstTo12}
+          allowStop={false}
           startNow
           allowRestart={false}
           allowPeek={false}

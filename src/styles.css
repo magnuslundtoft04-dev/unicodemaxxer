@@ -147,6 +147,23 @@ button.flag:focus-visible { outline: 2px solid var(--link); outline-offset: 1px;
 
 main { flex: 1; }
 
+/* The race never scrolls: the page is exactly the window's height, the
+   formula and answer keep their size, and the ladders get what is left. */
+.wrap:has(.race) { height: 100vh; height: 100dvh; min-height: 0; }
+.wrap:has(.race) main { display: flex; flex-direction: column; min-height: 0; }
+.race { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+/* while racing (not the start page, lobby or podium) the ladders matter more
+   than air: tighter spacing around the formula */
+.wrap:has(.race:not(.page)) { padding-top: 20px; }
+.wrap:has(.race:not(.page)) .corner { top: 18px; }
+.wrap:has(.race:not(.page)) header { margin-bottom: 12px; }
+.wrap:has(.race:not(.page)) nav { margin-top: 10px; }
+.wrap:has(.race:not(.page)) footer { margin-top: 10px; }
+.race .target { margin: 6px 0 4px; min-height: 0; }
+.race .formula-name { margin-bottom: 12px; }
+.race .controls { margin-top: 10px; }
+.race .ladders { margin-top: 10px; }
+
 footer {
   margin-top: 41px;
   padding-top: 7px;
@@ -329,6 +346,16 @@ table { border-collapse: collapse; margin: 15.5px 0; }
 caption { text-align: left; font-weight: 600; padding-bottom: 3.5px; font-family: var(--serif); }
 td, th { padding: 3.5px 13.5px 3.5px 0; text-align: left; vertical-align: middle; }
 
+/* your bests: centred, the three subjects side by side */
+.bests-page { max-width: none; text-align: center; }
+.bests-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 40px; }
+.bests-row table.bests { margin: 12px 0 4px; font-size: 13px; }
+.bests-row table.bests td, .bests-row table.bests th { padding: 3px 8px; min-width: 38px; }
+.bests-row table.bests th:first-child { text-align: left; padding-left: 0; }
+.bests-row caption { text-align: center; }
+/* race start, lobby and podium: centred like the rest */
+.page.race { text-align: center; }
+.page.race .ladders { text-align: left; }
 table.bests td, table.bests th { border-bottom: 1px solid var(--rule); min-width: 51px; }
 table.bests thead th { color: var(--muted); font-weight: normal; }
 
@@ -374,6 +401,8 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
    players, the bigger each ladder. The height is capped by the window, so two
    ladders don't run off the screen. --n (number of ladders) is set inline. */
 .ladders {
+  flex: 1 1 0;
+  min-height: 110px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -385,11 +414,15 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .ladder {
   margin: 0;
   flex: 0 1 calc((100% - (var(--n) - 1) * 7px) / var(--n));
-  max-width: calc(55vh * 160 / 330); /* the ladder is 160 × 330: at most 55 % of the window height */
   min-width: 44px; /* below that they wrap onto a second row (10 players on a phone: 2 × 5) */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   text-align: center;
 }
-.ladder svg { display: block; width: 100%; height: auto; overflow: hidden; }
+/* the drawing fills the space it gets and keeps its shape (160 × 330),
+   so the fewer players, the bigger – as far as the height allows */
+.ladder svg { display: block; flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; }
 .ladder .rail { stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
 .ladder .rung { stroke: var(--rule); stroke-width: 1.4; }
 .ladder .grade-rung { stroke: var(--fg); stroke-width: 1.8; }
@@ -425,7 +458,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .podium .who { font-weight: bold; }
 .podium .me .who { text-decoration: underline; text-underline-offset: 2.5px; }
 .podium .grade { font-family: var(--serif); font-size: 17px; }
-.rest { margin: 10px auto 0; width: fit-content; color: var(--muted); }
+.rest { columns: 2; column-gap: 34px; margin: 10px auto 0; width: fit-content; color: var(--muted); }
 .rest .me { color: var(--fg); font-weight: bold; }
 
 /* a formula too wide for the screen is scaled down to fit */
@@ -448,4 +481,8 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
   table.cheat td { border-bottom: none; width: auto !important; padding: 0; }
   table.cheat td.hint { grid-column: 1 / -1; }
   table.cheat td.hint:empty { display: none; }
+  .wrap { padding-bottom: 14px; }
+  footer { margin-top: 24px; }
+  .bests-row table.bests { margin: 6px 0 2px; font-size: 12px; }
+  .bests-row table.bests td, .bests-row table.bests th { padding: 2px 7px; }
 }

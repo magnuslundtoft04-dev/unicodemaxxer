@@ -9,9 +9,10 @@ import { bestKey, formulaSequence, randomSeed, saveBest, store, TIMES, validTime
 export const subjectOptions = (t: Strings) => SUBJECTS.map((s) => ({ value: s, label: t.subjectShort[s] }))
 // levels are coloured green / yellow / red (classes lv1 lv2 lv3 in styles.css)
 export const levelOptions = (t: Strings) => LEVELS.map((l) => ({ value: l, label: t.levels[l], tone: 'lv' + l }))
-export const timeOptions = (t: Strings, zen: boolean) => [
+// 0 = no clock: "flow-state" in practice, "first to 12" in a race
+export const timeOptions = (t: Strings, untimed: string) => [
   ...TIMES.map((d) => ({ value: d, label: t.seconds(d) })),
-  ...(zen ? [{ value: 0, label: t.zen }] : []),
+  { value: 0, label: untimed },
 ]
 
 export function Practice() {
@@ -66,7 +67,7 @@ export function Practice() {
         <div className="settings">
           <Pick label={t.subject} options={subjectOptions(t)} value={subject} onChange={change(setSubject)} />
           <Pick label={t.level} options={levelOptions(t)} value={level} onChange={change(setLevel)} />
-          <Pick label={t.time} options={timeOptions(t, true)} value={duration} onChange={change(setDuration)} />
+          <Pick label={t.time} options={timeOptions(t, t.zen)} value={duration} onChange={change(setDuration)} />
         </div>
       </div>
 
