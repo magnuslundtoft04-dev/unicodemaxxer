@@ -5,24 +5,36 @@
 // It is tolerant of half-typed input so it can render a live preview.
 // Control words (\alpha …) are resolved before this, in word.ts.
 
+/** Where in the typed text a symbol came from: characters a … b-1. Used for the caret. */
+export type Src = { a?: number; b?: number }
+
 export type Node =
-  | { t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string }
-  | { t: 'group'; open: string; close: string; body: Node[] }
+  | ({ t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string } & Src)
+  | { t: 'group'; open: string; close: string; body: Node[]; oa?: number; ca?: number }
   | { t: 'frac'; num: Node[]; den: Node[]; atop?: boolean }
   | { t: 'script'; base: Node; sub?: Node[]; sup?: Node[] }
-  | { t: 'acc'; base: Node; acc: string }
-  | { t: 'sqrt'; op: string; body: Node[] }
-  | { t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] }
+  | ({ t: 'acc'; base: Node; acc: string } & Src)
+  | ({ t: 'sqrt'; op: string; body: Node[] } & Src)
+  | ({ t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] } & Src)
   | { t: 'ph' }
-  | { t: 'lit'; v: string } // typed but not built up yet, e.g. the "/" in "1/n" before a space
+  | ({ t: 'lit'; v: string } & Src) // typed but not built up yet, e.g. the "/" in "1/n" before a space
 
-/** Input as Word holds it while you type: plain characters and already built-up pieces. */
-export type Unit = string | Node
+/**
+ * A typed character (or a control word turned into one). `eager`: a / _ ^
+ * that was followed by a space – Word builds it right away with an empty box.
+ */
+export type Ch = { c: string; a: number; b: number; eager?: boolean }
 
-type Tok =
+/** Input as Word holds it while you type: typed characters and already built-up pieces. */
+export type Unit = Ch | Node
+
+type Tok = (
   | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime' | 'lit'; v: string }
   | { k: 'sub' | 'sup' | 'frac' | 'atop' | 'of' | 'sp' }
   | { k: 'node'; node: Node }
+) & Src
+
+type Pos = { a: number; b: number; eager?: boolean }
 
 const FUNCTIONS = new Set([
   'ln', 'log', 'exp', 'sin', 'cos', 'tan', 'max', 'min', 'lim', 'det',
@@ -49,30 +61,36 @@ function isCombining(ch: string) {
 // Characters that only mean something once Word builds the formula up.
 const BUILD_CHARS = new Set(['_', '^', '/', '¦', '▒', ...ROOTS, ...NARY])
 
-function tokenize(s: string, literal = false): Tok[] {
+function tokenize(s: string, literal = false, pos?: Pos[]): Tok[] {
   const toks: Tok[] = []
   const chars = Array.from(s)
+  // add a token made from chars[from … to-1], remembering where it was typed
+  const add = (t: Tok, from: number, to: number) => {
+    if (pos && to > from) { t.a = pos[from].a; t.b = pos[to - 1].b }
+    toks.push(t)
+  }
   let i = 0
   while (i < chars.length) {
     const ch = chars[i]
-    if (literal && BUILD_CHARS.has(ch)) { toks.push({ k: 'lit', v: ch }); i++; continue }
-    if (ch === ' ' || ch === ' ') { toks.push({ k: 'sp' }); i++; continue }
-    if (ch === '_') { toks.push({ k: 'sub' }); i++; continue }
-    if (ch === '^') { toks.push({ k: 'sup' }); i++; continue }
-    if (ch === '/') { toks.push({ k: 'frac' }); i++; continue }
-    if (ch === '¦') { toks.push({ k: 'atop' }); i++; continue }
-    if (ch === '▒') { toks.push({ k: 'of' }); i++; continue }
-    if (OPEN.has(ch)) { toks.push({ k: 'open', v: ch }); i++; continue }
-    if (CLOSE.has(ch)) { toks.push({ k: 'close', v: ch }); i++; continue }
-    if (NARY.has(ch)) { toks.push({ k: 'nary', v: ch }); i++; continue }
-    if (ROOTS.has(ch)) { toks.push({ k: 'sqrt', v: ch }); i++; continue }
-    if (isCombining(ch)) { toks.push({ k: 'acc', v: ch }); i++; continue }
-    if (PRIMES[ch]) { toks.push({ k: 'prime', v: PRIMES[ch] }); i++; continue }
+    const one = (t: Tok) => { add(t, i, i + 1); i++ }
+    if (literal && BUILD_CHARS.has(ch) && !pos?.[i]?.eager) { one({ k: 'lit', v: ch }); continue }
+    if (ch === ' ' || ch === ' ') { one({ k: 'sp' }); continue }
+    if (ch === '_') { one({ k: 'sub' }); continue }
+    if (ch === '^') { one({ k: 'sup' }); continue }
+    if (ch === '/') { one({ k: 'frac' }); continue }
+    if (ch === '¦') { one({ k: 'atop' }); continue }
+    if (ch === '▒') { one({ k: 'of' }); continue }
+    if (OPEN.has(ch)) { one({ k: 'open', v: ch }); continue }
+    if (CLOSE.has(ch)) { one({ k: 'close', v: ch }); continue }
+    if (NARY.has(ch)) { one({ k: 'nary', v: ch }); continue }
+    if (ROOTS.has(ch)) { one({ k: 'sqrt', v: ch }); continue }
+    if (isCombining(ch)) { one({ k: 'acc', v: ch }); continue }
+    if (PRIMES[ch]) { one({ k: 'prime', v: PRIMES[ch] }); continue }
     if (ch === '"') {
       let j = i + 1
       let text = ''
       while (j < chars.length && chars[j] !== '"') text += chars[j++]
-      toks.push({ k: 'text', v: text })
+      add({ k: 'text', v: text }, i, Math.min(j + 1, chars.length))
       i = j + 1
       continue
     }
@@ -81,7 +99,7 @@ function tokenize(s: string, literal = false): Tok[] {
       let j = i + 1
       let word = '\\'
       while (j < chars.length && /[A-Za-z]/.test(chars[j])) word += chars[j++]
-      toks.push({ k: 'unk', v: word })
+      add({ k: 'unk', v: word }, i, j)
       i = j
       continue
     }
@@ -89,7 +107,7 @@ function tokenize(s: string, literal = false): Tok[] {
       let j = i
       let num = ''
       while (j < chars.length && (/[0-9]/.test(chars[j]) || (chars[j] === '.' && /[0-9]/.test(chars[j + 1] ?? '')))) num += chars[j++]
-      toks.push({ k: 'num', v: num })
+      add({ k: 'num', v: num }, i, j)
       i = j
       continue
     }
@@ -98,17 +116,16 @@ function tokenize(s: string, literal = false): Tok[] {
       let run = ''
       while (j < chars.length && /[A-Za-z]/.test(chars[j])) run += chars[j++]
       if (FUNCTIONS.has(run)) {
-        toks.push({ k: 'fn', v: run })
+        add({ k: 'fn', v: run }, i, j)
       } else {
-        for (const c of run) toks.push({ k: 'id', v: c })
+        for (let k = 0; k < run.length; k++) add({ k: 'id', v: run[k] }, i + k, i + k + 1)
       }
       i = j
       continue
     }
-    if (OPERATORS.has(ch)) { toks.push({ k: 'op', v: ch }); i++; continue }
-    if (/\p{L}/u.test(ch) || '∂∞∇ℓ∅'.includes(ch)) { toks.push({ k: 'id', v: ch }); i++; continue }
-    toks.push({ k: 'ord', v: ch })
-    i++
+    if (OPERATORS.has(ch)) { one({ k: 'op', v: ch }); continue }
+    if (/\p{L}/u.test(ch) || '∂∞∇ℓ∅'.includes(ch)) { one({ k: 'id', v: ch }); continue }
+    one({ k: 'ord', v: ch })
   }
   return toks
 }
@@ -131,14 +148,14 @@ class Parser {
       if (tok.k === 'close') {
         if (stopAtClose) break
         this.next()
-        items.push({ t: 'mo', v: tok.v })
+        items.push({ t: 'mo', v: tok.v, a: tok.a, b: tok.b })
         continue
       }
       if (tok.k === 'sp') { this.next(); items.push({ t: '_sep' }); continue }
       if (tok.k === 'frac') { this.next(); items.push({ t: '_frac' }); continue }
       if (tok.k === 'atop') { this.next(); items.push({ t: '_atop' }); continue }
-      if (tok.k === 'op') { this.next(); items.push({ t: 'mo', v: tok.v }); continue }
-      if (tok.k === 'lit') { this.next(); items.push({ t: 'lit', v: tok.v }); continue }
+      if (tok.k === 'op') { this.next(); items.push({ t: 'mo', v: tok.v, a: tok.a, b: tok.b }); continue }
+      if (tok.k === 'lit') { this.next(); items.push({ t: 'lit', v: tok.v, a: tok.a, b: tok.b }); continue }
       if (tok.k === 'of') { this.next(); continue } // stray ▒ – ignore
       items.push(this.parseElement())
     }
@@ -152,12 +169,12 @@ class Parser {
       if (!tok) break
       if (tok.k === 'acc') {
         this.next()
-        base = { t: 'acc', base, acc: tok.v }
+        base = { t: 'acc', base, acc: tok.v, a: tok.a, b: tok.b }
         continue
       }
       if (tok.k === 'prime') {
         this.next()
-        base = attachScript(base, 'sup', [{ t: 'mo', v: tok.v }])
+        base = attachScript(base, 'sup', [{ t: 'mo', v: tok.v, a: tok.a, b: tok.b }])
         continue
       }
       if (tok.k === 'sub' || tok.k === 'sup') {
@@ -177,16 +194,16 @@ class Parser {
     if (!tok) return { t: 'ph' }
     switch (tok.k) {
       case 'node': this.next(); return tok.node
-      case 'id': this.next(); return { t: 'mi', v: tok.v }
-      case 'num': this.next(); return { t: 'mn', v: tok.v }
-      case 'fn': this.next(); return { t: 'fn', v: tok.v }
-      case 'text': this.next(); return { t: 'text', v: tok.v }
-      case 'unk': this.next(); return { t: 'unk', v: tok.v }
-      case 'ord': this.next(); return { t: 'mi', v: tok.v }
+      case 'id': this.next(); return { t: 'mi', v: tok.v, a: tok.a, b: tok.b }
+      case 'num': this.next(); return { t: 'mn', v: tok.v, a: tok.a, b: tok.b }
+      case 'fn': this.next(); return { t: 'fn', v: tok.v, a: tok.a, b: tok.b }
+      case 'text': this.next(); return { t: 'text', v: tok.v, a: tok.a, b: tok.b }
+      case 'unk': this.next(); return { t: 'unk', v: tok.v, a: tok.a, b: tok.b }
+      case 'ord': this.next(); return { t: 'mi', v: tok.v, a: tok.a, b: tok.b }
       case 'open': return this.parseGroup()
       case 'nary': {
         this.next()
-        const node: Extract<Node, { t: 'nary' }> = { t: 'nary', op: tok.v }
+        const node: Extract<Node, { t: 'nary' }> = { t: 'nary', op: tok.v, a: tok.a, b: tok.b }
         for (;;) {
           const t = this.peek()
           if (t && (t.k === 'sub' || t.k === 'sup') && !node[t.k]) {
@@ -206,10 +223,10 @@ class Parser {
         const t = this.peek()
         if (t && t.k === 'open') {
           const g = this.parseGroup()
-          return { t: 'sqrt', op: tok.v, body: dropParens(g) }
+          return { t: 'sqrt', op: tok.v, body: dropParens(g), a: tok.a, b: tok.b }
         }
-        if (t && startsElement(t)) return { t: 'sqrt', op: tok.v, body: [this.parseElement()] }
-        return { t: 'sqrt', op: tok.v, body: [{ t: 'ph' }] }
+        if (t && startsElement(t)) return { t: 'sqrt', op: tok.v, body: [this.parseElement()], a: tok.a, b: tok.b }
+        return { t: 'sqrt', op: tok.v, body: [{ t: 'ph' }], a: tok.a, b: tok.b }
       }
       default:
         // sub/sup/acc/prime without a base
@@ -218,12 +235,13 @@ class Parser {
   }
 
   parseGroup(): Node {
-    const open = this.next() as { k: 'open'; v: string }
+    const open = this.next() as { k: 'open'; v: string } & Src
     const body = this.parseSeq(true)
     let close = ''
+    let ca: number | undefined
     const t = this.peek()
-    if (t && t.k === 'close') { this.next(); close = t.v }
-    return { t: 'group', open: open.v, close, body }
+    if (t && t.k === 'close') { this.next(); close = t.v; ca = t.a }
+    return { t: 'group', open: open.v, close, body, oa: open.a, ca }
   }
 
   // What follows _ or ^. Word takes a bracket group (brackets dropped),
@@ -236,15 +254,19 @@ class Parser {
     const out: Node[] = []
     if (t.k === 'op') {
       this.next()
-      out.push({ t: 'mo', v: t.v })
+      out.push({ t: 'mo', v: t.v, a: t.a, b: t.b })
     }
     for (;;) {
       const n = this.peek()
       if (!n) break
       if (n.k === 'id' || n.k === 'num' || n.k === 'ord' || n.k === 'fn') {
         this.next()
-        let atom: Node = n.k === 'num' ? { t: 'mn', v: n.v } : n.k === 'fn' ? { t: 'fn', v: n.v } : { t: 'mi', v: n.v }
-        while (this.peek()?.k === 'acc') atom = { t: 'acc', base: atom, acc: (this.next() as { v: string }).v }
+        const at = { a: n.a, b: n.b }
+        let atom: Node = n.k === 'num' ? { t: 'mn', v: n.v, ...at } : n.k === 'fn' ? { t: 'fn', v: n.v, ...at } : { t: 'mi', v: n.v, ...at }
+        while (this.peek()?.k === 'acc') {
+          const acc = this.next() as { v: string } & Src
+          atom = { t: 'acc', base: atom, acc: acc.v, a: acc.a, b: acc.b }
+        }
         out.push(atom)
         continue
       }
@@ -325,12 +347,24 @@ export function parseLinear(src: string): Node[] {
 export function parseUnits(units: Unit[], literal = false): Node[] {
   const toks: Tok[] = []
   let run = ''
+  let pos: Pos[] = []
+  const flush = () => {
+    if (run) toks.push(...tokenize(run, literal, pos))
+    run = ''
+    pos = []
+  }
   for (const u of units) {
-    if (typeof u === 'string') { run += u; continue }
-    if (run) { toks.push(...tokenize(run, literal)); run = '' }
+    if ('c' in u) {
+      const cs = Array.from(u.c)
+      // a typed letter maps 1:1; a control word (\alpha → α) maps to all of it
+      cs.forEach((_c, k) => pos.push(cs.length === u.b - u.a ? { a: u.a + k, b: u.a + k + 1, eager: u.eager } : { a: u.a, b: u.b, eager: u.eager }))
+      run += u.c
+      continue
+    }
+    flush()
     toks.push({ k: 'node', node: u })
   }
-  if (run) toks.push(...tokenize(run, literal))
+  flush()
   return new Parser(toks).parseSeq(false)
 }
 

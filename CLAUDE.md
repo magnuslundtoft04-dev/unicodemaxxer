@@ -62,7 +62,13 @@ type: `1/n` stays as typed until you press space or an operator (`= + − )` …
 `\sqrt` stays text until it's finished. `word.ts` does this by replaying the
 keystrokes with Word's autobuildup rules (written up at the top of the file).
 A space that builds something up is eaten, like in Word, so `MU_x /MU_y` is
-still MU_x over MU_y.
+still MU_x over MU_y. `/`, `_` or `^` followed by a space builds at once with
+an empty box (`1/ ` shows 1 over ⬚), like Word.
+
+The field is an invisible `<input>` under the rendered math. Every rendered
+symbol carries `data-a`/`data-b` (where in the text it came from), which
+`src/components/caret.ts` uses to draw the caret and to turn clicks into a
+caret position – so arrow keys, Home/End and the mouse work.
 
 `canonical()` takes the finished equation (as if you pressed space at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,
