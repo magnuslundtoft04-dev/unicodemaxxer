@@ -1,6 +1,6 @@
 import { LEVELS, SUBJECTS } from '../data/formulas'
 import { useT } from '../lib/i18n'
-import { bestKey, cpm, store, type Best } from '../lib/util'
+import { bestKey, store, type Best } from '../lib/util'
 
 const DURATIONS = [60, 120, 0]
 
@@ -33,7 +33,7 @@ export function Bests() {
                   {DURATIONS.map((d) => {
                     const b = bests[bestKey(s, l, d)]
                     return (
-                      <td key={d} title={b ? t.bestTitle(b.solved, cpm(b), b.date) : ''}>
+                      <td key={d} title={b ? t.bestTitle(b.solved, b.date) : ''}>
                         {b ? b.points : '–'}
                       </td>
                     )

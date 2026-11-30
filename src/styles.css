@@ -212,7 +212,6 @@ footer a { color: var(--muted); }
 }
 .run-stats > span { white-space: nowrap; }
 .run-stats b { color: var(--fg); font-weight: normal; font-variant-numeric: tabular-nums; }
-.run-stats b.cpm { display: inline-block; min-width: 3ch; text-align: right; } /* the number never shifts the line */
 .run-stats .low, .run-stats .low b { color: var(--bad); }
 
 .math math { font-family: var(--mathfont); }

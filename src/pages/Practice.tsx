@@ -3,7 +3,7 @@ import { LEVELS, SUBJECTS, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
 import { useT, type Strings } from '../lib/i18n'
-import { bestKey, cpm, formulaSequence, randomSeed, saveBest, store, TIMES, validTime, type RunResult } from '../lib/util'
+import { bestKey, formulaSequence, randomSeed, saveBest, store, TIMES, validTime, type RunResult } from '../lib/util'
 
 // The three settings, shared by practice and the race lobby.
 export const subjectOptions = (t: Strings) => SUBJECTS.map((s) => ({ value: s, label: t.subjectShort[s] }))
@@ -76,7 +76,7 @@ export function Practice() {
             {result.r.points} {t.pts}
             {result.best && <span className="newbest"> {t.newBest}</span>}
           </p>
-          <p className="mono">{t.resultLine(result.r.solved, result.r.skipped, cpm(result.r))}</p>
+          <p className="mono">{t.resultLine(result.r.solved, result.r.skipped)}</p>
           <p>
             <a href="#" onClick={(e) => { e.preventDefault(); restart() }}>{t.again}</a>{' '}
             <span className="hint">(enter)</span>

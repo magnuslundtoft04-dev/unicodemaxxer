@@ -123,10 +123,6 @@ export interface RunResult {
   seconds: number
 }
 
-export function cpm(r: RunResult) {
-  return r.seconds > 0 ? Math.round((r.chars / r.seconds) * 60) : 0
-}
-
 export interface Best extends RunResult {
   date: string
 }
