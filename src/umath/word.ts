@@ -1,4 +1,4 @@
-// What a Word equation looks like while you type it, keystroke by keystroke.
+// Typing into a Word equation, keystroke by keystroke.
 //
 // Word does not build a formula up as you go. It waits for a key that ends
 // an expression (formula autobuildup):
@@ -6,154 +6,370 @@
 //   - "/" (builds what is before it, so x_i/ shows x_i built)
 // Until then 1/n is shown as the characters 1/n.
 //
-// The space that triggers a build-up is eaten. So in `MU_x /MU_y` the space
-// is gone by the time you type "/", and the numerator is still MU_x.
-// A space with nothing to build stays, and separates (a b/c = a·b/c).
+// Once something is built, its parts are boxes (numerator, denominator,
+// subscript, root …). You can arrow or click into a box, and what you type
+// there stays in it – just like Word. We keep the boxes in the text itself
+// with two invisible marker characters (SO … SC, see parse.ts).
 //
-// A closing bracket builds only what is inside it: √(a^2-b^2) shows a², b²
-// but the √ waits for the next space or operator.
-//
-// Control words: \alpha turns into α as soon as you type a key that is not a
-// letter. If that key is a space Word eats it, and it does NOT also build up
-// – that takes a second space (`x^\alpha  y`). People often type just one,
-// so `keep` mode reads that space as a normal one; the matcher tries both.
+// Details that match Word:
+//   - the space that triggers a build-up is eaten (`MU_x /MU_y` is still
+//     MU_x over MU_y)
+//   - a closing bracket builds only what is inside it: √(a^2-b^2) shows
+//     a², b² but the √ waits for the next space or operator
+//   - / _ ^ followed by a space builds at once with an empty box, and the
+//     caret goes into the box (1/ → 1 over ⬚)
+//   - \alpha turns into α when you type a key that is not a letter. If that
+//     key is a space Word eats it and does NOT build up – that takes a
+//     second space (`x^\alpha  y`)
 //
 // Reference: Murray Sargent's autobuildup code (MurrayIII/UnicodeMathML,
 // checkAutoBuildUp/checkBrackets), which mirrors Word.
 
-import { ASCII_AUTOCORRECT, CONTROL_WORDS } from './controlWords'
-import { hasPlaceholder, parseUnits, type Ch, type Node, type Unit } from './parse'
+import { CONTROL_WORDS } from './controlWords'
+import { isBuilt, parseText, SC, SO, type Node } from './parse'
 
-export type Mode = 'consume' | 'keep'
+/** The text with its box markers, and the caret position in it. */
+export interface Edit {
+  s: string
+  p: number
+}
 
 const TRIGGERS = new Set(['+', '-', '−', '=', '<', '>', ')', ']', '}', '⟩', '|'])
-const OPEN = new Set(['(', '[', '{', '⟨'])
-const CLOSE = new Set([')', ']', '}', '⟩'])
-// Anything that makes a build-up worth doing.
-const BUILDS = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', '∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂', ...CLOSE])
-// Typed then followed by a space, these build at once with an empty box (a/ → a over ⬚).
+const OPEN = '([{⟨' + SO
+const CLOSE = ')]}⟩' + SC
+const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', ')', ']', '}', '⟩'])
+const NARY = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂'])
 const EAGER = new Set(['/', '_', '^'])
+const AUTOCORRECT: Record<string, string> = { '<=': '≤', '>=': '≥', '+-': '±', '-+': '∓', '->': '→' }
 
-const isCh = (u: Unit | undefined): u is Ch => !!u && 'c' in u
+/** Start of the part Word would build: right after the innermost open bracket or box. */
+function regionStart(s: string, p: number): number {
+  let depth = 0
+  for (let k = p - 1; k >= 0; k--) {
+    if (CLOSE.includes(s[k])) depth++
+    else if (OPEN.includes(s[k])) {
+      if (depth === 0) return k + 1
+      depth--
+    }
+  }
+  return 0
+}
 
-// Put plain letters, digits and operators back as typed characters so they keep
-// merging with what follows; built-up pieces (fractions, scripts …) stay whole.
-function toUnit(n: Node): Unit {
-  if ((n.t === 'mi' || n.t === 'mn' || n.t === 'mo' || n.t === 'fn' || n.t === 'unk') && n.a !== undefined && n.b !== undefined) {
-    return { c: n.v, a: n.a, b: n.b }
+function needsBuild(r: string): boolean {
+  for (let k = 0; k < r.length; k++) {
+    if (STRUCT.has(r[k]) && !isBuilt(r, k)) return true
+  }
+  return false
+}
+
+function countBoxes(nodes: Node[] | undefined): number {
+  let n = 0
+  for (const x of nodes ?? []) {
+    switch (x.t) {
+      case 'ph': n++; break
+      case 'group': n += countBoxes(x.body); break
+      case 'frac': n += countBoxes(x.num) + countBoxes(x.den); break
+      case 'script': n += countBoxes([x.base]) + countBoxes(x.sub) + countBoxes(x.sup); break
+      case 'acc': n += countBoxes([x.base]); break
+      case 'sqrt': n += countBoxes(x.body); break
+      case 'nary': n += countBoxes(x.sub) + countBoxes(x.sup) + countBoxes(x.body); break
+    }
   }
   return n
 }
 
+// ---- nodes back to text with boxes
+
+const box = (ns: Node[] | undefined) => SO + serialize(ns ?? []) + SC
+
+function serialize(ns: Node[]): string {
+  let out = ''
+  ns.forEach((n, i) => {
+    out += serializeOne(n)
+    const next = ns[i + 1]
+    // keep "ln x" and "2 3" apart
+    if (next && (n.t === 'fn' || n.t === 'unk') && /^[A-Za-z]/.test(serializeOne(next))) out += ' '
+    if (next && n.t === 'mn' && next.t === 'mn') out += ' '
+  })
+  return out
+}
+
+function serializeOne(n: Node): string {
+  switch (n.t) {
+    case 'mi': case 'mn': case 'mo': case 'fn': case 'unk': case 'lit':
+      return n.v
+    case 'text':
+      return `"${n.v}"`
+    case 'ph':
+      return ''
+    case 'group':
+      return n.open === SO ? box(n.body) : n.open + serialize(n.body) + n.close
+    case 'frac':
+      return box(n.num) + (n.atop ? '¦' : '/') + box(n.den)
+    case 'script': {
+      // f' stays f' (a prime is not a superscript box)
+      const prime = n.sup?.length === 1 && n.sup[0].t === 'mo' && '′″'.includes(n.sup[0].v) ? n.sup[0].v : ''
+      const sup = prime || (n.sup ? '^' + box(n.sup) : '')
+      return serializeOne(n.base) + (n.sub ? '_' + box(n.sub) : '') + sup
+    }
+    case 'acc':
+      return serializeOne(n.base) + n.acc
+    case 'sqrt':
+      return n.op + box(n.body)
+    case 'nary':
+      return n.op + (n.sub ? '_' + box(n.sub) : '') + (n.sup ? '^' + box(n.sup) : '') + (n.body ? serialize(n.body) : '')
+  }
+}
+
 /**
- * Build up the part of `out` that Word would build: everything after the last
- * bracket that is still open. Returns whether anything was built.
+ * Build up what Word would build at the caret. `eager`: also when it leaves an
+ * empty box (a/ + space), and then put the caret in that box.
  */
-function buildUp(out: Unit[], force = false): boolean {
-  let start = 0
-  if (!force) {
-    let depth = 0
-    for (let k = out.length - 1; k >= 0; k--) {
-      const u = out[k]
-      if (!isCh(u)) continue
-      if (CLOSE.has(u.c)) depth++
-      else if (OPEN.has(u.c)) {
-        if (depth === 0) { start = k + 1; break }
-        depth--
-      }
+function buildUp({ s, p }: Edit, eager = false): Edit | null {
+  const st = regionStart(s, p)
+  const region = s.slice(st, p)
+  if (!needsBuild(region)) return null
+  const nodes = parseText(region)
+  // a new empty box means it is half-typed ("√", "a/") – Word waits
+  const emptyBefore = region.split(SO + SC).length - 1
+  if (!eager && countBoxes(nodes) > emptyBefore) return null
+  const built = serialize(nodes)
+  let np = st + built.length
+  if (eager) {
+    const k = built.lastIndexOf(SO + SC)
+    if (k >= 0) np = st + k + 1
+  }
+  return { s: s.slice(0, st) + built + s.slice(p), p: np }
+}
+
+const insert = ({ s, p }: Edit, t: string): Edit => ({ s: s.slice(0, p) + t + s.slice(p), p: p + t.length })
+
+/** Type one character at the caret, the way Word reacts to it. */
+export function typeChar(e: Edit, ch: string): Edit {
+  let { s, p } = e
+  if (ch === SO || ch === SC) return e
+  const inText = (s.slice(0, p).split('"').length - 1) % 2 === 1
+  if (inText) return insert(e, ch)
+
+  // a control word ends at the first key that is not a letter
+  if (!/[A-Za-z]/.test(ch)) {
+    const m = /\\([A-Za-z]+)$/.exec(s.slice(0, p))
+    const sym = m ? CONTROL_WORDS[m[1]] : undefined
+    if (m && sym !== undefined) {
+      s = s.slice(0, m.index) + sym + s.slice(p)
+      p = m.index + sym.length
+      if (ch === ' ') return { s, p } // Word eats this space
     }
   }
-  const region = out.slice(start)
-  if (!region.some((u) => isCh(u) && BUILDS.has(u.c))) return false
-  const nodes = parseUnits(region)
-  if (!force && hasPlaceholder(nodes)) return false // half-typed, e.g. "√" – wait
-  out.splice(start, region.length, ...nodes.map(toUnit))
+
+  // Word's ASCII autocorrect: <= → ≤, -> → →, ... → …
+  const pair = AUTOCORRECT[(s[p - 1] ?? '') + ch]
+  if (pair) return { s: s.slice(0, p - 1) + pair + s.slice(p), p }
+  if (ch === '.' && s.slice(p - 2, p) === '..') return { s: s.slice(0, p - 2) + '…' + s.slice(p), p: p - 1 }
+
+  if (ch === ' ') {
+    // after ln, sin, max … the space just separates the name from its argument
+    if (/(^|[^A-Za-z])(ln|log|exp|sin|cos|tan|max|min|lim|det|arg|mod|gcd|argmax|argmin)$/.test(s.slice(0, p))) return insert({ s, p }, ' ')
+    const built = buildUp({ s, p })
+    if (built) return built // the space is eaten
+    if (EAGER.has(s[p - 1]) && !isBuilt(s, p - 1)) {
+      const eager = buildUp({ s, p }, true)
+      if (eager) return eager
+    }
+    return insert({ s, p }, ' ')
+  }
+
+  let cur: Edit = { s, p }
+  if (TRIGGERS.has(ch) || (ch === '/' && !')]}⟩'.includes(s[p - 1] ?? 'x'))) cur = buildUp(cur) ?? cur
+  return insert(cur, ch)
+}
+
+/** Type a whole string from scratch. */
+export function typeAll(typed: string): string {
+  let e: Edit = { s: '', p: 0 }
+  for (const ch of typed) e = typeChar(e, ch)
+  return e.s
+}
+
+/** Remove box markers that lost their partner (after deleting a selection). */
+function tidy(s: string): string {
+  const drop = new Set<number>()
+  const stack: number[] = []
+  for (let k = 0; k < s.length; k++) {
+    if (s[k] === SO) stack.push(k)
+    else if (s[k] === SC) {
+      if (stack.length) stack.pop()
+      else drop.add(k)
+    }
+  }
+  for (const k of stack) drop.add(k)
+  if (!drop.size) return s
+  return Array.from(s).filter((_, k) => !drop.has(k)).join('')
+}
+
+/**
+ * The text box changed (typing, paste, delete). Work out what was inserted and
+ * type it in Word's way; deletions are taken as they are.
+ */
+export function applyInput(old: Edit, value: string, caret: number): Edit {
+  const grow = value.length - old.s.length
+  let start = -1
+  // usual case: characters inserted right before the caret, nothing removed
+  if (grow > 0) {
+    const st = caret - grow
+    if (st >= 0 && value.slice(0, st) === old.s.slice(0, st) && value.slice(caret) === old.s.slice(st)) start = st
+  }
+  if (start < 0) {
+    let i = 0
+    while (i < old.s.length && i < value.length && old.s[i] === value[i]) i++
+    let j = 0
+    while (j < old.s.length - i && j < value.length - i && old.s[old.s.length - 1 - j] === value[value.length - 1 - j]) j++
+    const inserted = value.slice(i, value.length - j)
+    if (!inserted) {
+      const s = tidy(value)
+      return { s, p: Math.min(caret, s.length) }
+    }
+    let e: Edit = { s: tidy(old.s.slice(0, i) + old.s.slice(old.s.length - j)), p: i }
+    for (const ch of inserted) e = typeChar(e, ch)
+    return e
+  }
+  let e: Edit = { s: old.s, p: start }
+  for (const ch of value.slice(start, caret)) e = typeChar(e, ch)
+  return e
+}
+
+// ---- moving around
+
+const OPS_WITH_BOX = new Set(['/', '¦', '_', '^', '√', '∛', '∜'])
+
+/** Caret positions Word has no equivalent for (between a / and its box …) are skipped. */
+function isStop(s: string, p: number): boolean {
+  if (p <= 0 || p >= s.length) return true
+  const a = s[p - 1]
+  const b = s[p]
+  if (b === SO && OPS_WITH_BOX.has(a)) return false // between "/" and the denominator box
+  if (OPS_WITH_BOX.has(b) && s[p + 1] === SO && (a === SC || NARY.has(a))) return false // between two boxes
   return true
 }
 
-function lastIsClose(out: Unit[]) {
-  const u = out[out.length - 1]
-  if (u === undefined) return false
-  if (isCh(u)) return CLOSE.has(u.c)
-  return u.t === 'group' && !!u.close
+export function moveCaret(s: string, p: number, dir: 1 | -1): number {
+  let q = Math.max(0, Math.min(s.length, p + dir))
+  while (!isStop(s, q)) q += dir
+  return q
 }
 
-/** Replay the typing. The result is what Word shows right now. */
-export function typeLikeWord(input: string, mode: Mode = 'consume'): Unit[] {
-  const chars = Array.from(input)
-  const out: Unit[] = []
-  let inText = false
-
-  const push = (c: string, a: number, b = a + 1) => {
-    // Word's ASCII autocorrect: <= → ≤, -> → →, ... → …
-    const prev = out[out.length - 1]
-    if (isCh(prev)) {
-      for (const [from, to] of ASCII_AUTOCORRECT) {
-        if (from.length === 2 && prev.c + c === from) { out[out.length - 1] = { c: to, a: prev.a, b }; return }
-      }
-      const prev2 = out[out.length - 2]
-      if (c === '.' && prev.c === '.' && isCh(prev2) && prev2.c === '.') { out.splice(-2, 2, { c: '…', a: prev2.a, b }); return }
-    }
-    out.push({ c, a, b })
-  }
-
-  for (let i = 0; i < chars.length; i++) {
-    const ch = chars[i]
-
-    if (inText || ch === '"') {
-      push(ch, i)
-      if (ch === '"') inText = !inText
-      continue
-    }
-
-    if (ch === '\\') {
-      let j = i + 1
-      let word = ''
-      while (j < chars.length && /[A-Za-z]/.test(chars[j])) word += chars[j++]
-      if (j === chars.length) {
-        // still typing it – Word shows the backslash and the letters
-        out.push({ t: 'lit', v: '\\' + word, a: i, b: j })
-        break
-      }
-      const sym = CONTROL_WORDS[word]
-      if (sym === undefined) {
-        out.push({ c: '\\' + word, a: i, b: j }) // unknown: stays as text, next key acts normally
-        i = j - 1
-        continue
-      }
-      if (chars[j] === ' ' && mode === 'consume') {
-        out.push({ c: sym, a: i, b: j + 1 }) // Word eats this space
-        i = j
-      } else {
-        out.push({ c: sym, a: i, b: j })
-        i = j - 1
-      }
-      continue
-    }
-
-    if (ch === ' ') {
-      if (buildUp(out)) continue
-      const last = out[out.length - 1]
-      if (isCh(last) && EAGER.has(last.c) && !last.eager) {
-        out[out.length - 1] = { ...last, b: i + 1, eager: true }
-        continue
-      }
-      push(ch, i)
-      continue
-    }
-    if (TRIGGERS.has(ch) || (ch === '/' && !lastIsClose(out))) buildUp(out)
-    push(ch, i)
-  }
-  return out
+/** Snap a caret position (e.g. from the browser) to one Word could have. */
+export function snapCaret(s: string, p: number): number {
+  return isStop(s, p) ? p : moveCaret(s, p, 1)
 }
+
+function matchingClose(s: string, k: number): number {
+  let depth = 0
+  for (let i = k; i < s.length; i++) {
+    if (s[i] === SO) depth++
+    else if (s[i] === SC && --depth === 0) return i
+  }
+  return s.length
+}
+
+function matchingOpen(s: string, k: number): number {
+  let depth = 0
+  for (let i = k; i >= 0; i--) {
+    if (s[i] === SC) depth++
+    else if (s[i] === SO && --depth === 0) return i
+  }
+  return 0
+}
+
+/** The box the caret is in: index of its SO, or -1. */
+function enclosingBox(s: string, p: number): number {
+  let depth = 0
+  for (let k = p - 1; k >= 0; k--) {
+    if (s[k] === SC) depth++
+    else if (s[k] === SO) {
+      if (depth === 0) return k
+      depth--
+    }
+  }
+  return -1
+}
+
+/** Up/down between numerator and denominator. Returns null if not in a fraction. */
+export function moveVertical(s: string, p: number, dir: 1 | -1): number | null {
+  for (let k = enclosingBox(s, p); k >= 0; k = enclosingBox(s, k)) {
+    const end = matchingClose(s, k)
+    const offset = p - (k + 1)
+    if (dir === 1 && (s[end + 1] === '/' || s[end + 1] === '¦') && s[end + 2] === SO) {
+      const den = end + 2
+      return Math.min(den + 1 + Math.max(0, offset), matchingClose(s, den))
+    }
+    if (dir === -1 && (s[k - 1] === '/' || s[k - 1] === '¦') && s[k - 2] === SC) {
+      const num = matchingOpen(s, k - 2)
+      return Math.min(num + 1 + Math.max(0, offset), k - 2)
+    }
+    p = k
+  }
+  return null
+}
+
+// What a box holds, written back as plain text.
+function linear(inner: string): string {
+  if (!inner) return ''
+  return /^[\p{L}\p{N}̀-ͯ⃐-⃿]+$/u.test(inner) ? inner : `(${inner})`
+}
+
+/** Undo the build-up of the thing whose box starts at k (the SO). */
+function unbuild(s: string, k: number): Edit {
+  const end = matchingClose(s, k)
+  // fraction: the box is a numerator, or a denominator after "/"
+  let num = -1
+  let den = -1
+  if ((s[end + 1] === '/' || s[end + 1] === '¦') && s[end + 2] === SO) {
+    num = k
+    den = end + 2
+  } else if ((s[k - 1] === '/' || s[k - 1] === '¦') && s[k - 2] === SC) {
+    num = matchingOpen(s, k - 2)
+    den = k
+  }
+  if (num >= 0) {
+    const numEnd = matchingClose(s, num)
+    const denEnd = matchingClose(s, den)
+    const n = linear(s.slice(num + 1, numEnd))
+    const text = n + s[numEnd + 1] + linear(s.slice(den + 1, denEnd))
+    return { s: s.slice(0, num) + text + s.slice(denEnd + 1), p: num + n.length + 1 }
+  }
+  const text = linear(s.slice(k + 1, end))
+  return { s: s.slice(0, k) + text + s.slice(end + 1), p: k }
+}
+
+/**
+ * Backspace. Right after a built-up thing it steps into it; at the start of a
+ * box it turns the thing back into the text you typed. Null = normal delete.
+ */
+export function backspace({ s, p }: Edit): Edit | null {
+  if (p <= 0) return null
+  const a = s[p - 1]
+  if (a === SC) return { s, p: p - 1 }
+  if (a === SO) return unbuild(s, p - 1)
+  if (s[p] === SO && OPS_WITH_BOX.has(a)) return unbuild(s, p)
+  return null
+}
+
+/** Delete (forwards): never deletes a box marker, steps over it instead. */
+export function deleteForward({ s, p }: Edit): Edit | null {
+  if (s[p] === SO || s[p] === SC || (OPS_WITH_BOX.has(s[p]) && s[p + 1] === SO)) return { s, p: moveCaret(s, p, 1) }
+  return null
+}
+
+// ---- results
+
 /** What Word shows right now – unbuilt parts appear as typed. */
-export function displayNodes(input: string, mode: Mode = 'consume'): Node[] {
-  return parseUnits(typeLikeWord(input, mode), true)
+export function displayNodes(text: string): Node[] {
+  return parseText(text, true)
 }
 
 /** The finished equation: as if you pressed space at the end. */
-export function finalNodes(input: string, mode: Mode = 'consume'): Node[] {
-  const out = typeLikeWord(input + ' ', mode)
-  buildUp(out, true)
-  return parseUnits(out)
+export function finalNodes(text: string): Node[] {
+  const done = text.replace(/\\([A-Za-z]+)/g, (m, w: string) => CONTROL_WORDS[w] ?? m)
+  return parseText(done)
 }

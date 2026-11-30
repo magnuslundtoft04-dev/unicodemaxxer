@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FORMULAS, typingScore } from './formulas'
 import { canonical, matches } from '../umath/compare'
+import { typeAll } from '../umath/word'
 
 describe('formula bank', () => {
   it('has formulas for every subject and level', () => {
@@ -13,7 +14,7 @@ describe('formula bank', () => {
     const c = canonical(f.src)
     expect(c).not.toContain('□') // no empty slot
     expect(c).not.toContain('?\\') // no unknown control word
-    expect(matches(f.src, f.src)).toBe(true)
+    expect(matches(typeAll(f.src), f.src)).toBe(true)
   })
 
   it.each(FORMULAS.map((f) => [f.src, f]))('%s actually trains something', (_src, f) => {

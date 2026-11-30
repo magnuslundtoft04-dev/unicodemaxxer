@@ -33,16 +33,14 @@ export function caretBox(field: Element, pos: number, textLength: number): Caret
   const at = (x: number, r: DOMRect): CaretBox => ({ left: x - f.left, top: r.top - f.top, height: r.height })
 
   if (pos >= textLength) {
-    // after an empty box (a/ ) the caret sits in the box, like in Word
-    const boxes = math.querySelectorAll('.ph')
-    if (boxes.length) {
-      const r = boxes[boxes.length - 1].getBoundingClientRect()
-      return at(r.left + r.width / 2, r)
-    }
     // at the end: full height, right after the whole equation
     const m = math.getBoundingClientRect()
     return at(m.right, m)
   }
+
+  // in an empty box: the middle of the ⬚
+  const empty = syms.find((s) => s.a === pos && s.b === pos)
+  if (empty) return at(empty.r.left + empty.r.width / 2, empty.r)
 
   // inside one symbol (e.g. in the middle of 123 or \alph)
   const inside = syms.find((s) => s.a < pos && pos < s.b)

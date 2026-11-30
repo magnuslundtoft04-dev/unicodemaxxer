@@ -58,25 +58,28 @@ npm run build    # type-check + production build
 
 ## How matching works
 
-The answer field shows the equation exactly as a Word equation would while you
-type: `1/n` stays as typed until you press space or an operator (`= + − )` …),
-`\sqrt` stays text until it's finished. `word.ts` does this by replaying the
-keystrokes with Word's autobuildup rules (written up at the top of the file).
-A space that builds something up is eaten, like in Word, so `MU_x /MU_y` is
-still MU_x over MU_y. `/`, `_` or `^` followed by a space builds at once with
-an empty box (`1/ ` shows 1 over ⬚), like Word.
+The answer field behaves like a Word equation. `src/umath/word.ts` handles
+each keystroke with Word's autobuildup rules (written up at the top of the
+file): `1/n` stays as typed until space or an operator (`= + − )` …),
+`\sqrt` stays text until it's finished, the space that builds something is
+eaten.
 
-The field is an invisible `<input>` under the rendered math. Every rendered
-symbol carries `data-a`/`data-b` (where in the text it came from), which
-`src/components/caret.ts` uses to draw the caret and to turn clicks into a
-caret position – so arrow keys, Home/End and the mouse work.
+Once something is built, its parts are **boxes** (numerator, denominator,
+subscript, root …) that you can click or arrow into, and what you type stays
+in the box – like Word. The boxes live in the field's text as two invisible
+characters, `SO`/`SC` in `parse.ts`. A `/ _ ^ √` followed by a box is built;
+without one it is still the character you typed. Every rendered symbol
+carries `data-a`/`data-b` (its position in that text), which
+`src/components/caret.ts` uses to draw the caret and turn clicks into a
+position. Backspace right after a built thing steps into it; at the start of
+a box it turns the thing back into typed text.
 
 `canonical()` takes the finished equation (as if you pressed space at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,
 n-ary). Two inputs match if their structures match – so `x_i^2` equals `x^2_i`,
-`▒` after `\sum` is optional. Control words are tried both ways (Word eats the
-space after `\alpha`; people sometimes type an extra one). When you change the
-parser, add a test in `src/umath/umath.test.ts`.
+`▒` after `\sum` is optional. When you change the parser, add a test in
+`src/umath/umath.test.ts`; `src/data/typing.test.ts` types every formula in
+the bank several ways (extra spaces, a typo fixed with backspace …).
 
 ## Working together without stepping on each other
 

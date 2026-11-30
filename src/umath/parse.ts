@@ -8,6 +8,13 @@
 /** Where in the typed text a symbol came from: characters a … b-1. Used for the caret. */
 export type Src = { a?: number; b?: number }
 
+// Once Word builds something up, its parts become boxes you can click into
+// and type in (numerator, denominator, subscript …). In our text those boxes
+// are marked with two invisible characters. A / _ ^ √ followed by a box is
+// built up; without one it is still just the character you typed.
+export const SO = '\uE000' // box start
+export const SC = '\uE001' // box end
+
 export type Node =
   | ({ t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string } & Src)
   | { t: 'group'; open: string; close: string; body: Node[]; oa?: number; ca?: number }
@@ -16,25 +23,14 @@ export type Node =
   | ({ t: 'acc'; base: Node; acc: string } & Src)
   | ({ t: 'sqrt'; op: string; body: Node[] } & Src)
   | ({ t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] } & Src)
-  | { t: 'ph' }
+  | ({ t: 'ph' } & Src) // empty box
   | ({ t: 'lit'; v: string } & Src) // typed but not built up yet, e.g. the "/" in "1/n" before a space
-
-/**
- * A typed character (or a control word turned into one). `eager`: a / _ ^
- * that was followed by a space – Word builds it right away with an empty box.
- */
-export type Ch = { c: string; a: number; b: number; eager?: boolean }
-
-/** Input as Word holds it while you type: typed characters and already built-up pieces. */
-export type Unit = Ch | Node
 
 type Tok = (
   | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime' | 'lit'; v: string }
-  | { k: 'sub' | 'sup' | 'frac' | 'atop' | 'of' | 'sp' }
-  | { k: 'node'; node: Node }
+  | { k: 'sub' | 'sup' | 'atop' | 'of' | 'sp' }
+  | { k: 'frac'; built: boolean }
 ) & Src
-
-type Pos = { a: number; b: number; eager?: boolean }
 
 const FUNCTIONS = new Set([
   'ln', 'log', 'exp', 'sin', 'cos', 'tan', 'max', 'min', 'lim', 'det',
@@ -47,8 +43,8 @@ const OPERATORS = new Set([
   '∖', '∼', '∝', '≪', '≫', '*', '∗', '∣', '|', '∀', '∃', '¬', '∧', '∨', '⋯', '…',
 ])
 
-const OPEN = new Set(['(', '[', '{', '⟨'])
-const CLOSE = new Set([')', ']', '}', '⟩'])
+const OPEN = new Set(['(', '[', '{', '⟨', SO])
+const CLOSE = new Set([')', ']', '}', '⟩', SC])
 const NARY = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂'])
 const ROOTS = new Set(['√', '∛', '∜'])
 const PRIMES: Record<string, string> = { "'": '′', '′': '′', '″': '″' }
@@ -61,23 +57,32 @@ function isCombining(ch: string) {
 // Characters that only mean something once Word builds the formula up.
 const BUILD_CHARS = new Set(['_', '^', '/', '¦', '▒', ...ROOTS, ...NARY])
 
-function tokenize(s: string, literal = false, pos?: Pos[]): Tok[] {
+/** Is the structure character at s[i] built up (followed by its box)? */
+export function isBuilt(s: string, i: number): boolean {
+  const ch = s[i]
+  if (ch === '/' || ch === '¦') return s[i - 1] === SC && s[i + 1] === SO
+  if (ch === '_' || ch === '^' || ROOTS.has(ch)) return s[i + 1] === SO
+  if (NARY.has(ch)) return (s[i + 1] === '_' || s[i + 1] === '^') && s[i + 2] === SO
+  return false
+}
+
+// Positions are plain string indices – everything we handle is one UTF-16 unit.
+function tokenize(s: string, literal = false): Tok[] {
   const toks: Tok[] = []
-  const chars = Array.from(s)
-  // add a token made from chars[from … to-1], remembering where it was typed
   const add = (t: Tok, from: number, to: number) => {
-    if (pos && to > from) { t.a = pos[from].a; t.b = pos[to - 1].b }
+    t.a = from
+    t.b = to
     toks.push(t)
   }
   let i = 0
-  while (i < chars.length) {
-    const ch = chars[i]
+  while (i < s.length) {
+    const ch = s[i]
     const one = (t: Tok) => { add(t, i, i + 1); i++ }
-    if (literal && BUILD_CHARS.has(ch) && !pos?.[i]?.eager) { one({ k: 'lit', v: ch }); continue }
+    if (literal && BUILD_CHARS.has(ch) && !isBuilt(s, i)) { one({ k: 'lit', v: ch }); continue }
     if (ch === ' ' || ch === ' ') { one({ k: 'sp' }); continue }
     if (ch === '_') { one({ k: 'sub' }); continue }
     if (ch === '^') { one({ k: 'sup' }); continue }
-    if (ch === '/') { one({ k: 'frac' }); continue }
+    if (ch === '/') { one({ k: 'frac', built: isBuilt(s, i) }); continue }
     if (ch === '¦') { one({ k: 'atop' }); continue }
     if (ch === '▒') { one({ k: 'of' }); continue }
     if (OPEN.has(ch)) { one({ k: 'open', v: ch }); continue }
@@ -89,8 +94,8 @@ function tokenize(s: string, literal = false, pos?: Pos[]): Tok[] {
     if (ch === '"') {
       let j = i + 1
       let text = ''
-      while (j < chars.length && chars[j] !== '"') text += chars[j++]
-      add({ k: 'text', v: text }, i, Math.min(j + 1, chars.length))
+      while (j < s.length && s[j] !== '"') text += s[j++]
+      add({ k: 'text', v: text }, i, Math.min(j + 1, s.length))
       i = j + 1
       continue
     }
@@ -98,15 +103,16 @@ function tokenize(s: string, literal = false, pos?: Pos[]): Tok[] {
       // unknown / half-typed control word, e.g. "\alph"
       let j = i + 1
       let word = '\\'
-      while (j < chars.length && /[A-Za-z]/.test(chars[j])) word += chars[j++]
-      add({ k: 'unk', v: word }, i, j)
+      while (j < s.length && /[A-Za-z]/.test(s[j])) word += s[j++]
+      // while typing, Word shows it as plain text; in a finished equation it's an error
+      add(literal ? { k: 'lit', v: word } : { k: 'unk', v: word }, i, j)
       i = j
       continue
     }
     if (/[0-9]/.test(ch)) {
       let j = i
       let num = ''
-      while (j < chars.length && (/[0-9]/.test(chars[j]) || (chars[j] === '.' && /[0-9]/.test(chars[j + 1] ?? '')))) num += chars[j++]
+      while (j < s.length && (/[0-9]/.test(s[j]) || (s[j] === '.' && /[0-9]/.test(s[j + 1] ?? '')))) num += s[j++]
       add({ k: 'num', v: num }, i, j)
       i = j
       continue
@@ -114,7 +120,7 @@ function tokenize(s: string, literal = false, pos?: Pos[]): Tok[] {
     if (/[A-Za-z]/.test(ch)) {
       let j = i
       let run = ''
-      while (j < chars.length && /[A-Za-z]/.test(chars[j])) run += chars[j++]
+      while (j < s.length && /[A-Za-z]/.test(s[j])) run += s[j++]
       if (FUNCTIONS.has(run)) {
         add({ k: 'fn', v: run }, i, j)
       } else {
@@ -131,7 +137,7 @@ function tokenize(s: string, literal = false, pos?: Pos[]): Tok[] {
 }
 
 // markers that only live during parsing
-type Item = Node | { t: '_sep' } | { t: '_frac' } | { t: '_atop' }
+type Item = Node | { t: '_sep' } | { t: '_frac'; built: boolean } | { t: '_atop' }
 
 class Parser {
   toks: Tok[]
@@ -141,18 +147,24 @@ class Parser {
   peek(): Tok | undefined { return this.toks[this.i] }
   next(): Tok | undefined { return this.toks[this.i++] }
 
-  parseSeq(stopAtClose: boolean): Node[] {
+  // inBox: parsing the inside of a box, where only the box end stops us
+  parseSeq(stopAtClose: boolean, inBox = false): Node[] {
     const items: Item[] = []
     while (this.i < this.toks.length) {
       const tok = this.peek()!
       if (tok.k === 'close') {
-        if (stopAtClose) break
+        if (tok.v === SC) {
+          if (stopAtClose) break
+          this.next() // stray box end
+          continue
+        }
+        if (stopAtClose && !inBox) break
         this.next()
         items.push({ t: 'mo', v: tok.v, a: tok.a, b: tok.b })
         continue
       }
       if (tok.k === 'sp') { this.next(); items.push({ t: '_sep' }); continue }
-      if (tok.k === 'frac') { this.next(); items.push({ t: '_frac' }); continue }
+      if (tok.k === 'frac') { this.next(); items.push({ t: '_frac', built: tok.built }); continue }
       if (tok.k === 'atop') { this.next(); items.push({ t: '_atop' }); continue }
       if (tok.k === 'op') { this.next(); items.push({ t: 'mo', v: tok.v, a: tok.a, b: tok.b }); continue }
       if (tok.k === 'lit') { this.next(); items.push({ t: 'lit', v: tok.v, a: tok.a, b: tok.b }); continue }
@@ -193,7 +205,6 @@ class Parser {
     const tok = this.peek()
     if (!tok) return { t: 'ph' }
     switch (tok.k) {
-      case 'node': this.next(); return tok.node
       case 'id': this.next(); return { t: 'mi', v: tok.v, a: tok.a, b: tok.b }
       case 'num': this.next(); return { t: 'mn', v: tok.v, a: tok.a, b: tok.b }
       case 'fn': this.next(); return { t: 'fn', v: tok.v, a: tok.a, b: tok.b }
@@ -236,11 +247,13 @@ class Parser {
 
   parseGroup(): Node {
     const open = this.next() as { k: 'open'; v: string } & Src
-    const body = this.parseSeq(true)
+    const box = open.v === SO
+    const body = this.parseSeq(true, box)
     let close = ''
     let ca: number | undefined
     const t = this.peek()
-    if (t && t.k === 'close') { this.next(); close = t.v; ca = t.a }
+    // a bracket never closes a box and a box end never closes a bracket
+    if (t && t.k === 'close' && (t.v === SC) === box) { this.next(); close = t.v; ca = t.a }
     return { t: 'group', open: open.v, close, body, oa: open.a, ca }
   }
 
@@ -250,7 +263,6 @@ class Parser {
     const t = this.peek()
     if (!t) return [{ t: 'ph' }]
     if (t.k === 'open') return dropParens(this.parseGroup())
-    if (t.k === 'node') { this.next(); return dropParens(t.node) }
     const out: Node[] = []
     if (t.k === 'op') {
       this.next()
@@ -278,7 +290,7 @@ class Parser {
 }
 
 function startsElement(t: Tok) {
-  return ['id', 'num', 'fn', 'text', 'unk', 'ord', 'open', 'nary', 'sqrt', 'node'].includes(t.k)
+  return ['id', 'num', 'fn', 'text', 'unk', 'ord', 'open', 'nary', 'sqrt'].includes(t.k)
 }
 
 function attachScript(base: Node, slot: 'sub' | 'sup', arg: Node[]): Node {
@@ -287,6 +299,11 @@ function attachScript(base: Node, slot: 'sub' | 'sup', arg: Node[]): Node {
 }
 
 function dropParens(n: Node): Node[] {
+  if (n.t === 'group' && n.open === SO) {
+    // an empty box shows as ⬚, and the caret can sit in it
+    const at = n.oa === undefined ? {} : { a: n.oa + 1, b: n.oa + 1 }
+    return n.body.length ? n.body : [{ t: 'ph', ...at }]
+  }
   if (n.t === 'group' && n.open === '(') return n.body.length ? n.body : [{ t: 'ph' }]
   return [n]
 }
@@ -296,21 +313,33 @@ function isOperand(it: Item | undefined): it is Node {
 }
 
 // Turn "a b / c d" style runs into fractions. The numerator is the run of
-// operands right before "/", the denominator the run right after. Spaces and
-// operators (+, =, …) end a run – exactly like Word builds it up.
-// Spaces right next to the "/" itself are ignored ("a / b" is still a/b), and
-// a finished fraction is never swallowed into the next numerator ("1/n x/2").
+// operands right before "/", the denominator the run right after. Operators
+// (+, =, …) end a run – exactly like Word builds it up. A space ends the
+// denominator (1/n x) but not the numerator (a b/c is ab over c). A finished
+// fraction is never swallowed into the next numerator ("1/n x/2").
+// A built-up fraction already has its numerator and denominator boxes.
 function buildFractions(items: Item[]): Node[] {
   const out: Item[] = []
   let i = 0
   while (i < items.length) {
     const it = items[i]
+    if (it.t === '_frac' && it.built) {
+      const num = isOperand(out[out.length - 1]) ? [out.pop() as Node] : []
+      i++
+      const den = isOperand(items[i]) ? [items[i++] as Node] : []
+      out.push({ t: 'frac', num: unwrap(num), den: unwrap(den) })
+      continue
+    }
     if (it.t === '_frac' || it.t === '_atop') {
       while (out[out.length - 1]?.t === '_sep') out.pop()
       const num: Node[] = []
-      while (isOperand(out[out.length - 1])) {
-        if (num.length && out[out.length - 1].t === 'frac') break
-        num.unshift(out.pop() as Node)
+      for (;;) {
+        let k = out.length - 1
+        while (out[k]?.t === '_sep') k--
+        const top = out[k]
+        if (!isOperand(top) || (num.length && top.t === 'frac')) break
+        out.length = k
+        num.unshift(top)
       }
       i++
       while (items[i]?.t === '_sep') i++
@@ -336,36 +365,12 @@ function unwrap(run: Node[]): Node[] {
   return run
 }
 
-export function parseLinear(src: string): Node[] {
-  return new Parser(tokenize(src)).parseSeq(false)
-}
-
 /**
- * Parse a mix of typed characters and built-up pieces. With `literal`, the
- * characters are shown as typed (1/n stays "1/n"), like Word before build-up.
+ * Parse text. With `literal`, structure that is not built up yet is shown as
+ * typed (1/n stays "1/n"), like Word before the build-up.
  */
-export function parseUnits(units: Unit[], literal = false): Node[] {
-  const toks: Tok[] = []
-  let run = ''
-  let pos: Pos[] = []
-  const flush = () => {
-    if (run) toks.push(...tokenize(run, literal, pos))
-    run = ''
-    pos = []
-  }
-  for (const u of units) {
-    if ('c' in u) {
-      const cs = Array.from(u.c)
-      // a typed letter maps 1:1; a control word (\alpha → α) maps to all of it
-      cs.forEach((_c, k) => pos.push(cs.length === u.b - u.a ? { a: u.a + k, b: u.a + k + 1, eager: u.eager } : { a: u.a, b: u.b, eager: u.eager }))
-      run += u.c
-      continue
-    }
-    flush()
-    toks.push({ k: 'node', node: u })
-  }
-  flush()
-  return new Parser(toks).parseSeq(false)
+export function parseText(src: string, literal = false): Node[] {
+  return new Parser(tokenize(src, literal)).parseSeq(false)
 }
 
 export function hasPlaceholder(nodes: Node[] | undefined): boolean {

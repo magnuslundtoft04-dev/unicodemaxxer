@@ -1,9 +1,12 @@
 // Two inputs count as the same if they build up to the same equation,
 // no matter how they were typed (x_i^2 vs x^2_i, extra spaces, ▒ or not …).
+//
+// "typed" = a string as you would type it (x\bar=1/n …).
+// "text"  = the answer field's content: typed through word.ts, with boxes.
 
-import type { Node } from './parse'
+import { SO, type Node } from './parse'
 import { toMathML } from './render'
-import { displayNodes, finalNodes, type Mode } from './word'
+import { displayNodes, finalNodes, typeAll } from './word'
 
 const CHAR_NORMALIZE: Record<string, string> = {
   '-': '−', '*': '∗', '·': '⋅', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
@@ -34,7 +37,7 @@ function key(n: Node): string {
     case 'lit':
       return `L${n.v}`
     case 'group':
-      return `${n.open}${seq(n.body)}${n.close}`
+      return n.open === SO ? seq(n.body) : `${n.open}${seq(n.body)}${n.close}`
     case 'frac':
       return `${n.atop ? 'A' : 'F'}{${seq(n.num)}}{${seq(n.den)}}`
     case 'script':
@@ -49,36 +52,33 @@ function key(n: Node): string {
   }
 }
 
-export function canonical(input: string, mode: Mode = 'consume'): string {
-  return seq(finalNodes(input, mode))
+/** Structure of the finished equation for something typed. */
+export function canonical(typed: string): string {
+  return seq(finalNodes(typeAll(typed)))
 }
 
-export function matches(userInput: string, target: string): boolean {
-  if (!userInput.trim()) return false
-  const t = canonical(target)
-  return canonical(userInput, 'consume') === t || canonical(userInput, 'keep') === t
+/** Structure of the finished equation in the answer field. */
+export function canonicalText(text: string): string {
+  return seq(finalNodes(text))
 }
 
-/** Structure of what Word shows right now (for tests). */
-export function canonicalLive(input: string, mode: Mode = 'consume'): string {
-  return seq(displayNodes(input, mode))
+/** Does the answer field hold the target formula (typed the Word way)? */
+export function matches(text: string, targetTyped: string): boolean {
+  if (!text.trim()) return false
+  return canonicalText(text) === canonical(targetTyped)
 }
 
-/** The finished, built-up equation. */
-export function renderWord(input: string): string {
-  return toMathML(finalNodes(input, 'consume'))
+/** Structure of what Word shows right now after typing this (for tests). */
+export function canonicalLive(typed: string): string {
+  return seq(displayNodes(typeAll(typed)))
 }
 
-/**
- * What Word would show right now while you type – parts that have not been
- * built up yet are shown as typed. If only the lenient reading (extra space
- * after a control word) matches the target, show that one.
- */
-export function renderLive(userInput: string, target?: string): string {
-  let mode: Mode = 'consume'
-  if (target) {
-    const t = canonical(target)
-    if (canonical(userInput, 'consume') !== t && canonical(userInput, 'keep') === t) mode = 'keep'
-  }
-  return toMathML(displayNodes(userInput, mode))
+/** The finished, built-up equation for something typed (the target). */
+export function renderWord(typed: string): string {
+  return toMathML(finalNodes(typeAll(typed)))
+}
+
+/** The answer field as Word shows it right now: not-yet-built parts as typed. */
+export function renderLive(text: string): string {
+  return toMathML(displayNodes(text))
 }

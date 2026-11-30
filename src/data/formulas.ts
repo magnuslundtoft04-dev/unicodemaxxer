@@ -15,7 +15,7 @@ import microTxt from './bank/micro.txt?raw'
 import macroTxt from './bank/macro.txt?raw'
 import { CONTROL_WORDS } from '../umath/controlWords'
 import type { Node } from '../umath/parse'
-import { finalNodes } from '../umath/word'
+import { finalNodes, typeAll } from '../umath/word'
 
 export type Subject = 'stats' | 'micro' | 'macro'
 export type Level = 1 | 2 | 3
@@ -70,7 +70,7 @@ function walk(nodes: Node[] | undefined, visit: (n: Node) => void) {
 
 function structure(src: string) {
   const s = { frac: 0, script: 0, sqrt: 0, nary: 0, acc: 0 }
-  walk(finalNodes(src), (n) => {
+  walk(finalNodes(typeAll(src)), (n) => {
     if (n.t === 'frac') s.frac++
     else if (n.t === 'script') s.script++
     else if (n.t === 'sqrt') s.sqrt++
