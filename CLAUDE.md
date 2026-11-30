@@ -1,6 +1,6 @@
 # unicodemaxxer – notes for Claude
 
-Read this first. Both Magnus and Gregers work on this repo with their own Claude
+Read this first. Both Magnus and Grzegorz work on this repo with their own Claude
 Code. This file is how your two Claudes stay on the same page.
 
 ## What it is
@@ -48,6 +48,7 @@ npm run build    # type-check + production build
 |---|---|
 | `src/umath/parse.ts` | Word linear format → tree. Tolerant of half-typed input. |
 | `src/umath/render.ts` | tree → MathML |
+| `src/umath/word.ts` | replays typing key by key like Word (autobuildup) – what the field shows, and the final equation |
 | `src/umath/compare.ts` | canonical form + `matches()` – decides right/wrong |
 | `src/umath/controlWords.ts` | `\alpha` → α etc. Add control words here. |
 | `src/data/formulas.ts` | **the formula bank.** Add formulas here. |
@@ -56,22 +57,30 @@ npm run build    # type-check + production build
 
 ## How matching works
 
-`canonical()` turns input into a structure string (fractions, scripts, accents,
-roots, n-ary). Two inputs match if their structures match – so `x_i^2` equals
-`x^2_i`, extra spaces don't matter, `▒` after `\sum` is optional. Control words
-are tried both ways (Word eats the space after `\alpha`; people sometimes type
-an extra one). When you change the parser, add a test in `src/umath/umath.test.ts`.
+The answer field shows the equation exactly as a Word equation would while you
+type: `1/n` stays as typed until you press space or an operator (`= + − )` …),
+`\sqrt` stays text until it's finished. `word.ts` does this by replaying the
+keystrokes with Word's autobuildup rules (written up at the top of the file).
+A space that builds something up is eaten, like in Word, so `MU_x /MU_y` is
+still MU_x over MU_y.
+
+`canonical()` takes the finished equation (as if you pressed space at the end)
+and turns it into a structure string (fractions, scripts, accents, roots,
+n-ary). Two inputs match if their structures match – so `x_i^2` equals `x^2_i`,
+`▒` after `\sum` is optional. Control words are tried both ways (Word eats the
+space after `\alpha`; people sometimes type an extra one). When you change the
+parser, add a test in `src/umath/umath.test.ts`.
 
 ## Working together without stepping on each other
 
 - **Never commit straight to `main`.** Make a branch (`magnus/…` or
-  `gregers/…`), open a pull request, merge when `npm test` and `npm run build`
+  `grzegorz/…`), open a pull request, merge when `npm test` and `npm run build`
   pass. Merging to `main` = it goes live.
 - Pull `main` before starting anything.
 - Keep pull requests small and about one thing.
 - Areas (agreed split – change it here if you change it):
   - **Magnus:** formula bank (`src/data/`), how-to-type page, overall look.
-  - **Gregers:** race / multiplayer (`src/pages/Race.tsx`), leaderboards.
+  - **Grzegorz:** race / multiplayer (`src/pages/Race.tsx`), leaderboards.
   - **Shared, ask first:** `src/umath/` (the parser), `src/components/Run.tsx`,
     `src/styles.css`.
 

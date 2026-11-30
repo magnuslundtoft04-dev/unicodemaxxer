@@ -3,7 +3,7 @@
 import type { Node } from './parse'
 
 const ACCENT_GLYPH: Record<string, string> = {
-  '̅': '¯', '̄': '¯', '̂': 'ˆ', '̃': '˜', '̇': '˙',
+  '̅': '‾', '̄': '‾', '̂': 'ˆ', '̃': '˜', '̇': '˙',
   '̈': '¨', '⃗': '→', '́': '´', '̀': '`', '̌': 'ˇ', '̆': '˘',
 }
 
@@ -53,6 +53,10 @@ function node(n: Node): string {
       return `<mtext class="unk">${esc(n.v)}</mtext>`
     case 'ph':
       return `<mi class="ph">⬚</mi>`
+    case 'lit':
+      // not built up yet: show the character exactly as typed
+      if (Array.from(n.v).length > 1) return `<mtext>${esc(n.v)}</mtext>`
+      return `<mo lspace="0" rspace="0" stretchy="false" largeop="false" movablelimits="false">${esc(n.v)}</mo>`
     case 'group':
       {
       const tall = isTall(n.body)
@@ -67,7 +71,10 @@ function node(n: Node): string {
       return `<msup><mrow>${b}</mrow>${row(n.sup!)}</msup>`
     }
     case 'acc':
-      return `<mover accent="true"><mrow>${node(n.base)}</mrow><mo>${ACCENT_GLYPH[n.acc] ?? n.acc}</mo></mover>`
+      // Not accent="true": Chrome then puts a bar or hat right on top of tall
+      // letters (R̄ looked like a struck-out R). As a normal over-script it gets
+      // a gap from the font, like in Word; the "acc" class keeps it full size.
+      return `<mover><mrow>${node(n.base)}</mrow><mo class="acc">${ACCENT_GLYPH[n.acc] ?? n.acc}</mo></mover>`
     case 'sqrt':
       if (n.op === '√') return `<msqrt>${row(n.body)}</msqrt>`
       return `<mroot>${row(n.body)}<mn>${n.op === '∛' ? 3 : 4}</mn></mroot>`

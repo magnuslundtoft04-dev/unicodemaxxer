@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canonical, matches, renderWord } from './compare'
+import { canonical, canonicalLive as live, matches, renderLive, renderWord } from './compare'
 
 describe('canonical form', () => {
   it('builds fractions from operand runs', () => {
@@ -59,5 +59,80 @@ describe('rendering', () => {
     for (const s of ['(', '1/', 'x_', '\\sum_(', '\\sqrt(', '\\alph', ')', '^', '/x', 'x\\bar_', '"abc', '▒', '¦']) {
       expect(() => renderWord(s)).not.toThrow()
     }
+  })
+})
+
+describe('live view, like a Word equation while typing', () => {
+  it('keeps 1/n as typed until a space or operator', () => {
+    expect(live('1/n')).toBe('1L/n')
+    expect(live('1/n ')).toBe('F{1}{n}')
+    expect(live('1/n=')).toBe('F{1}{n}=')
+    expect(live('1/n+')).toBe('F{1}{n}+')
+  })
+
+  it('converts a control word only once it is finished', () => {
+    expect(live('\\sqrt')).toBe('L\\sqrt')
+    expect(live('\\alph')).toBe('L\\alph')
+    expect(live('\\alpha ')).toBe('α')
+    expect(live('\\sqrt(')).toBe('L√(')
+    expect(live('\\in')).toBe('L\\in') // not ∈ – you might be typing \infty
+  })
+
+  it('needs a second space after a control word to build up', () => {
+    expect(live('x^\\alpha ')).toBe('xL^α')
+    expect(live('x^\\alpha  ')).toBe('S{x}{}{α}')
+  })
+
+  it('builds only inside a bracket that was just closed', () => {
+    expect(live('\\sqrt(a^2-')).toBe('L√(S{a}{}{2}−')
+    expect(live('\\sqrt(a^2-b^2)')).toBe('L√(S{a}{}{2}−S{b}{}{2})')
+    expect(live('\\sqrt(a^2-b^2) ')).toBe('R√{S{a}{}{2}−S{b}{}{2}}')
+    expect(live('1/(n-1)')).toBe('1L/(n−1)')
+  })
+
+  it('shows scripts and sums as typed until built', () => {
+    expect(live('x_i')).toBe('xL_i')
+    expect(live('x_i ')).toBe('S{x}{i}{}')
+    expect(live('\\sum_(i=1)^n')).toBe('L∑L_(i=1)L^n')
+    expect(live('\\sum_(i=1)^n ')).toBe('N∑{i=1}{n}')
+  })
+
+  it('builds what is before a slash', () => {
+    expect(live('x_i/')).toBe('S{x}{i}{}L/')
+    expect(live('(a+b)/')).toBe('(a+b)L/')
+  })
+
+  it('does not build half-typed things', () => {
+    expect(live('a/ ')).toBe('aL/')
+    expect(live('x_ ')).toBe('xL_')
+  })
+
+  it('never throws on half-typed input', () => {
+    for (const s of ['(', '1/', 'x_', '\\sum_(', '\\sqrt(', '\\alph', ')', '^', '/x', 'x\\bar_', '"abc', '▒', '¦', '\\', ' ', '  /  ']) {
+      expect(() => renderLive(s)).not.toThrow()
+    }
+  })
+})
+
+describe('spaces work like in Word', () => {
+  it('a space that builds something up is eaten', () => {
+    expect(matches('MU_x /MU_y', 'MU_x/MU_y')).toBe(true)
+    expect(matches('MU_x / MU_y', 'MU_x/MU_y')).toBe(true)
+    expect(matches('z = (x-\\mu)/\\sigma', 'z=(x-\\mu)/\\sigma')).toBe(true)
+    expect(matches('E(X) = \\mu', 'E(X)=\\mu')).toBe(true)
+  })
+
+  it('a space still ends a denominator', () => {
+    expect(canonical('1/n x')).toBe('F{1}{n}x')
+    expect(matches('1/nx', '1/n x')).toBe(false)
+  })
+
+  it('a finished fraction is not pulled into the next one', () => {
+    expect(canonical('1/n x/2')).toBe('F{1}{n}F{x}{2}')
+  })
+
+  it('accepts the answer without a final space', () => {
+    expect(matches('z=(x-\\mu)/\\sigma', 'z=(x-\\mu)/\\sigma')).toBe(true)
+    expect(matches('x\\bar', 'x\\bar')).toBe(true)
   })
 })

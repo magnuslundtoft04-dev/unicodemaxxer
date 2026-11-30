@@ -51,20 +51,3 @@ export const ASCII_AUTOCORRECT: [string, string][] = [
   ['->', '→'],
   ['...', '…'],
 ]
-
-/**
- * Replace control words with their characters.
- *
- * Word eats the space that ends a control word (\alpha + space → α), so
- * `\alpha I/p` becomes `αI/p`. People also type an extra space out of habit,
- * so the matcher tries both readings: `consume` (Word-exact) and `keep`.
- */
-export function resolveControlWords(input: string, mode: 'consume' | 'keep' = 'consume'): string {
-  let out = input.replace(/\\([A-Za-z]+)( ?)/g, (match, word: string, space: string) => {
-    const ch = CONTROL_WORDS[word]
-    if (ch === undefined) return match
-    return mode === 'consume' ? ch : ch + space
-  })
-  for (const [from, to] of ASCII_AUTOCORRECT) out = out.split(from).join(to)
-  return out
-}

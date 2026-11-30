@@ -49,7 +49,7 @@ export default function App() {
       <main>{PAGES[page].el}</main>
 
       <footer>
-        made by magnus &amp; gregers between lectures ·{' '}
+        made by magnus &amp; grzegorz between lectures ·{' '}
         <a href="https://github.com/magnuslundtoft04-dev/unicodemaxxer">source</a>
       </footer>
     </div>
