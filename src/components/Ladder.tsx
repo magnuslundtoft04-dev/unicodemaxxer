@@ -2,6 +2,7 @@
 // top, with a stick figure climbing it. Plain lines; the only colour is hair.
 
 import { GRADES, TOP, gradeAt } from '../lib/util'
+import { useT } from '../lib/i18n'
 
 export const HAIR = ['#222222', '#8a5a2b', '#c9a03a', '#b8442e', '#8c8c8c']
 
@@ -53,6 +54,7 @@ function pose(pos: number): 'left' | 'right' | 'up' | 'stand' {
 }
 
 export function Ladders({ climbers }: { climbers: Climber[] }) {
+  const t = useT()
   return (
     <div className="ladders">
       {climbers.map((c) => (
@@ -78,7 +80,7 @@ export function Ladders({ climbers }: { climbers: Climber[] }) {
           </svg>
           <figcaption>
             <span className="who">{c.name}</span>
-            <span className="grade mono">{c.gone ? 'left' : gradeAt(c.pos)}</span>
+            <span className="grade mono">{c.gone ? t.gone : gradeAt(c.pos)}</span>
           </figcaption>
         </figure>
       ))}

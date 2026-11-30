@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FORMULAS, typingScore } from './formulas'
+import { DANISH, FORMULAS, typingScore } from './formulas'
 import { canonical, matches } from '../umath/compare'
 import { typeAll } from '../umath/word'
 
@@ -33,5 +33,15 @@ describe('formula bank', () => {
 
   it('has a name for every formula', () => {
     for (const f of FORMULAS) expect(f.name.length).toBeGreaterThan(2)
+  })
+
+  it('has a Danish name for every formula (bank/da.txt)', () => {
+    const missing = FORMULAS.filter((f) => !(f.name in DANISH)).map((f) => f.name)
+    expect(missing).toEqual([])
+  })
+
+  it('has no Danish names for formulas that are gone', () => {
+    const names = new Set(FORMULAS.map((f) => f.name))
+    expect(Object.keys(DANISH).filter((n) => !names.has(n))).toEqual([])
   })
 })

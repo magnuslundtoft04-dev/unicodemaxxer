@@ -13,8 +13,9 @@ import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
 import { HAIR, Ladders, Podium, type Climber } from '../components/Ladder'
-import { formulaSequence, formulaWeight, ladderPosition, ladderTotal, randomSeed, store, TIME_OPTIONS, TOP, validTime } from '../lib/util'
-import { LEVEL_OPTIONS, SUBJECT_OPTIONS } from './Practice'
+import { formulaSequence, formulaWeight, ladderPosition, ladderTotal, randomSeed, store, TOP, validTime } from '../lib/util'
+import { useT, type Strings } from '../lib/i18n'
+import { levelOptions, subjectOptions, timeOptions } from './Practice'
 import type { Room } from '../lib/room'
 
 // the broker client is only loaded when you actually make or join a room
@@ -33,6 +34,9 @@ interface Player {
   hops: number // solved formulas
   gone?: boolean
 }
+
+// errors are kept as "how to say it", so they follow the language switch
+type Err = (t: Strings) => string
 
 type End = { reason: 'top' | 'time'; winner: string }
 
@@ -68,12 +72,14 @@ function fresh(name: string, order: number): Player {
 }
 
 export function Race() {
+  const t = useT()
   const [name, setName] = useState<string>(store.get('name', ''))
   const [joinCode, setJoinCode] = useState('')
   const [phase, setPhase] = useState<Phase>('menu')
   const [role, setRole] = useState<'host' | 'guest' | null>(null)
   const [code, setCode] = useState('')
-  const [error, setError] = useState('')
+  const [error, setErrorFn] = useState<Err | null>(null)
+  const setError = (e: Err | null) => setErrorFn(() => e)
   const [myId, setMyId] = useState('')
   const [players, setPlayers] = useState<Record<string, Player>>({})
   const [settings, setSettings] = useState<Settings>({ subject: store.get('subject', 'stats'), level: store.get('level', 1), duration: validTime(store.get('raceDuration', 60), false) })
@@ -155,15 +161,15 @@ export function Race() {
   }
 
   async function host() {
-    if (!name.trim()) return setError('pick a name first')
-    setError('')
+    if (!name.trim()) return setError((t) => t.errName)
+    setError(null)
     go('connecting')
     const c = newCode()
     let r: Room<Msg>
     try {
       r = await (await loadRoom()).host<Msg>(c, onGuest)
     } catch {
-      setError("couldn't reach the race server – check your internet and try again")
+      setError((t) => t.errServer)
       return go('menu')
     }
     if (phaseRef.current !== 'connecting') return r.close() // left meanwhile
@@ -216,15 +222,15 @@ export function Race() {
 
   async function join() {
     const c = joinCode.trim().toUpperCase()
-    if (!name.trim()) return setError('pick a name first')
-    if (c.length !== 4) return setError('room codes are 4 letters')
-    setError('')
+    if (!name.trim()) return setError((t) => t.errName)
+    if (c.length !== 4) return setError((t) => t.errCode)
+    setError(null)
     go('connecting')
     let r: Room<Msg>
     try {
       r = await (await loadRoom()).join<Msg>(c, onHost)
     } catch {
-      setError("couldn't reach the race server – check your internet and try again")
+      setError((t) => t.errServer)
       return go('menu')
     }
     if (phaseRef.current !== 'connecting') return r.close()
@@ -238,7 +244,7 @@ export function Race() {
     // no answer: there is no such room
     setTimeout(() => {
       if (room.current === r && phaseRef.current === 'connecting') {
-        setError(`no room called ${c}`)
+        setError((t) => t.errNoRoom(c))
         leave()
       }
     }, ANSWER)
@@ -250,10 +256,10 @@ export function Race() {
     const c = room.current?.code ?? ''
     if (msg.type === 'full' || msg.type === 'busy') {
       if (phaseRef.current !== 'connecting') return
-      setError(msg.type === 'full' ? `room ${c} is full (${MAX_PLAYERS} players)` : `room ${c} is racing right now – join when they're done`)
+      setError(msg.type === 'full' ? (t) => t.errFull(c, MAX_PLAYERS) : (t) => t.errBusy(c))
       leave()
     } else if (msg.type === 'closed') {
-      setError('the host left the room')
+      setError((t) => t.errHostLeft)
       leave()
     } else if (phaseRef.current === 'connecting' && msg.type !== 'lobby') {
       return // not let in yet
@@ -308,7 +314,7 @@ export function Race() {
         else broadcast({ type: 'ping' })
       } else {
         if (now - (lastSeen.current.host ?? now) > LOST) {
-          setError('lost the connection to the host')
+          setError((t) => t.errLost)
           leave()
           return
         }
@@ -398,37 +404,34 @@ export function Race() {
   const climbers: Climber[] = Object.entries(players)
     .sort((a, b) => a[1].order - b[1].order)
     .map(([id, pl]) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, hair: HAIR[pl.order % HAIR.length], me: id === myId, gone: pl.gone }))
-  const hostName = Object.values(players).find((pl) => pl.order === 0)?.name ?? 'the host'
+  const hostName = Object.values(players).find((pl) => pl.order === 0)?.name ?? t.theHost
 
   if (phase === 'menu' || phase === 'connecting') {
     return (
       <div className="page race">
-        <h2>race</h2>
-        <p>
-          2 to {MAX_PLAYERS} players, same formulas, same clock. Climb from −3 to 12 – every bit you get right takes you
-          up. First to 12 wins; otherwise the highest when time runs out. Make a room and send the code to your friends.
-        </p>
+        <h2>{t.raceTitle}</h2>
+        <p>{t.raceIntro(MAX_PLAYERS)}</p>
         <p>
           <label>
-            your name{' '}
+            {t.yourName}{' '}
             <input className="line mono" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
           </label>
         </p>
         <p>
-          <button onClick={host} disabled={phase === 'connecting'}>make a room</button>
-          <span className="hint"> or </span>
+          <button onClick={host} disabled={phase === 'connecting'}>{t.makeRoom}</button>
+          <span className="hint"> {t.or} </span>
           <input
             className="line mono code"
-            placeholder="CODE"
+            placeholder={t.code}
             value={joinCode}
             maxLength={4}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === 'Enter' && join()}
           />
-          <button onClick={join} disabled={phase === 'connecting'}>join</button>
+          <button onClick={join} disabled={phase === 'connecting'}>{t.join}</button>
         </p>
-        {phase === 'connecting' && <p className="hint">connecting…</p>}
-        {error && <p className="err">{error}</p>}
+        {phase === 'connecting' && <p className="hint">{t.connecting}</p>}
+        {error && <p className="err">{error(t)}</p>}
       </div>
     )
   }
@@ -438,28 +441,30 @@ export function Race() {
     return (
       <div className="page race">
         <p className="mono">
-          room <b className="roomcode">{code}</b> <span className="hint">· send this code to the others</span>
+          {t.room} <b className="roomcode">{code}</b> <span className="hint">· {t.sendCode}</span>
         </p>
-        <div className="settings">
-          <Pick label="subject" options={SUBJECT_OPTIONS} value={settings.subject} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, subject: v })} />
-          <Pick label="level" options={LEVEL_OPTIONS} value={settings.level} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, level: v })} />
-          <Pick label="time" options={TIME_OPTIONS} value={settings.duration} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, duration: v })} />
+        <div className="settings-wrap">
+          <div className="settings">
+            <Pick label={t.subject} options={subjectOptions(t)} value={settings.subject} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, subject: v })} />
+            <Pick label={t.level} options={levelOptions(t)} value={settings.level} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, level: v })} />
+            <Pick label={t.time} options={timeOptions(t, false)} value={settings.duration} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, duration: v })} />
+          </div>
         </div>
         <h3>
-          in the room <span className="hint mono">{n}/{MAX_PLAYERS}</span>
+          {t.inTheRoom} <span className="hint mono">{n}/{MAX_PLAYERS}</span>
         </h3>
         <Ladders climbers={climbers} />
         <p>
           {role === 'host' ? (
             <button onClick={start} disabled={n < 2}>
-              {n < 2 ? 'waiting for someone to join…' : 'start'}
+              {n < 2 ? t.waitingJoin : t.start}
             </button>
           ) : (
-            <span className="hint">waiting for {hostName} to start…</span>
+            <span className="hint">{t.waitingStart(hostName)}</span>
           )}{' '}
-          <a href="#" onClick={(e) => { e.preventDefault(); leave() }}>leave</a>
+          <a href="#" onClick={(e) => { e.preventDefault(); leave() }}>{t.leave}</a>
         </p>
-        {error && <p className="err">{error}</p>}
+        {error && <p className="err">{error(t)}</p>}
       </div>
     )
   }
@@ -469,12 +474,12 @@ export function Race() {
     const winner = ranked[0]
     return (
       <div className="page race result-race">
-        <h2>{winner?.me ? 'congrats, you won.' : `congrats, ${winner?.name}.`}</h2>
-        <p className="hint">{end.reason === 'top' ? `${winner?.name} reached 12 first.` : 'time ran out – highest on the ladder wins.'}</p>
+        <h2>{winner?.me ? t.youWon : t.congrats(winner?.name ?? '')}</h2>
+        <p className="hint">{end.reason === 'top' ? t.reachedTop(winner?.name ?? '') : t.timeRanOut}</p>
         <Podium climbers={ranked} />
         <p>
-          {role === 'host' ? <button onClick={newGame}>new game</button> : <span className="hint">waiting for {hostName} to start a new game…</span>}{' '}
-          <a href="#" onClick={(e) => { e.preventDefault(); leave() }}>leave</a>
+          {role === 'host' ? <button onClick={newGame}>{t.newGame}</button> : <span className="hint">{t.waitingNewGame(hostName)}</span>}{' '}
+          <a href="#" onClick={(e) => { e.preventDefault(); leave() }}>{t.leave}</a>
         </p>
       </div>
     )
@@ -498,7 +503,7 @@ export function Race() {
           onFinish={timeUp}
         />
       )}
-      {phase === 'waiting' && <p className="page hint">time! waiting for the result…</p>}
+      {phase === 'waiting' && <p className="page hint">{t.waitingResult}</p>}
       <Ladders climbers={climbers} />
     </div>
   )
