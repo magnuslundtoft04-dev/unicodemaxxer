@@ -20,5 +20,6 @@ npm run dev
 
 ## Add a formula
 
-Open `src/data/formulas.ts`, add a line to the right subject and level, run
-`npm test`.
+Open the subject's file in `src/data/bank/` (`stats.txt`, `micro.txt`,
+`macro.txt`) and add a line `name: formula`, written the way you'd type it in
+Word. Run `npm test`. The level is set automatically.

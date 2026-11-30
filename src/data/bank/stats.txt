@@ -1,0 +1,183 @@
+# STATISTICS – HA Almen, CBS
+# Books: Newbold et al., Statistics for Business and Economics (1st sem.)
+#        Hanke & Wichern, Business Forecasting + Hair et al., Multivariate Data Analysis (2nd sem.)
+#
+# One formula per line:   name: formula
+# Write the formula exactly as you'd type it in a Word equation.
+# The level (basic / mid / exam) is worked out automatically from how hard it is to type.
+# Lines starting with # are ignored.
+
+# --- describing data ---
+sample mean: x\bar=1/n \sum_(i=1)^n x_i
+population mean: \mu=1/N \sum_(i=1)^N x_i
+weighted mean: x\bar=(\sum_(i=1)^n w_i x_i)/(\sum_(i=1)^n w_i)
+mean of grouped data: x\bar=(\sum_(i=1)^K f_i m_i)/n
+sample variance: s^2=1/(n-1) \sum_(i=1)^n (x_i-x\bar)^2
+population variance: \sigma^2=1/N \sum_(i=1)^N (x_i-\mu)^2
+sample standard deviation: s=\sqrt(1/(n-1) \sum_(i=1)^n (x_i-x\bar)^2)
+coefficient of variation: CV=s/x\bar \times 100%
+z-score: z=(x_i-x\bar)/s
+chebyshev's theorem: P(|X-\mu|<k\sigma)\ge 1-1/k^2
+interquartile range: IQR=Q_3-Q_1
+sample covariance: s_xy=1/(n-1) \sum_(i=1)^n (x_i-x\bar)(y_i-y\bar)
+sample correlation: r_xy=s_xy/(s_x s_y)
+least squares slope: b_1=s_xy/s_x^2
+least squares intercept: b_0=y\bar-b_1 x\bar
+
+# --- probability ---
+complement rule: P(A\bar)=1-P(A)
+addition rule: P(A\cup B)=P(A)+P(B)-P(A\cap B)
+conditional probability: P(A|B)=P(A\cap B)/P(B)
+law of total probability: P(A)=\sum_(i=1)^K P(A|B_i)P(B_i)
+bayes' theorem: P(B_1|A)=(P(A|B_1)P(B_1))/(P(A|B_1)P(B_1)+P(A|B_2)P(B_2))
+combinations: C_k^n=n!/(k!(n-k)!)
+permutations: P_k^n=n!/(n-k)!
+
+# --- discrete random variables ---
+expected value: \mu=E(X)=\sum_x x P(x)
+variance of a discrete variable: \sigma^2=E[(X-\mu)^2]=\sum_x (x-\mu)^2 P(x)
+variance, shortcut: \sigma^2=\sum_x x^2 P(x)-\mu^2
+variance via expectations: Var(X)=E(X^2)-E(X)^2
+mean of a linear function: \mu_Y=E(a+bX)=a+b\mu_X
+variance of a linear function: \sigma_Y^2=Var(a+bX)=b^2 \sigma_X^2
+binomial distribution: P(x)=n!/(x!(n-x)!) P^x (1-P)^(n-x)
+binomial variance: \sigma^2=nP(1-P)
+poisson distribution: P(x)=(e^(-\lambda) \lambda^x)/x!
+hypergeometric distribution: P(x)=(C_x^S C_(n-x)^(N-S))/C_n^N
+covariance, joint distribution: Cov(X,Y)=\sum_x \sum_y (x-\mu_X)(y-\mu_Y)P(x,y)
+covariance shortcut: Cov(X,Y)=E(XY)-\mu_X \mu_Y
+correlation: \rho=Cov(X,Y)/(\sigma_X \sigma_Y)
+correlation via variances: Corr(X,Y)=Cov(X,Y)/\sqrt(Var(X)\cdot Var(Y))
+portfolio mean: E(W)=\mu_W=a\mu_X+b\mu_Y
+portfolio variance: \sigma_W^2=a^2 \sigma_X^2+b^2 \sigma_Y^2+2abCov(X,Y)
+variance of a weighted sum: Var(aX+bY)=a^2 Var(X)+b^2 Var(Y)+2abCov(X,Y)
+variance of a difference: \sigma_(X-Y)^2=\sigma_X^2+\sigma_Y^2-2Cov(X,Y)
+
+# --- continuous random variables ---
+uniform mean: \mu=(a+b)/2
+uniform variance: \sigma^2=(b-a)^2/12
+standardising: Z=(X-\mu)/\sigma
+normal density: f(x)=1/\sqrt(2\pi\sigma^2) e^(-(x-\mu)^2/(2\sigma^2))
+normal approximation to the binomial: Z=(X-nP)/\sqrt(nP(1-P))
+exponential distribution: F(t)=1-e^(-\lambda t)
+exponential mean: \mu=1/\lambda
+
+# --- sampling distributions ---
+standard error of the mean: \sigma_(x\bar)=\sigma/\sqrt(n)
+finite population correction: \sigma_(x\bar)^2=\sigma^2/n\cdot (N-n)/(N-1)
+z for a sample mean: Z=(x\bar-\mu)/(\sigma/\sqrt(n))
+standard error of a proportion: \sigma_(p\hat)=\sqrt(P(1-P)/n)
+z for a sample proportion: Z=(p\hat-P)/\sigma_(p\hat)
+chi-square for the sample variance: \chi_(n-1)^2=((n-1)s^2)/\sigma^2
+
+# --- confidence intervals ---
+confidence interval, σ known: x\bar\pm z_(\alpha/2) \sigma/\sqrt(n)
+confidence interval, σ unknown: x\bar\pm t_(n-1,\alpha/2) s/\sqrt(n)
+margin of error: ME=z_(\alpha/2) \sigma/\sqrt(n)
+confidence interval for a proportion: p\hat\pm z_(\alpha/2) \sqrt(p\hat(1-p\hat)/n)
+confidence interval for a variance: ((n-1)s^2)/\chi_(n-1,\alpha/2)^2<\sigma^2<((n-1)s^2)/\chi_(n-1,1-\alpha/2)^2
+sample size for a mean: n=(z_(\alpha/2)^2 \sigma^2)/ME^2
+sample size for a proportion: n=(0.25z_(\alpha/2)^2)/ME^2
+confidence interval, paired samples: d\bar\pm t_(n-1,\alpha/2) s_d/\sqrt(n)
+confidence interval, difference in means (σ known): (x\bar-y\bar)\pm z_(\alpha/2) \sqrt(\sigma_x^2/n_x+\sigma_y^2/n_y)
+pooled variance: s_p^2=((n_x-1)s_x^2+(n_y-1)s_y^2)/(n_x+n_y-2)
+confidence interval, pooled variance: (x\bar-y\bar)\pm t_(n_x+n_y-2,\alpha/2) \sqrt(s_p^2/n_x+s_p^2/n_y)
+confidence interval, difference in proportions: (p\hat_x-p\hat_y)\pm z_(\alpha/2) \sqrt((p\hat_x (1-p\hat_x))/n_x+(p\hat_y (1-p\hat_y))/n_y)
+
+# --- hypothesis tests ---
+null and alternative hypothesis: H_0: \mu=\mu_0
+z-test for a mean: z=(x\bar-\mu_0)/(\sigma/\sqrt(n))
+t-test for a mean: t=(x\bar-\mu_0)/(s/\sqrt(n))
+z-test for a proportion: z=(p\hat-P_0)/\sqrt(P_0 (1-P_0)/n)
+chi-square test for a variance: \chi_(n-1)^2=((n-1)s^2)/\sigma_0^2
+paired t-test: t=d\bar/(s_d/\sqrt(n))
+z-test, two means (σ known): z=(x\bar-y\bar)/\sqrt(\sigma_x^2/n_x+\sigma_y^2/n_y)
+t-test, two means (unequal variances): t=(x\bar-y\bar)/\sqrt(s_x^2/n_x+s_y^2/n_y)
+t-test, two means (pooled): t=(x\bar-y\bar)/\sqrt(s_p^2/n_x+s_p^2/n_y)
+pooled proportion: p\hat_0=(n_x p\hat_x+n_y p\hat_y)/(n_x+n_y)
+z-test, two proportions: z=(p\hat_x-p\hat_y)/\sqrt((p\hat_0 (1-p\hat_0))/n_x+(p\hat_0 (1-p\hat_0))/n_y)
+F-test for two variances: F=s_x^2/s_y^2
+
+# --- simple regression ---
+population regression model: y_i=\beta_0+\beta_1 x_i+\varepsilon_i
+fitted regression line: y\hat_i=b_0+b_1 x_i
+residual: e_i=y_i-y\hat_i
+OLS slope: b_1=(\sum_(i=1)^n (x_i-x\bar)(y_i-y\bar))/(\sum_(i=1)^n (x_i-x\bar)^2)
+total sum of squares: SST=\sum_(i=1)^n (y_i-y\bar)^2
+regression sum of squares: SSR=\sum_(i=1)^n (y\hat_i-y\bar)^2
+error sum of squares: SSE=\sum_(i=1)^n e_i^2
+coefficient of determination: R^2=SSR/SST=1-SSE/SST
+variance of the residuals: s_e^2=SSE/(n-2)
+variance of the slope estimate: s_(b_1)^2=s_e^2/(\sum_(i=1)^n (x_i-x\bar)^2)
+t-test for the slope: t=(b_1-\beta_1)/s_(b_1)
+confidence interval for the slope: b_1\pm t_(n-2,\alpha/2) s_(b_1)
+F-test in simple regression: F=SSR/(SSE/(n-2))
+test for zero correlation: t=(r\sqrt(n-2))/\sqrt(1-r^2)
+prediction interval: y\hat_(n+1)\pm t_(n-2,\alpha/2) \sqrt((1+1/n+(x_(n+1)-x\bar)^2/(\sum_(i=1)^n (x_i-x\bar)^2)) s_e^2)
+
+# --- multiple regression ---
+multiple regression model: y_i=\beta_0+\beta_1 x_1i+\beta_2 x_2i+\cdots+\beta_K x_Ki+\varepsilon_i
+variance of the residuals (K variables): s_e^2=SSE/(n-K-1)
+adjusted R²: R\bar^2=1-(SSE/(n-K-1))/(SST/(n-1))
+F-test for the whole model: F=(SSR/K)/(SSE/(n-K-1))
+t-test for one coefficient: t=b_j/s_(b_j)
+F-test for a subset of variables: F=((SSE(r)-SSE)/r)/s_e^2
+variance inflation factor: VIF_j=1/(1-R_j^2)
+dummy variable model: y\hat=b_0+b_1 x_1+b_2 D
+multiplicative (log-log) model: y=\beta_0 x_1^(\beta_1) x_2^(\beta_2) \varepsilon
+log-transformed model: ln y=ln \beta_0+\beta_1 ln x_1+\beta_2 ln x_2+ln \varepsilon
+
+# --- chi-square and ANOVA ---
+chi-square goodness of fit: \chi^2=\sum_(i=1)^K (O_i-E_i)^2/E_i
+expected count, contingency table: E_ij=(R_i C_j)/n
+chi-square test of independence: \chi^2=\sum_(i=1)^r \sum_(j=1)^c (O_ij-E_ij)^2/E_ij
+within-groups sum of squares: SSW=\sum_(i=1)^K \sum_(j=1)^(n_i) (x_ij-x\bar_i)^2
+between-groups sum of squares: SSG=\sum_(i=1)^K n_i (x\bar_i-x\bar)^2
+one-way ANOVA F-test: F=(SSG/(K-1))/(SSW/(n-K))
+
+# --- forecasting: accuracy ---
+forecast error: e_t=Y_t-Y\hat_t
+mean absolute deviation: MAD=1/n \sum_(t=1)^n |Y_t-Y\hat_t|
+mean squared error: MSE=1/n \sum_(t=1)^n (Y_t-Y\hat_t)^2
+root mean squared error: RMSE=\sqrt(1/n \sum_(t=1)^n (Y_t-Y\hat_t)^2)
+mean absolute percentage error: MAPE=1/n \sum_(t=1)^n (|Y_t-Y\hat_t|)/(|Y_t|)
+mean percentage error: MPE=1/n \sum_(t=1)^n (Y_t-Y\hat_t)/Y_t
+
+# --- forecasting: autocorrelation ---
+autocorrelation coefficient: r_k=(\sum_(t=k+1)^n (Y_t-Y\bar)(Y_(t-k)-Y\bar))/(\sum_(t=1)^n (Y_t-Y\bar)^2)
+standard error of r_k: SE(r_k)=\sqrt((1+2\sum_(i=1)^(k-1) r_i^2)/n)
+ljung-box Q statistic: Q=n(n+2) \sum_(k=1)^m r_k^2/(n-k)
+durbin-watson statistic: DW=(\sum_(t=2)^n (e_t-e_(t-1))^2)/(\sum_(t=1)^n e_t^2)
+durbin-watson, approximation: DW\approx 2(1-r_1 (e))
+
+# --- forecasting: smoothing and decomposition ---
+naive forecast: Y\hat_(t+1)=Y_t
+moving average forecast: Y\hat_(t+1)=(Y_t+Y_(t-1)+\cdots+Y_(t-k+1))/k
+simple exponential smoothing: Y\hat_(t+1)=\alpha Y_t+(1-\alpha) Y\hat_t
+holt, level: L_t=\alpha Y_t+(1-\alpha)(L_(t-1)+T_(t-1))
+holt, trend: T_t=\beta(L_t-L_(t-1))+(1-\beta)T_(t-1)
+holt, forecast: Y\hat_(t+p)=L_t+pT_t
+winters, level: L_t=\alpha Y_t/S_(t-s)+(1-\alpha)(L_(t-1)+T_(t-1))
+winters, seasonal: S_t=\gamma Y_t/L_t+(1-\gamma)S_(t-s)
+winters, forecast: Y\hat_(t+p)=(L_t+pT_t)S_(t-s+p)
+multiplicative decomposition: Y_t=T_t\times S_t\times I_t
+linear trend: T\hat_t=b_0+b_1 t
+first difference: Y_t'=Y_t-Y_(t-1)
+generalised differences (autocorrelated errors): Y_t'=Y_t-\rho Y_(t-1)
+
+# --- forecasting: ARIMA ---
+AR(1) model: Y_t=\phi_0+\phi_1 Y_(t-1)+\varepsilon_t
+AR(p) model: Y_t=\phi_0+\phi_1 Y_(t-1)+\phi_2 Y_(t-2)+\cdots+\phi_p Y_(t-p)+\varepsilon_t
+MA(1) model: Y_t=\mu+\varepsilon_t-\omega_1 \varepsilon_(t-1)
+MA(q) model: Y_t=\mu+\varepsilon_t-\omega_1 \varepsilon_(t-1)-\omega_2 \varepsilon_(t-2)-\cdots-\omega_q \varepsilon_(t-q)
+ARMA(1,1) model: Y_t=\phi_0+\phi_1 Y_(t-1)+\varepsilon_t-\omega_1 \varepsilon_(t-1)
+random walk: Y_t=Y_(t-1)+\varepsilon_t
+random walk with drift: Y_t=\beta_0+Y_(t-1)+\varepsilon_t
+AR(1) forecast: Y\hat_(t+1)=\phi\hat_0+\phi\hat_1 Y_t
+seasonal AR model (monthly data): Y_t=c_0+c_1 Y_(t-1)+Y_(t-12)-c_1 Y_(t-13)+e_t
+
+# --- logistic regression ---
+odds: odds_i=p_i/(1-p_i)
+logit: ln(p/(1-p))=b_0+b_1 X_1+\cdots+b_n X_n
+odds from the model: odds=e^(b_0+b_1 X_1+\cdots+b_n X_n)
+probability from the model: p=e^(b_0+b_1 X_1)/(1+e^(b_0+b_1 X_1))

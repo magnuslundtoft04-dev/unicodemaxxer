@@ -1,0 +1,93 @@
+# MICROECONOMICS – HA Almen, CBS
+# Book: Perloff, Microeconomics (Global Edition, 8th ed.)
+#
+# One formula per line:   name: formula
+# Write the formula exactly as you'd type it in a Word equation.
+# The level (basic / mid / exam) is worked out automatically from how hard it is to type.
+# Lines starting with # are ignored.
+
+# --- elasticities ---
+price elasticity of demand: \varepsilon=(\Delta Q/Q)/(\Delta p/p)
+price elasticity, rewritten: \varepsilon=(\Delta Q/\Delta p)(p/Q)
+point elasticity: \varepsilon=\partial Q/\partial p\cdot p/Q
+elasticity of a linear demand curve: \varepsilon=-b p/Q
+constant-elasticity demand: Q=Ap^\varepsilon
+income elasticity: \xi=(\Delta Q/Q)/(\Delta Y/Y)
+income elasticity, derivative: \xi=\partial Q/\partial Y\cdot Y/Q
+cross-price elasticity: \varepsilon_(Q,p_o)=(\Delta Q/Q)/(\Delta p_o/p_o)
+elasticity of supply: \eta=(\Delta Q/Q)/(\Delta p/p)
+tax incidence on consumers: \Delta p/\Delta \tau=\eta/(\eta-\varepsilon)
+deadweight loss triangle: DWL=1/2 \Delta p\Delta Q
+consumer surplus as an integral: CS=\int_0^(Q^*) p(Q) dQ-p^* Q^*
+
+# --- consumer choice ---
+marginal utility: MU_q=\partial U/\partial q
+marginal rate of substitution: MRS=-MU_Z/MU_B
+MRS from utility: MRS=-U_1/U_2
+marginal rate of transformation: MRT=-p_1/p_2
+consumer optimum: MRS=-U_1/U_2=-p_1/p_2=MRT
+equal marginal principle: MU_Z/p_Z=MU_B/p_B
+budget constraint: p_1 q_1+p_2 q_2=Y
+cobb-douglas utility: U(q_1,q_2)=q_1^a q_2^(1-a)
+cobb-douglas demand, good 1: q_1=aY/p_1
+cobb-douglas demand, good 2: q_2=(1-a)Y/p_2
+lagrangian: L=U(B,Z)-\lambda(p_B B+p_Z Z-Y)
+first-order condition: \partial L/\partial B=MU_B-\lambda p_B=0
+lagrange multiplier: \lambda=MU_B/p_B=MU_Z/p_Z
+slutsky equation: \varepsilon=\varepsilon^*-\theta\xi
+budget share: \theta=p_1 q_1/Y
+perfect complements: U(q_1,q_2)=min(q_1,q_2)
+
+# --- production ---
+average product of labour: AP_L=q/L
+marginal product of labour: MP_L=\partial q/\partial L
+cobb-douglas production: q=AL^\alpha  K^\beta
+marginal product, cobb-douglas: MP_L=\alpha q/L
+marginal rate of technical substitution: MRTS=-MP_L/MP_K
+MRTS, cobb-douglas: MRTS=-(\alpha K)/(\beta L)
+returns to scale, cobb-douglas: \gamma=\alpha+\beta
+homogeneous of degree 2: K \partial Q/\partial K+L \partial Q/\partial L=2Q
+
+# --- costs ---
+average cost: AC=AFC+AVC=F/q+VC/q
+marginal cost: MC=\Delta C/\Delta q
+marginal cost, derivative: MC=dVC/dq=dC/dq
+marginal cost and marginal product: MC=w/MP_L
+average variable cost and average product: AVC=w/AP_L
+cost minimisation: MP_L/w=MP_K/r
+tangency of isoquant and isocost: MRTS=-MP_L/MP_K=-w/r
+expansion path, cobb-douglas: K=\beta w/(\alpha r) L
+
+# --- competition and monopoly ---
+profit maximisation: d\pi(q)/dq=dR(q)/dq-dC(q)/dq=0
+marginal revenue: MR=\Delta R/\Delta Q=p+(\Delta p/\Delta Q)Q
+marginal revenue and elasticity: MR=p(1+1/\varepsilon)
+lerner index: (p-MC)/p=-1/\varepsilon
+monopoly price as a markup: p=MC/(1+1/\varepsilon)
+price discrimination: MR_1=p_1 (1+1/\varepsilon_1)=MC=p_2 (1+1/\varepsilon_2)=MR_2
+price ratio with discrimination: p_1/p_2=(1+1/\varepsilon_2)/(1+1/\varepsilon_1)
+monopoly first-order condition: d\pi/dQ=MR-MC=0
+
+# --- oligopoly ---
+cournot best response: q_1=(a-m-bq_2)/(2b)
+cournot duopoly quantity: q_1=q_2=(a-m)/(3b)
+lerner index, cournot: (p-MC)/p=-1/(n\varepsilon)
+stackelberg leader: q_1=(a-m)/(2b)
+stackelberg follower: q_2=(a-m)/(4b)
+
+# --- factor markets and capital ---
+marginal revenue product of labour: MRP_L=MR\cdot MP_L
+competitive labour demand: w=p\cdot MP_L
+present value: PV=f/(1+i)^t
+present value of a payment stream: PV=f/(1+i)+f/(1+i)^2+\cdots+f/(1+i)^t
+net present value: NPV=\sum_(t=0)^T (R_t-C_t)/(1+i)^t
+
+# --- uncertainty ---
+expected value: EV=\theta V_1+(1-\theta)V_2
+variance of a gamble: \sigma^2=\theta(V_1-EV)^2+(1-\theta)(V_2-EV)^2
+expected utility: EU=\theta U(V_1)+(1-\theta)U(V_2)
+expected utility, square-root utility: EU=\theta \sqrt(V_1)+(1-\theta)\sqrt(V_2)
+
+# --- externalities and public goods ---
+social marginal cost: MC^s=MC^p+MC^g
+public good, efficient quantity: \sum_(i=1)^n MB_i=MC
