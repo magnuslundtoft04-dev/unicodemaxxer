@@ -1,7 +1,7 @@
-// Light / dark switch. Without a choice the site follows the system setting;
-// once you click, your choice is kept (localStorage) and set on <html> as
-// data-theme, which styles.css reads. index.html sets it before the first
-// paint, so there is no flash.
+// Light / dark switch. The site always starts light, whatever the system
+// setting; once you click, your choice is kept (localStorage, umx:theme) and
+// set on <html> as data-theme, which styles.css reads. index.html sets it
+// before the first paint, so there is no flash.
 
 import { useEffect, useState } from 'react'
 import { useT } from '../lib/i18n'
@@ -9,13 +9,9 @@ import { store } from '../lib/util'
 
 type Theme = 'light' | 'dark'
 
-function systemTheme(): Theme {
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
 export function ThemeToggle() {
   const t = useT()
-  const [theme, setTheme] = useState<Theme>(() => store.get<Theme | null>('theme', null) ?? systemTheme())
+  const [theme, setTheme] = useState<Theme>(() => (store.get<Theme | null>('theme', null) === 'dark' ? 'dark' : 'light'))
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme

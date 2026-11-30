@@ -21,24 +21,8 @@
   --mono: Consolas, 'Lucida Console', Menlo, monospace;
 }
 
-/* dark: follows the system unless the toggle picked light; the toggle can
-   also pick dark on a light system (data-theme on <html>) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #1a1a1a;
-    --fg: #e8e8e8;
-    --muted: #8a8a8a;
-    --rule: #3a3a3a;
-    --link: #8fb3ff;
-    --ok: #6fd08a;
-    --ok-bg: #18301e;
-    --bad: #ff8a80;
-    --lv1: #22c55e;
-    --lv2: #eab308;
-    --lv3: #ef4444;
-    color-scheme: dark;
-  }
-}
+/* dark: only when picked with the moon (data-theme on <html>); the system
+   setting is not followed – the site always starts light */
 :root[data-theme='dark'] {
   --bg: #1a1a1a;
   --fg: #e8e8e8;
@@ -366,10 +350,10 @@ td, th { padding: 3.5px 13.5px 3.5px 0; text-align: left; vertical-align: middle
 .bests-row caption { text-align: center; }
 /* race start, lobby and podium: centred like the rest */
 .page.race { text-align: center; }
-/* the start page: one calm centred column, in the middle of the free space
-   (a little above the true middle, which looks centred) */
-.race-menu { align-items: center; justify-content: center; padding-bottom: 6vh; }
-.race-menu h2 { font-size: 24px; margin-bottom: 10px; }
+/* the start page: one calm centred column, its title where the other pages
+   have theirs */
+.race-menu { align-items: center; }
+.race-menu h2 { margin-bottom: 10px; }
 .race-menu .race-intro { margin: 0 0 44px; }
 .race-name { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 38px; }
 .race-name input { width: 13em; text-align: center; }
