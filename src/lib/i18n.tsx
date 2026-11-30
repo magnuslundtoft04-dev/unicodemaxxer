@@ -40,13 +40,12 @@ const en = {
   skip: 'skip',
   showAnswer: 'show answer',
   hideAnswer: 'hide answer',
-  cpm: 'chars/min',
   restart: 'restart',
   stop: 'stop',
 
   // practice result
   newBest: 'new best',
-  resultLine: (solved: number, skipped: number, cpm: number) => `${solved} solved · ${skipped} skipped · ${cpm} chars/min`,
+  resultLine: (solved: number, skipped: number) => `${solved} solved · ${skipped} skipped`,
   again: 'again',
 
   // how to type
@@ -57,7 +56,7 @@ const en = {
   bestsTitle: 'your bests',
   bestsHint: 'Saved in this browser only. Beat your own numbers.',
   bestsNone: 'Nothing yet. Go play a round.',
-  bestTitle: (solved: number, cpm: number, date: string) => `${solved} solved, ${cpm} chars/min, ${date}`,
+  bestTitle: (solved: number, date: string) => `${solved} solved, ${date}`,
 
   // race
   raceTitle: 'race',
@@ -124,12 +123,11 @@ const da: Strings = {
   skip: 'spring over',
   showAnswer: 'vis svar',
   hideAnswer: 'skjul svar',
-  cpm: 'tegn/min',
   restart: 'forfra',
   stop: 'stop',
 
   newBest: 'ny rekord',
-  resultLine: (solved, skipped, cpm) => `${solved} løst · ${skipped} sprunget over · ${cpm} tegn/min`,
+  resultLine: (solved, skipped) => `${solved} løst · ${skipped} sprunget over`,
   again: 'igen',
 
   helpTitle: 'sådan skriver du det i word',
@@ -138,7 +136,7 @@ const da: Strings = {
   bestsTitle: 'dine rekorder',
   bestsHint: 'Gemmes kun i denne browser. Slå dine egne tal.',
   bestsNone: 'Ingenting endnu. Tag en runde.',
-  bestTitle: (solved, cpm, date) => `${solved} løst, ${cpm} tegn/min, ${date}`,
+  bestTitle: (solved, date) => `${solved} løst, ${date}`,
 
   raceTitle: 'kapløb',
   raceIntro: (max) => `Op til ${max} spillere. Først til 12 vinder.`,
