@@ -4,6 +4,7 @@ import { Race } from './pages/Race'
 import { CheatSheet } from './pages/CheatSheet'
 import { Bests } from './pages/Bests'
 import { Flags } from './components/Flags'
+import { ThemeToggle } from './components/ThemeToggle'
 import { LangContext, LANGS, STRINGS, type Lang } from './lib/i18n'
 import { store } from './lib/util'
 
@@ -45,11 +46,14 @@ export default function App() {
     <LangContext.Provider value={lang}>
       <div className="wrap">
         <header>
+          <div className="corner">
+            <Flags lang={lang} onChange={setLang} />
+            <ThemeToggle />
+          </div>
           <h1>
-            <a href="#practice" title={t.tagline}>
-              unicodemaxxer
-            </a>
+            <a href="#practice">unicodemaxxer</a>
           </h1>
+          <p className="tagline">{t.tagline}</p>
           <nav>
             {(Object.keys(PAGES) as PageId[]).map((id) =>
               id === page ? (
@@ -61,7 +65,6 @@ export default function App() {
               ),
             )}
           </nav>
-          <Flags lang={lang} onChange={setLang} />
         </header>
 
         <main>{PAGES[page]}</main>

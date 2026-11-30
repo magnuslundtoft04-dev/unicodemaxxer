@@ -7,7 +7,8 @@ import { bestKey, cpm, formulaSequence, randomSeed, saveBest, store, TIMES, vali
 
 // The three settings, shared by practice and the race lobby.
 export const subjectOptions = (t: Strings) => SUBJECTS.map((s) => ({ value: s, label: t.subjectShort[s] }))
-export const levelOptions = (t: Strings) => LEVELS.map((l) => ({ value: l, label: t.levels[l] }))
+// levels are coloured green / yellow / red (classes lv1 lv2 lv3 in styles.css)
+export const levelOptions = (t: Strings) => LEVELS.map((l) => ({ value: l, label: t.levels[l], tone: 'lv' + l }))
 export const timeOptions = (t: Strings, zen: boolean) => [
   ...TIMES.map((d) => ({ value: d, label: t.seconds(d) })),
   ...(zen ? [{ value: 0, label: t.zen }] : []),

@@ -19,7 +19,10 @@ messages in English.
 1. **It must not look AI-made.** No gradients, glassmorphism, rounded cards,
    drop shadows, emoji, icon packs (lucide etc.), Tailwind default look, Inter,
    purple, "hero sections", or marketing copy. The look is "a Word document":
-   white page, Source Serif 4 (Cambria as fallback), one narrow column, Wikipedia-blue links, black rules, lowercase. If unsure,
+   white page (or a dark theme via the moon/sun switch), Source Serif 4
+   (Cambria as fallback), lowercase. Centred and widening down the page:
+   title, menu, settings, formula, answer line widest. The only colours are
+   link blue and the levels: basic green, mid yellow, maxx red. If unsure,
    make it plainer.
 2. **Simple.** One thing on screen at a time. Don't add features nobody asked for.
 3. **Own thing.** Inspired by typing sites, but not a copy of any of them.

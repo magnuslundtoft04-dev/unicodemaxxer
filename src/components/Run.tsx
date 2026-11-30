@@ -11,7 +11,10 @@ import { formulaName, useLang, useT } from '../lib/i18n'
 import { MathView } from './MathView'
 import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
 
-const CPM_WINDOW = 10 // seconds the live chars/min looks back
+// live chars/min: keys pressed over the last CPM_WINDOW seconds, worked out
+// once a second and smoothed, so the number moves calmly instead of flickering
+const CPM_WINDOW = 15 // seconds it looks back
+const CPM_SMOOTH = 0.35 // how much of each new reading goes in (0…1)
 
 type Snap = { s: string; a: number; c: number } // text, selection anchor, caret
 
@@ -44,7 +47,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [showAnswer, setShowAnswer] = useState(false)
   // live chars/min: every character typed counts, sampled over the last few seconds
   const typedChars = useRef(0)
+  const keyCounted = useRef(false) // the last change was already counted on keydown
   const samples = useRef<{ t: number; c: number }[]>([])
+  const [liveCpm, setLiveCpm] = useState<number | null>(null)
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLLabelElement>(null)
@@ -96,15 +101,6 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   const elapsed = startedAt ? (now - startedAt) / 1000 : 0
 
-  // chars/min over the last CPM_WINDOW seconds (since the start, early on),
-  // so it goes up when you speed up and down when you slow down
-  let liveCpm = 0
-  if (startedAt) {
-    const from = samples.current.find((x) => x.t >= now - CPM_WINDOW * 1000) ?? { t: startedAt, c: 0 }
-    const base = now - startedAt < CPM_WINDOW * 1000 ? { t: startedAt, c: 0 } : from
-    const sec = (now - base.t) / 1000
-    if (sec >= 1) liveCpm = Math.round(((typedChars.current - base.c) / sec) * 60)
-  }
   const left = duration ? duration - elapsed : 0
 
   useEffect(() => inputRef.current?.focus(), [])
@@ -206,12 +202,28 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   useEffect(() => {
     if (!startedAt || done.current) return
+    const t = setInterval(() => setNow(Date.now()), 100)
+    return () => clearInterval(t)
+  }, [startedAt])
+
+  // live chars/min, once a second
+  useEffect(() => {
+    if (!startedAt) return
+    samples.current = [{ t: startedAt, c: 0 }]
     const t = setInterval(() => {
+      if (done.current) return
       const n = Date.now()
       samples.current.push({ t: n, c: typedChars.current })
-      while (samples.current.length && samples.current[0].t < n - (CPM_WINDOW + 2) * 1000) samples.current.shift()
-      setNow(n)
-    }, 100)
+      while (samples.current.length > 2 && samples.current[1].t <= n - CPM_WINDOW * 1000) samples.current.shift()
+      const base = samples.current[0]
+      const sec = (n - base.t) / 1000
+      if (n - startedAt < 3000 || sec <= 0) return // too early to say
+      const rate = ((typedChars.current - base.c) / sec) * 60
+      setLiveCpm((prev) => {
+        const v = prev === null ? rate : prev + (rate - prev) * CPM_SMOOTH
+        return Math.round(v / 5) * 5
+      })
+    }, 1000)
     return () => clearInterval(t)
   }, [startedAt])
 
@@ -246,7 +258,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   function onChange(el: HTMLInputElement) {
     if (flash || done.current) return
     const caretAfter = el.selectionEnd ?? el.value.length
-    typedChars.current += Math.max(0, el.value.length - input.length)
+    // phone keyboards often send no usable keydown: count what was added instead
+    if (!keyCounted.current) typedChars.current += Math.max(0, el.value.length - input.length)
+    keyCounted.current = false
     const e = applyInput({ s: input, p: selStart }, el.value, caretAfter)
     const typed = e.s === el.value && e.s.length === input.length + 1 && selStart === selEnd && /[\p{L}\p{N}]/u.test(e.s[e.p - 1] ?? '')
     remember(e.s !== el.value ? { s: tidy(el.value), a: caretAfter, c: caretAfter } : undefined, typed)
@@ -279,6 +293,11 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
+    // every character key counts towards chars/min (mistakes too, like typing tests)
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      typedChars.current++
+      keyCounted.current = true
+    }
     const mods = e.ctrlKey || e.metaKey || e.altKey
     const collapsed = selStart === selEnd
     const arrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
@@ -368,7 +387,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           )}
         </span>
         <span>
-          <b>{liveCpm}</b> {t.cpm}
+          <b className="cpm">{liveCpm ?? '–'}</b> {t.cpm}
         </span>
         <span>
           <b>{result.solved}</b> {t.solved}
