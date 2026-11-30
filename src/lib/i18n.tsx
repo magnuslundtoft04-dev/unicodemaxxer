@@ -53,6 +53,7 @@ const en = {
   // how to type
   helpTitle: 'how to type it in word',
   helpLead: 'In Word, Alt+= starts an equation. Type the left column; Word builds it up when you press space.',
+  nothingNew: 'nothing new here – what you know from the level above is enough',
 
   // your bests
   bestsTitle: 'your bests',
@@ -135,6 +136,7 @@ const da: Strings = {
 
   helpTitle: 'sådan skriver du det i word',
   helpLead: 'I Word starter Alt+= en ligning. Skriv venstre kolonne; Word bygger den op, når du trykker mellemrum.',
+  nothingNew: 'intet nyt her – det fra niveauet over er nok',
 
   bestsTitle: 'dine rekorder',
   bestsHint: 'Gemmes kun i denne browser. Slå dine egne tal.',

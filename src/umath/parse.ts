@@ -58,7 +58,7 @@ export const NARY = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '�
 const ROOTS = new Set(['√', '∛', '∜'])
 const PRIMES: Record<string, string> = { "'": '′', '′': '′', '″': '″' }
 
-function isCombining(ch: string) {
+export function isCombining(ch: string) {
   const c = ch.codePointAt(0)!
   return (c >= 0x0300 && c <= 0x036f) || (c >= 0x20d0 && c <= 0x20ff)
 }
@@ -83,6 +83,8 @@ export function isBuilt(s: string, i: number): boolean {
   if (ch === '/' || ch === '¦') return s[i - 1] === SC && s[i + 1] === SO
   if (ch === '_' || ch === '^' || ROOTS.has(ch)) return s[i + 1] === SO
   if (NARY.has(ch)) return (s[i + 1] === '_' || s[i + 1] === '^') && s[i + 2] === SO
+  // an accent (x\bar) is built once Word has put it over its letter: marked by BB
+  if (isCombining(ch)) return s[i + 1] === BB
   return false
 }
 
@@ -109,6 +111,9 @@ function tokenize(s: string, literal = false): Tok[] {
     if (CLOSE.has(ch)) { one({ k: 'close', v: ch }); continue }
     if (NARY.has(ch)) { one({ k: 'nary', v: ch }); continue }
     if (ROOTS.has(ch)) { one({ k: 'sqrt', v: ch }); continue }
+    // x\bar + one space: the bar is there but not yet over the x (like Word) –
+    // the second space (or an operator, a bracket, Enter) puts it over
+    if (literal && isCombining(ch) && !isBuilt(s, i)) { one({ k: 'lit', v: ch }); continue }
     if (isCombining(ch)) { one({ k: 'acc', v: ch }); continue }
     if (SUPS[ch] || SUBS[ch]) {
       const table = SUPS[ch] ? SUPS : SUBS

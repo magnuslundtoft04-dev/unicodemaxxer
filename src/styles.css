@@ -346,6 +346,17 @@ table { border-collapse: collapse; margin: 15.5px 0; }
 caption { text-align: left; font-weight: 600; padding-bottom: 3.5px; font-family: var(--serif); }
 td, th { padding: 3.5px 13.5px 3.5px 0; text-align: left; vertical-align: middle; }
 
+/* how to type: a subject, then what basic, mid and maxx need, under coloured headings */
+.help { text-align: center; }
+.help .settings-wrap { margin: 14px 0 6px; }
+.help-level { margin-top: 22px; text-align: left; }
+.help-level h3 { text-align: center; font-size: 17px; margin: 0 0 4px; }
+.help-level h3.lv1 { color: var(--lv1); }
+.help-level h3.lv2 { color: var(--lv2); }
+.help-level h3.lv3 { color: var(--lv3); }
+.help-level > p.hint { text-align: center; }
+.help-level table.cheat { margin-top: 4px; }
+
 /* your bests: centred, the three subjects side by side */
 .bests-page { max-width: none; text-align: center; }
 .bests-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 40px; }
@@ -355,6 +366,16 @@ td, th { padding: 3.5px 13.5px 3.5px 0; text-align: left; vertical-align: middle
 .bests-row caption { text-align: center; }
 /* race start, lobby and podium: centred like the rest */
 .page.race { text-align: center; }
+/* the start page: one calm centred column */
+.race-menu { align-items: center; }
+.race-menu h2 { margin-bottom: 6px; }
+.race-intro { margin: 0 0 30px; }
+.race-name { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 22px; }
+.race-name input { width: 13em; text-align: center; }
+.race-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px 12px; }
+.race-actions input.code { margin: 0; }
+/* "leave" is a quiet black link, not link blue */
+a.leave { color: var(--fg); margin-left: 10px; }
 .page.race .ladders { text-align: left; }
 table.bests td, table.bests th { border-bottom: 1px solid var(--rule); min-width: 51px; }
 table.bests thead th { color: var(--muted); font-weight: normal; }
@@ -433,7 +454,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .ladder .grade-label.here { font-weight: bold; font-size: 17px; }
 .ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 3.5px; }
 .ladder .who { font-weight: bold; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ladder.me .who { text-decoration: underline; text-underline-offset: 2.5px; }
+.ladder.me .who { font-weight: bold; } /* your name: in your figure's colour, nothing that looks like a link */
 .ladder .grade { font-family: var(--serif); font-size: 18.5px; }
 .ladder.gone { opacity: 0.35; }
 .ladders.many .who { font-size: 11px; }
@@ -456,7 +477,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .podium .place { font-family: var(--serif); font-size: 18.5px; margin-top: 3.5px; }
 .podium figcaption { display: flex; flex-direction: column; padding-top: 5px; border-top: 1.5px solid var(--fg); }
 .podium .who { font-weight: bold; }
-.podium .me .who { text-decoration: underline; text-underline-offset: 2.5px; }
+.podium .me .who { font-weight: bold; }
 .podium .grade { font-family: var(--serif); font-size: 17px; }
 .rest { columns: 2; column-gap: 34px; margin: 10px auto 0; width: fit-content; color: var(--muted); }
 .rest .me { color: var(--fg); font-weight: bold; }
