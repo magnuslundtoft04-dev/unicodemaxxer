@@ -44,11 +44,14 @@ export default function App() {
 
   return (
     <LangContext.Provider value={lang}>
+      {/* the theme switch sits in the very corner of the window, outside the column */}
+      <div className="theme-corner">
+        <ThemeToggle />
+      </div>
       <div className="wrap">
         <header>
           <div className="corner">
             <Flags lang={lang} onChange={setLang} />
-            <ThemeToggle />
           </div>
           <h1>
             <a href="#practice">unicodemaxxer</a>

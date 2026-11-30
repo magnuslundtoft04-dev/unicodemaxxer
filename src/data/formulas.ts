@@ -8,7 +8,8 @@
 //
 // Levels are not written by hand: each subject's formulas are sorted by how
 // much there is to type (fractions, scripts, roots, sums, accents, greek …)
-// and split into three equal parts – basic / mid / exam.
+// and split into three equal parts – basic / mid / maxx. A formula with a
+// sum, integral, root or a fraction inside a fraction is never basic.
 
 import statsTxt from './bank/stats.txt?raw'
 import microTxt from './bank/micro.txt?raw'
@@ -95,17 +96,41 @@ export function difficulty(src: string): number {
 /** English name → Danish name. Exported for the tests. */
 export const DANISH: Record<string, string> = Object.fromEntries(parseBank(daTxt).map((r) => [r.name, r.src]))
 
+/**
+ * Too much for "basic", however short: a big operator (∑ ∏ ∫), a root, or a
+ * fraction inside a fraction. These start at mid.
+ */
+export function notBasic(src: string): boolean {
+  const s = structure(src)
+  if (s.nary || s.sqrt) return true
+  let nested = false
+  walk(finalNodes(typeAll(src)), (n) => {
+    if (n.t !== 'frac') return
+    walk([...n.num, ...n.den], (m) => {
+      if (m.t === 'frac') nested = true
+    })
+  })
+  return nested
+}
+
 function build(subject: Subject, text: string): Formula[] {
   const rows = parseBank(text)
   const ranked = rows
-    .map((r, i) => ({ ...r, i, d: difficulty(r.src) }))
+    .map((r, i) => ({ ...r, i, d: difficulty(r.src), hard: notBasic(r.src) }))
     .sort((a, b) => a.d - b.d || a.i - b.i)
-  return ranked.map((r, k) => ({
+  // a third of the subject is basic: the easiest formulas that are allowed to
+  // be; the rest, still in order of difficulty, split into mid and maxx
+  const nBasic = Math.round(ranked.length / 3)
+  const basic = ranked.filter((r) => !r.hard).slice(0, nBasic)
+  const rest = ranked.filter((r) => !basic.includes(r))
+  const level = (r: (typeof ranked)[number]): Level =>
+    basic.includes(r) ? 1 : rest.indexOf(r) < rest.length / 2 ? 2 : 3
+  return ranked.map((r) => ({
     src: r.src,
     name: r.name,
     da: DANISH[r.name] ?? r.name,
     subject,
-    level: (Math.floor((3 * k) / ranked.length) + 1) as Level,
+    level: level(r),
   }))
 }
 

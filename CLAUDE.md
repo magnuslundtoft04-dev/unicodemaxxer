@@ -169,7 +169,8 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   than two "Word tricks" (fraction, script, root, sum, accent, `\greek` …), so
   `Y=C+I+G+NX` can't sneak in.
 - Levels are automatic: each subject is sorted by how hard it is to type and
-  split in three. Don't write levels by hand.
+  split in three. Don't write levels by hand. Sums/integrals, roots and
+  fractions inside fractions are never basic (`notBasic()`).
 - Every formula needs a Danish name in `src/data/bank/da.txt`. `npm test`
   fails if one is missing (or left over after a formula is removed).
 - Watch out for Word's build-up: a space after `)` is eaten, so
