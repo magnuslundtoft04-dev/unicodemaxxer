@@ -118,7 +118,8 @@ not browser-to-browser: peer-to-peer (we used PeerJS before) got stuck on
 broker works wherever the site works. The broker's "last will" tells the
 others at once when someone's connection dies. The host's browser is in charge: it keeps
 everyone's place, ends the race and relays scores. Settings: subject, level,
-60 or 120 s (no flow-state in a race). Times everywhere are 60 s, 120 s and (practice
+60 s, 120 s or "first to 12" (no clock: the race only ends when someone
+reaches 12; duration 0, the same value as flow-state in practice). Times everywhere are 60 s, 120 s and (practice
 only) flow-state (untimed, called zen in the code) – 30 s is gone.
 
 - Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. The figure
@@ -128,8 +129,9 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   over hand and foot over foot (`Ladder.tsx`; the limbs follow the animated
   height, one cycle per two rungs; folded knees and elbows point outwards).
   One colour per player (10 colours), readable on light and dark pages. The
-  ladders share the width: 2 players get half each, 10 a tenth each; height
-  capped at 65 % of the window height. The view follows
+  ladders share the width: 2 players get half each, 10 a tenth each. The race
+  page never scrolls: it is exactly the window's height and the ladders take
+  whatever is left under the formula. (Only "how to type" may scroll.) The view follows
   the climber, so 12 only comes into sight near the top; a flag marks it.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading

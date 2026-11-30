@@ -28,9 +28,11 @@ interface Props {
   hintAfter?: (f: Formula) => number // seconds without solving before the hint shows (race)
   allowPeek?: boolean // shift+enter shows the answer (practice)
   showPoints?: boolean // practice scores points; the race scores grades
+  untimedLabel?: string // without a clock: what to call it (default flow-state); a race shows the time spent too
+  allowStop?: boolean // without a clock, Esc / stop ends the round (not in a race: first to 12 ends it)
 }
 
-export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true }: Props) {
+export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true }: Props) {
   const t = useT()
   const lang = useLang()
   const [idx, setIdx] = useState(0)
@@ -318,8 +320,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   // Esc: stop a zen round, restart a timed one
   function escape() {
-    if (!duration) finish(result)
-    else if (allowRestart) onRestart?.()
+    if (!duration) {
+      if (allowStop) finish(result)
+    } else if (allowRestart) onRestart?.()
   }
 
   // a control button was clicked: do it, and keep typing in the answer
@@ -343,6 +346,10 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           {duration ? (
             <>
               <b>{formatTime(startedAt ? left : duration)}</b> {t.left}
+            </>
+          ) : untimedLabel ? (
+            <>
+              {untimedLabel} · <b>{formatTime(Math.floor(elapsed))}</b>
             </>
           ) : (
             t.zen
@@ -419,7 +426,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
             {showAnswer ? t.hideAnswer : t.showAnswer}
           </button>
         )}
-        {(allowRestart || !duration) && (
+        {(duration ? allowRestart : allowStop) && (
           <button type="button" onClick={() => act(escape)}>
             {duration ? t.restart : t.stop} <kbd>esc</kbd>
           </button>

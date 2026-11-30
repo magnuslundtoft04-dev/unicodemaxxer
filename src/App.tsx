@@ -11,8 +11,8 @@ import { store } from './lib/util'
 const PAGES = {
   practice: <Practice />,
   race: <Race />,
-  help: <CheatSheet />,
   bests: <Bests />,
+  help: <CheatSheet />,
 }
 type PageId = keyof typeof PAGES
 

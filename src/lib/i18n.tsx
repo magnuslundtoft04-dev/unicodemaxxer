@@ -29,6 +29,7 @@ const en = {
   levels: { 1: 'basic', 2: 'mid', 3: 'maxx' } as Record<Level, string>,
   seconds: (s: number) => `${s}s`,
   zen: 'flow-state',
+  firstTo12: 'first to 12', // the untimed race
 
   // one round
   left: 'left',
@@ -113,6 +114,7 @@ const da: Strings = {
   levels: { 1: 'basic', 2: 'mid', 3: 'maxx' },
   seconds: (s: number) => `${s}s`,
   zen: 'flow-state',
+  firstTo12: 'først til 12',
 
   left: 'tilbage',
   solved: 'løst',
