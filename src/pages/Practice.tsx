@@ -1,13 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LEVEL_LABEL, SUBJECT_LABEL, type Level, type Subject } from '../data/formulas'
+import { LEVELS, SUBJECTS, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
-import { bestKey, cpm, formulaSequence, randomSeed, saveBest, store, TIME_OPTIONS, validTime, type RunResult } from '../lib/util'
+import { useT, type Strings } from '../lib/i18n'
+import { bestKey, cpm, formulaSequence, randomSeed, saveBest, store, TIMES, validTime, type RunResult } from '../lib/util'
 
-export const SUBJECT_OPTIONS = (Object.keys(SUBJECT_LABEL) as Subject[]).map((s) => ({ value: s, label: SUBJECT_LABEL[s] }))
-export const LEVEL_OPTIONS = ([1, 2, 3] as Level[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))
+// The three settings, shared by practice and the race lobby.
+export const subjectOptions = (t: Strings) => SUBJECTS.map((s) => ({ value: s, label: t.subjectShort[s] }))
+export const levelOptions = (t: Strings) => LEVELS.map((l) => ({ value: l, label: t.levels[l] }))
+export const timeOptions = (t: Strings, zen: boolean) => [
+  ...TIMES.map((d) => ({ value: d, label: t.seconds(d) })),
+  ...(zen ? [{ value: 0, label: t.zen }] : []),
+]
 
 export function Practice() {
+  const t = useT()
   const [subject, setSubject] = useState<Subject>(store.get('subject', 'stats'))
   const [level, setLevel] = useState<Level>(store.get('level', 1))
   const [duration, setDuration] = useState<number>(validTime(store.get('duration', 60)))
@@ -54,28 +61,23 @@ export function Practice() {
 
   return (
     <>
-      <div className="settings">
-        <Pick label="subject" options={SUBJECT_OPTIONS} value={subject} onChange={change(setSubject)} />
-        <Pick label="level" options={LEVEL_OPTIONS} value={level} onChange={change(setLevel)} />
-        <Pick
-          label="time"
-          options={[...TIME_OPTIONS, { value: 0, label: 'zen' }]}
-          value={duration}
-          onChange={change(setDuration)}
-        />
+      <div className="settings-wrap">
+        <div className="settings">
+          <Pick label={t.subject} options={subjectOptions(t)} value={subject} onChange={change(setSubject)} />
+          <Pick label={t.level} options={levelOptions(t)} value={level} onChange={change(setLevel)} />
+          <Pick label={t.time} options={timeOptions(t, true)} value={duration} onChange={change(setDuration)} />
+        </div>
       </div>
 
       {result ? (
         <div className="result">
           <p className="big mono">
-            {result.r.points} pts
-            {result.best && <span className="newbest"> new best</span>}
+            {result.r.points} {t.pts}
+            {result.best && <span className="newbest"> {t.newBest}</span>}
           </p>
-          <p className="mono">
-            {result.r.solved} solved · {result.r.skipped} skipped · {cpm(result.r)} chars/min
-          </p>
+          <p className="mono">{t.resultLine(result.r.solved, result.r.skipped, cpm(result.r))}</p>
           <p>
-            <a href="#" onClick={(e) => { e.preventDefault(); restart() }}>again</a>{' '}
+            <a href="#" onClick={(e) => { e.preventDefault(); restart() }}>{t.again}</a>{' '}
             <span className="hint">(enter)</span>
           </p>
         </div>

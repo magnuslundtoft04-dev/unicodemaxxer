@@ -1,0 +1,304 @@
+# Danish names for the formula bank.
+#
+# One line per formula name:   english name: dansk navn
+# The English name must be exactly as written in stats.txt, micro.txt or
+# macro.txt. A name used in more than one subject (present value …) is listed
+# once. `npm test` fails if a formula has no Danish name.
+
+# --- statistics: describing data ---
+sample mean: stikprøvegennemsnit
+population mean: populationsmiddelværdi
+weighted mean: vægtet gennemsnit
+mean of grouped data: gennemsnit af grupperede data
+sample variance: stikprøvevarians
+population variance: populationsvarians
+sample standard deviation: stikprøvestandardafvigelse
+coefficient of variation: variationskoefficient
+z-score: z-værdi
+chebyshev's theorem: chebyshevs ulighed
+interquartile range: kvartilafstand
+sample covariance: stikprøvekovarians
+sample correlation: stikprøvekorrelation
+least squares slope: hældning, mindste kvadraters metode
+least squares intercept: skæring, mindste kvadraters metode
+
+# --- statistics: probability ---
+complement rule: komplementreglen
+addition rule: additionsreglen
+conditional probability: betinget sandsynlighed
+law of total probability: loven om total sandsynlighed
+bayes' theorem: bayes' sætning
+combinations: kombinationer
+permutations: permutationer
+expected value: middelværdi
+variance of a discrete variable: varians af en diskret variabel
+variance, shortcut: varians, genvej
+variance via expectations: varians via middelværdier
+mean of a linear function: middelværdi af en lineær funktion
+variance of a linear function: varians af en lineær funktion
+binomial distribution: binomialfordelingen
+binomial variance: varians i binomialfordelingen
+poisson distribution: poissonfordelingen
+hypergeometric distribution: den hypergeometriske fordeling
+covariance, joint distribution: kovarians, simultan fordeling
+covariance shortcut: kovarians, genvej
+correlation: korrelation
+correlation via variances: korrelation via varianser
+portfolio mean: porteføljens middelværdi
+portfolio variance: porteføljens varians
+variance of a weighted sum: varians af en vægtet sum
+variance of a difference: varians af en differens
+uniform mean: middelværdi i ligefordelingen
+uniform variance: varians i ligefordelingen
+standardising: standardisering
+normal density: normalfordelingens tæthed
+normal approximation to the binomial: normalapproksimation til binomialfordelingen
+exponential distribution: eksponentialfordelingen
+exponential mean: middelværdi i eksponentialfordelingen
+
+# --- statistics: sampling and estimation ---
+standard error of the mean: gennemsnittets standardfejl
+finite population correction: korrektion for endelig population
+z for a sample mean: z for et stikprøvegennemsnit
+standard error of a proportion: standardfejl for en andel
+z for a sample proportion: z for en stikprøveandel
+chi-square for the sample variance: chi-i-anden for stikprøvevariansen
+confidence interval, σ known: konfidensinterval, σ kendt
+confidence interval, σ unknown: konfidensinterval, σ ukendt
+margin of error: fejlmargin
+confidence interval for a proportion: konfidensinterval for en andel
+confidence interval for a variance: konfidensinterval for en varians
+sample size for a mean: stikprøvestørrelse for et gennemsnit
+sample size for a proportion: stikprøvestørrelse for en andel
+confidence interval, paired samples: konfidensinterval, parrede stikprøver
+confidence interval, difference in means (σ known): konfidensinterval, forskel i middelværdier (σ kendt)
+pooled variance: poolet varians
+confidence interval, pooled variance: konfidensinterval, poolet varians
+confidence interval, difference in proportions: konfidensinterval, forskel i andele
+
+# --- statistics: testing ---
+null and alternative hypothesis: nul- og alternativ hypotese
+z-test for a mean: z-test for en middelværdi
+t-test for a mean: t-test for en middelværdi
+z-test for a proportion: z-test for en andel
+chi-square test for a variance: chi-i-anden-test for en varians
+paired t-test: parret t-test
+z-test, two means (σ known): z-test, to middelværdier (σ kendt)
+t-test, two means (unequal variances): t-test, to middelværdier (forskellige varianser)
+t-test, two means (pooled): t-test, to middelværdier (poolet)
+pooled proportion: poolet andel
+z-test, two proportions: z-test, to andele
+F-test for two variances: F-test for to varianser
+
+# --- statistics: regression ---
+population regression model: populationens regressionsmodel
+fitted regression line: estimeret regressionslinje
+residual: residual
+OLS slope: OLS-hældning
+total sum of squares: total kvadratsum
+regression sum of squares: forklaret kvadratsum
+error sum of squares: residualkvadratsum
+coefficient of determination: forklaringsgrad
+variance of the residuals: residualvarians
+variance of the slope estimate: variansen på hældningsestimatet
+t-test for the slope: t-test for hældningen
+confidence interval for the slope: konfidensinterval for hældningen
+F-test in simple regression: F-test i simpel regression
+test for zero correlation: test for nul korrelation
+prediction interval: prædiktionsinterval
+multiple regression model: multipel regressionsmodel
+variance of the residuals (K variables): residualvarians (K variable)
+adjusted R²: justeret R²
+F-test for the whole model: F-test for hele modellen
+t-test for one coefficient: t-test for én koefficient
+F-test for a subset of variables: F-test for en delmængde af variable
+variance inflation factor: variansinflationsfaktor
+dummy variable model: model med dummyvariabel
+multiplicative (log-log) model: multiplikativ (log-log) model
+log-transformed model: logtransformeret model
+
+# --- statistics: chi-square and anova ---
+chi-square goodness of fit: chi-i-anden-test for fordeling
+expected count, contingency table: forventet antal, kontingenstabel
+chi-square test of independence: chi-i-anden-test for uafhængighed
+within-groups sum of squares: kvadratsum inden for grupper
+between-groups sum of squares: kvadratsum mellem grupper
+one-way ANOVA F-test: ensidet ANOVA F-test
+
+# --- statistics: forecasting ---
+forecast error: prognosefejl
+mean absolute deviation: gennemsnitlig absolut afvigelse
+mean squared error: gennemsnitlig kvadreret fejl
+root mean squared error: kvadratroden af gennemsnitlig kvadreret fejl
+mean absolute percentage error: gennemsnitlig absolut procentfejl
+mean percentage error: gennemsnitlig procentfejl
+autocorrelation coefficient: autokorrelationskoefficient
+standard error of r_k: standardfejl for r_k
+ljung-box Q statistic: ljung-box Q-teststørrelse
+durbin-watson statistic: durbin-watson-teststørrelse
+durbin-watson, approximation: durbin-watson, tilnærmelse
+naive forecast: naiv prognose
+moving average forecast: prognose med glidende gennemsnit
+simple exponential smoothing: simpel eksponentiel udglatning
+holt, level: holt, niveau
+holt, trend: holt, trend
+holt, forecast: holt, prognose
+winters, level: winters, niveau
+winters, seasonal: winters, sæson
+winters, forecast: winters, prognose
+multiplicative decomposition: multiplikativ dekomponering
+linear trend: lineær trend
+first difference: første differens
+generalised differences (autocorrelated errors): generaliserede differenser (autokorrelerede fejl)
+AR(1) model: AR(1)-model
+AR(p) model: AR(p)-model
+MA(1) model: MA(1)-model
+MA(q) model: MA(q)-model
+ARMA(1,1) model: ARMA(1,1)-model
+random walk: random walk
+random walk with drift: random walk med drift
+AR(1) forecast: AR(1)-prognose
+seasonal AR model (monthly data): sæson-AR-model (månedsdata)
+odds: odds
+logit: logit
+odds from the model: odds fra modellen
+probability from the model: sandsynlighed fra modellen
+
+# --- microeconomics ---
+price elasticity of demand: priselasticitet af efterspørgslen
+price elasticity, rewritten: priselasticitet, omskrevet
+point elasticity: punktelasticitet
+elasticity of a linear demand curve: elasticitet for en lineær efterspørgselskurve
+constant-elasticity demand: efterspørgsel med konstant elasticitet
+income elasticity: indkomstelasticitet
+income elasticity, derivative: indkomstelasticitet, afledt
+cross-price elasticity: krydspriselasticitet
+elasticity of supply: udbudselasticitet
+tax incidence on consumers: skattebyrde på forbrugerne
+deadweight loss triangle: dødvægtstab
+consumer surplus as an integral: forbrugeroverskud som integral
+marginal utility: marginalnytte
+marginal rate of substitution: marginal substitutionsrate
+MRS from utility: MRS ud fra nyttefunktionen
+marginal rate of transformation: marginal transformationsrate
+consumer optimum: forbrugeroptimum
+equal marginal principle: princippet om ens marginalnytte pr. krone
+budget constraint: budgetbetingelse
+cobb-douglas utility: cobb-douglas-nyttefunktion
+cobb-douglas demand, good 1: cobb-douglas-efterspørgsel, vare 1
+cobb-douglas demand, good 2: cobb-douglas-efterspørgsel, vare 2
+lagrangian: lagrangefunktion
+first-order condition: førsteordensbetingelse
+lagrange multiplier: lagrangemultiplikator
+slutsky equation: slutsky-ligningen
+budget share: budgetandel
+perfect complements: perfekte komplementer
+average product of labour: arbejdskraftens gennemsnitsprodukt
+marginal product of labour: arbejdskraftens marginalprodukt
+cobb-douglas production: cobb-douglas-produktionsfunktion
+marginal product, cobb-douglas: marginalprodukt, cobb-douglas
+marginal rate of technical substitution: marginal teknisk substitutionsrate
+MRTS, cobb-douglas: MRTS, cobb-douglas
+returns to scale, cobb-douglas: skalaafkast, cobb-douglas
+homogeneous of degree 2: homogen af grad 2
+average cost: gennemsnitsomkostning
+marginal cost: marginalomkostning
+marginal cost, derivative: marginalomkostning, afledt
+marginal cost and marginal product: marginalomkostning og marginalprodukt
+average variable cost and average product: gennemsnitlig variabel omkostning og gennemsnitsprodukt
+cost minimisation: omkostningsminimering
+tangency of isoquant and isocost: tangens mellem isokvant og isoomkostningslinje
+expansion path, cobb-douglas: ekspansionssti, cobb-douglas
+profit maximisation: profitmaksimering
+marginal revenue: marginalomsætning
+marginal revenue and elasticity: marginalomsætning og elasticitet
+lerner index: lerner-indeks
+monopoly price as a markup: monopolpris som mark-up
+price discrimination: prisdiskrimination
+price ratio with discrimination: prisforhold ved prisdiskrimination
+monopoly first-order condition: monopolets førsteordensbetingelse
+cournot best response: cournot, bedste svar
+cournot duopoly quantity: cournot-duopol, mængde
+lerner index, cournot: lerner-indeks, cournot
+stackelberg leader: stackelberg-leder
+stackelberg follower: stackelberg-følger
+marginal revenue product of labour: arbejdskraftens marginalomsætningsprodukt
+present value: nutidsværdi
+present value of a payment stream: nutidsværdi af en betalingsstrøm
+net present value: nettonutidsværdi
+variance of a gamble: varians af et lotteri
+expected utility: forventet nytte
+expected utility, square-root utility: forventet nytte, kvadratrodsnytte
+social marginal cost: samfundsmæssig marginalomkostning
+public good, efficient quantity: kollektivt gode, effektiv mængde
+
+# --- macroeconomics ---
+growth rate of GDP: BNP-vækstrate
+GDP deflator: BNP-deflator
+inflation rate: inflationsrate
+unemployment rate: ledighedsrate
+consumption function: forbrugsfunktion
+disposable income: disponibel indkomst
+saving: opsparing
+equilibrium output: ligevægtsproduktion
+the multiplier: multiplikatoren
+multiplier with a proportional tax: multiplikator med proportional skat
+bond price: obligationskurs
+interest rate from the bond price: rente ud fra obligationskursen
+investment function: investeringsfunktion
+IS curve, linear: IS-kurve, lineær
+LM curve: LM-kurve
+real interest rate, exact: realrente, eksakt
+real interest rate via inflation: realrente via inflation
+real interest rate, approximation: realrente, tilnærmelse
+investment with a risk premium: investering med risikopræmie
+price setting, real wage: prisfastsættelse, realløn
+natural rate condition: betingelse for naturlig ledighed
+natural rate of unemployment: naturlig ledighed
+natural level of output: naturligt produktionsniveau
+phillips curve: phillipskurven
+phillips curve, unemployment gap: phillipskurve, ledighedsgab
+expected inflation: forventet inflation
+phillips curve with expectations: phillipskurve med forventninger
+accelerationist phillips curve: accelerationistisk phillipskurve
+output gap and unemployment: outputgab og ledighed
+phillips curve in output: phillipskurve i produktion
+phillips curve, anchored expectations: phillipskurve, forankrede forventninger
+production per worker: produktion pr. arbejder
+capital accumulation: kapitalakkumulation
+capital per worker over time: kapital pr. arbejder over tid
+steady state condition: steady state-betingelse
+square-root production function: kvadratrods-produktionsfunktion
+steady-state capital per worker: steady state-kapital pr. arbejder
+steady-state output per worker: steady state-produktion pr. arbejder
+steady state with productivity A: steady state med produktivitet A
+cobb-douglas steady state: cobb-douglas steady state
+consumption per worker: forbrug pr. arbejder
+output per effective worker: produktion pr. effektiv arbejder
+steady state with technological progress: steady state med teknologisk fremskridt
+balanced growth: balanceret vækst
+solow residual: solow-residual
+present value, constant interest rate: nutidsværdi, konstant rente
+one-year bond price: kurs på etårig obligation
+two-year bond price: kurs på toårig obligation
+yield on a two-year bond: effektiv rente på toårig obligation
+stock price: aktiekurs
+value of a machine: værdi af en maskine
+user cost of capital: kapitalomkostning
+investment and profit: investering og profit
+real exchange rate: real valutakurs
+uncovered interest parity: udækket renteparitet
+interest parity, approximation: renteparitet, tilnærmelse
+exchange rate from interest parity: valutakurs ud fra renteparitet
+demand for domestic goods: efterspørgsel efter indenlandske varer
+net exports: nettoeksport
+exports: eksport
+goods market, open economy: varemarked, åben økonomi
+open-economy multiplier: multiplikator i åben økonomi
+IS curve with interest parity: IS-kurve med renteparitet
+government budget constraint: statens budgetrestriktion
+change in debt: ændring i gælden
+debt ratio: gældskvote
+change in the debt ratio: ændring i gældskvoten
+taylor rule: taylor-reglen
+neutral nominal rate: neutral nominel rente

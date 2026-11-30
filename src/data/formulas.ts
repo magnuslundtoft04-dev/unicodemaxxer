@@ -13,6 +13,7 @@
 import statsTxt from './bank/stats.txt?raw'
 import microTxt from './bank/micro.txt?raw'
 import macroTxt from './bank/macro.txt?raw'
+import daTxt from './bank/da.txt?raw'
 import { CONTROL_WORDS } from '../umath/controlWords'
 import type { Node } from '../umath/parse'
 import { finalNodes, typeAll } from '../umath/word'
@@ -23,21 +24,14 @@ export type Level = 1 | 2 | 3
 export interface Formula {
   src: string
   name: string
+  da: string // Danish name, from bank/da.txt
   subject: Subject
   level: Level
 }
 
-export const SUBJECT_LABEL: Record<Subject, string> = {
-  stats: 'statistics',
-  micro: 'microeconomics',
-  macro: 'macroeconomics',
-}
-
-export const LEVEL_LABEL: Record<Level, string> = {
-  1: 'basic',
-  2: 'mid',
-  3: 'exam',
-}
+export const SUBJECTS: Subject[] = ['stats', 'micro', 'macro']
+export const LEVELS: Level[] = [1, 2, 3]
+// labels for subjects and levels are in src/lib/i18n.ts (English and Danish)
 
 /** Read a bank file. Exported for the tests. */
 export function parseBank(text: string): { name: string; src: string; line: number }[] {
@@ -98,6 +92,9 @@ export function difficulty(src: string): number {
   return 2 * s.frac + s.script + 2 * s.sqrt + 2 * s.nary + 1.5 * s.acc + 0.5 * s.controlWords + src.replace(/\s/g, '').length / 12
 }
 
+/** English name → Danish name. Exported for the tests. */
+export const DANISH: Record<string, string> = Object.fromEntries(parseBank(daTxt).map((r) => [r.name, r.src]))
+
 function build(subject: Subject, text: string): Formula[] {
   const rows = parseBank(text)
   const ranked = rows
@@ -106,6 +103,7 @@ function build(subject: Subject, text: string): Formula[] {
   return ranked.map((r, k) => ({
     src: r.src,
     name: r.name,
+    da: DANISH[r.name] ?? r.name,
     subject,
     level: (Math.floor((3 * k) / ranked.length) + 1) as Level,
   }))

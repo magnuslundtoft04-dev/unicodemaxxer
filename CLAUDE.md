@@ -52,7 +52,10 @@ npm run build    # type-check + production build
 | `src/umath/compare.ts` | canonical form + `matches()` – decides right/wrong |
 | `src/umath/controlWords.ts` | `\alpha` → α etc. Add control words here. |
 | `src/data/bank/*.txt` | **the formula bank** – one text file per subject, `name: formula` per line. Add formulas here. |
+| `src/data/bank/da.txt` | Danish name for every formula (`english name: dansk navn`) |
 | `src/data/formulas.ts` | reads the bank files, sets levels automatically |
+| `src/data/cheatsheet.ts` | the "how to type" table (what you type + a note in English and Danish) |
+| `src/lib/i18n.tsx` | **every text on the site**, in English and Danish. Add new text here, never inline. |
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
 | `src/components/Ladder.tsx` | race view: ladders −3 → 12 with stick figures, and the podium |
 | `src/pages/*` | practice, race, how-to-type, your bests |
@@ -147,6 +150,8 @@ only) zen – 30 s is gone.
   `Y=C+I+G+NX` can't sneak in.
 - Levels are automatic: each subject is sorted by how hard it is to type and
   split in three. Don't write levels by hand.
+- Every formula needs a Danish name in `src/data/bank/da.txt`. `npm test`
+  fails if one is missing (or left over after a formula is removed).
 - Watch out for Word's build-up: a space after `)` is eaten, so
   `(a+b) c/d` becomes one fraction `((a+b)c)/d`. Write `(a+b)(c/d)` if you
   mean the product.
