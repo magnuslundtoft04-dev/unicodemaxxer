@@ -11,6 +11,8 @@ import { formulaName, useLang, useT } from '../lib/i18n'
 import { MathView } from './MathView'
 import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
 
+const CPM_WINDOW = 10 // seconds the live chars/min looks back
+
 type Snap = { s: string; a: number; c: number } // text, selection anchor, caret
 
 interface Props {
@@ -38,7 +40,11 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [now, setNow] = useState(Date.now())
   const [result, setResult] = useState<RunResult>({ solved: 0, skipped: 0, points: 0, chars: 0, seconds: 0 })
   const [flash, setFlash] = useState(false)
-  const [peeked, setPeeked] = useState(false)
+  const [peeked, setPeeked] = useState(false) // answer was shown: no points for this formula
+  const [showAnswer, setShowAnswer] = useState(false)
+  // live chars/min: every character typed counts, sampled over the last few seconds
+  const typedChars = useRef(0)
+  const samples = useRef<{ t: number; c: number }[]>([])
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLLabelElement>(null)
@@ -89,6 +95,16 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const live = useMemo(() => (input ? renderLive(input) : ''), [input])
 
   const elapsed = startedAt ? (now - startedAt) / 1000 : 0
+
+  // chars/min over the last CPM_WINDOW seconds (since the start, early on),
+  // so it goes up when you speed up and down when you slow down
+  let liveCpm = 0
+  if (startedAt) {
+    const from = samples.current.find((x) => x.t >= now - CPM_WINDOW * 1000) ?? { t: startedAt, c: 0 }
+    const base = now - startedAt < CPM_WINDOW * 1000 ? { t: startedAt, c: 0 } : from
+    const sec = (now - base.t) / 1000
+    if (sec >= 1) liveCpm = Math.round(((typedChars.current - base.c) / sec) * 60)
+  }
   const left = duration ? duration - elapsed : 0
 
   useEffect(() => inputRef.current?.focus(), [])
@@ -190,7 +206,12 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   useEffect(() => {
     if (!startedAt || done.current) return
-    const t = setInterval(() => setNow(Date.now()), 100)
+    const t = setInterval(() => {
+      const n = Date.now()
+      samples.current.push({ t: n, c: typedChars.current })
+      while (samples.current.length && samples.current[0].t < n - (CPM_WINDOW + 2) * 1000) samples.current.shift()
+      setNow(n)
+    }, 100)
     return () => clearInterval(t)
   }, [startedAt])
 
@@ -211,6 +232,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     past.current = []
     future.current = []
     setPeeked(false)
+    setShowAnswer(false)
     setShownAt(Date.now())
     onPartial?.(0, formulas[(idx + 1) % formulas.length])
     if (skip) {
@@ -224,6 +246,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   function onChange(el: HTMLInputElement) {
     if (flash || done.current) return
     const caretAfter = el.selectionEnd ?? el.value.length
+    typedChars.current += Math.max(0, el.value.length - input.length)
     const e = applyInput({ s: input, p: selStart }, el.value, caretAfter)
     const typed = e.s === el.value && e.s.length === input.length + 1 && selStart === selEnd && /[\p{L}\p{N}]/u.test(e.s[e.p - 1] ?? '')
     remember(e.s !== el.value ? { s: tidy(el.value), a: caretAfter, c: caretAfter } : undefined, typed)
@@ -300,11 +323,16 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       }
     } else if (e.key === 'Enter' && e.shiftKey && allowPeek) {
       e.preventDefault()
-      setPeeked(true)
+      toggleAnswer()
     }
     // these keys belong to this field: they must not also reach the page
     // (Esc in zen used to show the result screen and close it right away)
     if (['Enter', 'Escape', 'Tab'].includes(e.key)) e.stopPropagation()
+  }
+
+  function toggleAnswer() {
+    setPeeked(true)
+    setShowAnswer((v) => !v)
   }
 
   // Esc: stop a zen round, restart a timed one
@@ -338,6 +366,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           ) : (
             t.zen
           )}
+        </span>
+        <span>
+          <b>{liveCpm}</b> {t.cpm}
         </span>
         <span>
           <b>{result.solved}</b> {t.solved}
@@ -393,7 +424,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         </div>
       )}
 
-      {peeked && (
+      {showAnswer && (
         <div className="peek mono">
           {formula.src} <span className="hint">{t.noPoints}</span>
         </div>
@@ -406,8 +437,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           {t.skip} <kbd>tab</kbd>
         </button>
         {allowPeek && (
-          <button type="button" disabled={peeked} onClick={() => act(() => setPeeked(true))}>
-            {t.showAnswer}
+          <button type="button" aria-pressed={showAnswer} onClick={() => act(toggleAnswer)}>
+            {showAnswer ? t.hideAnswer : t.showAnswer}
           </button>
         )}
         {(allowRestart || !duration) && (

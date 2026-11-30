@@ -23,9 +23,9 @@ const en = {
   time: 'time',
   subjectShort: { stats: 'stats', micro: 'micro', macro: 'macro' } as Record<Subject, string>,
   subjectLong: { stats: 'statistics', micro: 'microeconomics', macro: 'macroeconomics' } as Record<Subject, string>,
-  levels: { 1: 'basic', 2: 'mid', 3: 'exam' } as Record<Level, string>,
+  levels: { 1: 'basic', 2: 'mid', 3: 'maxx' } as Record<Level, string>,
   seconds: (s: number) => `${s}s`,
-  zen: 'zen',
+  zen: 'flow-state',
 
   // one round
   left: 'left',
@@ -37,6 +37,8 @@ const en = {
   noPoints: '(no points for this one)',
   skip: 'skip',
   showAnswer: 'show answer',
+  hideAnswer: 'hide answer',
+  cpm: 'chars/min',
   restart: 'restart',
   stop: 'stop',
 
@@ -57,8 +59,7 @@ const en = {
 
   // race
   raceTitle: 'race',
-  raceIntro: (max: number) =>
-    `2 to ${max} players, same formulas, same clock. Climb from −3 to 12 – every bit you get right takes you up, and you reach 12 by finishing a formula. First to 12 wins; otherwise the highest when time runs out. Make a room and send the code to your friends.`,
+  raceIntro: (max: number) => `Up to ${max} players. First to 12 wins.`,
   yourName: 'your name',
   makeRoom: 'make a room',
   or: 'or',
@@ -103,11 +104,11 @@ const da: Strings = {
   subject: 'fag',
   level: 'niveau',
   time: 'tid',
-  subjectShort: { stats: 'statistik', micro: 'mikro', macro: 'makro' },
+  subjectShort: { stats: 'stat', micro: 'mikro', macro: 'makro' },
   subjectLong: { stats: 'statistik', micro: 'mikroøkonomi', macro: 'makroøkonomi' },
-  levels: { 1: 'basis', 2: 'mellem', 3: 'eksamen' },
+  levels: { 1: 'basic', 2: 'mid', 3: 'maxx' },
   seconds: (s: number) => `${s}s`,
-  zen: 'zen',
+  zen: 'flow-state',
 
   left: 'tilbage',
   solved: 'løst',
@@ -118,6 +119,8 @@ const da: Strings = {
   noPoints: '(ingen point for denne)',
   skip: 'spring over',
   showAnswer: 'vis svar',
+  hideAnswer: 'skjul svar',
+  cpm: 'tegn/min',
   restart: 'forfra',
   stop: 'stop',
 
@@ -134,8 +137,7 @@ const da: Strings = {
   bestTitle: (solved, cpm, date) => `${solved} løst, ${cpm} tegn/min, ${date}`,
 
   raceTitle: 'kapløb',
-  raceIntro: (max) =>
-    `2 til ${max} spillere, samme formler, samme ur. Klatr fra −3 til 12 – hver bid du skriver rigtigt, bringer dig op, og 12 når du ved at gøre en formel færdig. Først til 12 vinder; ellers vinder den højeste, når tiden løber ud. Lav et rum og send koden til dine venner.`,
+  raceIntro: (max) => `Op til ${max} spillere. Først til 12 vinder.`,
   yourName: 'dit navn',
   makeRoom: 'lav et rum',
   or: 'eller',
