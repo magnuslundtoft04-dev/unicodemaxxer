@@ -9,7 +9,7 @@ and race your friends.
 
 **Play:** https://magnuslundtoft04-dev.github.io/unicodemaxxer/
 
-Made by Magnus and Gregers at CBS.
+Made by Magnus and Grzegorz at CBS.
 
 ## Run it locally
 

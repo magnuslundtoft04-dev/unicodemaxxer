@@ -1,8 +1,9 @@
 // Two inputs count as the same if they build up to the same equation,
 // no matter how they were typed (x_i^2 vs x^2_i, extra spaces, ▒ or not …).
 
-import { parseWord, type Node } from './parse'
+import type { Node } from './parse'
 import { toMathML } from './render'
+import { displayNodes, finalNodes, type Mode } from './word'
 
 const CHAR_NORMALIZE: Record<string, string> = {
   '-': '−', '*': '∗', '·': '⋅', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
@@ -30,6 +31,8 @@ function key(n: Node): string {
       return `?${n.v}?`
     case 'ph':
       return '□'
+    case 'lit':
+      return `L${n.v}`
     case 'group':
       return `${n.open}${seq(n.body)}${n.close}`
     case 'frac':
@@ -46,8 +49,8 @@ function key(n: Node): string {
   }
 }
 
-export function canonical(input: string, mode: 'consume' | 'keep' = 'consume'): string {
-  return seq(parseWord(input, mode))
+export function canonical(input: string, mode: Mode = 'consume'): string {
+  return seq(finalNodes(input, mode))
 }
 
 export function matches(userInput: string, target: string): boolean {
@@ -56,17 +59,26 @@ export function matches(userInput: string, target: string): boolean {
   return canonical(userInput, 'consume') === t || canonical(userInput, 'keep') === t
 }
 
-export function renderWord(input: string): string {
-  return toMathML(parseWord(input, 'consume'))
+/** Structure of what Word shows right now (for tests). */
+export function canonicalLive(input: string, mode: Mode = 'consume'): string {
+  return seq(displayNodes(input, mode))
 }
 
-/** For the preview: show whichever reading matches, else Word's reading. */
-export function renderPreview(userInput: string, target?: string): string {
+/** The finished, built-up equation. */
+export function renderWord(input: string): string {
+  return toMathML(finalNodes(input, 'consume'))
+}
+
+/**
+ * What Word would show right now while you type – parts that have not been
+ * built up yet are shown as typed. If only the lenient reading (extra space
+ * after a control word) matches the target, show that one.
+ */
+export function renderLive(userInput: string, target?: string): string {
+  let mode: Mode = 'consume'
   if (target) {
     const t = canonical(target)
-    if (canonical(userInput, 'consume') !== t && canonical(userInput, 'keep') === t) {
-      return toMathML(parseWord(userInput, 'keep'))
-    }
+    if (canonical(userInput, 'consume') !== t && canonical(userInput, 'keep') === t) mode = 'keep'
   }
-  return renderWord(userInput)
+  return toMathML(displayNodes(userInput, mode))
 }

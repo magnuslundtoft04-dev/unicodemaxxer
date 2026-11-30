@@ -108,6 +108,7 @@ footer a { color: var(--muted); }
 .run-stats .low { color: var(--bad) !important; }
 
 .math math { font-family: var(--mathfont); }
+.math .acc { math-depth: 0; }
 
 .target {
   margin: 34px 0 4px;
@@ -128,29 +129,43 @@ footer a { color: var(--muted); }
   margin-bottom: 30px;
 }
 
-input.answer {
-  width: 100%;
-  font-size: 21px;
-  padding: 8px 2px;
-  border: none;
-  border-bottom: 2px solid var(--fg);
-  background: transparent;
-  color: var(--fg);
-  outline: none;
-  transition: background 0.12s;
-}
-input.answer.ok { background: var(--ok-bg); border-bottom-color: var(--ok); }
-input.answer::placeholder { color: var(--muted); font-style: italic; }
-
-.preview {
-  min-height: 64px;
-  font-size: 22px;
-  color: var(--muted);
+.answer {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 10px;
+  min-height: 72px;
+  padding: 6px 2px;
+  border-bottom: 2px solid var(--fg);
+  font-size: 26px;
+  cursor: text;
+  transition: background 0.12s;
 }
+.answer.ok { background: var(--ok-bg); border-bottom-color: var(--ok); }
+/* the real text box: invisible, but on top so clicks and phone keyboards work */
+.answer input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  border: none;
+  font-size: 16px;
+  cursor: text;
+}
+.answer .typed { display: inline-flex; align-items: center; max-width: 100%; overflow-x: auto; }
+.answer .math math { display: inline-block; }
+.answer .placeholder { color: var(--muted); font-style: italic; font-size: 19px; margin-left: 4px; }
+.caret {
+  display: none;
+  width: 1px;
+  height: 1.15em;
+  margin-left: 2px;
+  background: var(--fg);
+  animation: blink 1.06s steps(1) infinite;
+}
+.answer:focus-within .caret { display: inline-block; }
+@keyframes blink { 50% { opacity: 0; } }
+
 .math .ph { color: var(--rule); }
 .math .unk { color: var(--bad); font-family: var(--mono); font-size: 0.8em; }
 

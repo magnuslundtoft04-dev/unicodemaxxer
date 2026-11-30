@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
-import { matches, renderPreview, renderWord } from '../umath/compare'
+import { matches, renderLive, renderWord } from '../umath/compare'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { MathView } from './MathView'
 
@@ -30,12 +30,20 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
-  const preview = useMemo(() => (input.trim() ? renderPreview(input, formula.src) : ''), [input, formula])
+  const live = useMemo(() => (input ? renderLive(input, formula.src) : ''), [input, formula])
 
   const elapsed = startedAt ? (now - startedAt) / 1000 : 0
   const left = duration ? duration - elapsed : 0
 
   useEffect(() => inputRef.current?.focus(), [])
+
+  // Typing only happens at the end, like the field shows it.
+  function caretToEnd() {
+    const el = inputRef.current
+    if (el && (el.selectionStart !== el.value.length || el.selectionEnd !== el.value.length)) {
+      el.setSelectionRange(el.value.length, el.value.length)
+    }
+  }
 
   useEffect(() => {
     if (!startedAt || done.current) return
@@ -114,21 +122,33 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       </div>
       <div className="formula-name">{formula.name}</div>
 
-      <input
-        ref={inputRef}
-        className={'answer mono' + (flash ? ' ok' : '')}
-        value={input}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={onKeyDown}
-        spellCheck={false}
-        autoComplete="off"
-        autoCapitalize="off"
-        autoCorrect="off"
-        placeholder={idx === 0 && !startedAt ? 'type it like you would in word …' : ''}
-        aria-label="your answer"
-      />
-
-      <div className="preview">{preview ? <MathView mathml={preview} /> : <span className="hint">&nbsp;</span>}</div>
+      {/* The real input is invisible; what you see is the equation as Word
+          would show it right now, built up on space, = , + and so on. */}
+      <label className={'answer' + (flash ? ' ok' : '')}>
+        <input
+          ref={inputRef}
+          value={input}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          onSelect={caretToEnd}
+          spellCheck={false}
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          aria-label="your answer"
+        />
+        {live ? (
+          <span className="typed">
+            <MathView mathml={live} />
+            <span className="caret" />
+          </span>
+        ) : (
+          <span className="typed">
+            <span className="caret" />
+            {idx === 0 && !startedAt && <span className="hint placeholder">type it like you would in word …</span>}
+          </span>
+        )}
+      </label>
 
       {peeked && (
         <div className="peek mono">

@@ -3,8 +3,7 @@
 //   x_i  x^2  x_i^2  a/b  (a+b)/(c)  \sqrt(x)  \sum_(i=1)^n x_i  x\bar
 //   f'(x)  "text"  (n\atop k)
 // It is tolerant of half-typed input so it can render a live preview.
-
-import { resolveControlWords } from './controlWords'
+// Control words (\alpha …) are resolved before this, in word.ts.
 
 export type Node =
   | { t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string }
@@ -15,10 +14,15 @@ export type Node =
   | { t: 'sqrt'; op: string; body: Node[] }
   | { t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] }
   | { t: 'ph' }
+  | { t: 'lit'; v: string } // typed but not built up yet, e.g. the "/" in "1/n" before a space
+
+/** Input as Word holds it while you type: plain characters and already built-up pieces. */
+export type Unit = string | Node
 
 type Tok =
-  | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime'; v: string }
+  | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime' | 'lit'; v: string }
   | { k: 'sub' | 'sup' | 'frac' | 'atop' | 'of' | 'sp' }
+  | { k: 'node'; node: Node }
 
 const FUNCTIONS = new Set([
   'ln', 'log', 'exp', 'sin', 'cos', 'tan', 'max', 'min', 'lim', 'det',
@@ -42,12 +46,16 @@ function isCombining(ch: string) {
   return (c >= 0x0300 && c <= 0x036f) || (c >= 0x20d0 && c <= 0x20ff)
 }
 
-function tokenize(s: string): Tok[] {
+// Characters that only mean something once Word builds the formula up.
+const BUILD_CHARS = new Set(['_', '^', '/', '¦', '▒', ...ROOTS, ...NARY])
+
+function tokenize(s: string, literal = false): Tok[] {
   const toks: Tok[] = []
   const chars = Array.from(s)
   let i = 0
   while (i < chars.length) {
     const ch = chars[i]
+    if (literal && BUILD_CHARS.has(ch)) { toks.push({ k: 'lit', v: ch }); i++; continue }
     if (ch === ' ' || ch === ' ') { toks.push({ k: 'sp' }); i++; continue }
     if (ch === '_') { toks.push({ k: 'sub' }); i++; continue }
     if (ch === '^') { toks.push({ k: 'sup' }); i++; continue }
@@ -130,6 +138,7 @@ class Parser {
       if (tok.k === 'frac') { this.next(); items.push({ t: '_frac' }); continue }
       if (tok.k === 'atop') { this.next(); items.push({ t: '_atop' }); continue }
       if (tok.k === 'op') { this.next(); items.push({ t: 'mo', v: tok.v }); continue }
+      if (tok.k === 'lit') { this.next(); items.push({ t: 'lit', v: tok.v }); continue }
       if (tok.k === 'of') { this.next(); continue } // stray ▒ – ignore
       items.push(this.parseElement())
     }
@@ -167,6 +176,7 @@ class Parser {
     const tok = this.peek()
     if (!tok) return { t: 'ph' }
     switch (tok.k) {
+      case 'node': this.next(); return tok.node
       case 'id': this.next(); return { t: 'mi', v: tok.v }
       case 'num': this.next(); return { t: 'mn', v: tok.v }
       case 'fn': this.next(); return { t: 'fn', v: tok.v }
@@ -222,6 +232,7 @@ class Parser {
     const t = this.peek()
     if (!t) return [{ t: 'ph' }]
     if (t.k === 'open') return dropParens(this.parseGroup())
+    if (t.k === 'node') { this.next(); return dropParens(t.node) }
     const out: Node[] = []
     if (t.k === 'op') {
       this.next()
@@ -245,7 +256,7 @@ class Parser {
 }
 
 function startsElement(t: Tok) {
-  return ['id', 'num', 'fn', 'text', 'unk', 'ord', 'open', 'nary', 'sqrt'].includes(t.k)
+  return ['id', 'num', 'fn', 'text', 'unk', 'ord', 'open', 'nary', 'sqrt', 'node'].includes(t.k)
 }
 
 function attachScript(base: Node, slot: 'sub' | 'sup', arg: Node[]): Node {
@@ -259,21 +270,28 @@ function dropParens(n: Node): Node[] {
 }
 
 function isOperand(it: Item | undefined): it is Node {
-  return !!it && !it.t.startsWith('_') && it.t !== 'mo' && it.t !== 'nary'
+  return !!it && !it.t.startsWith('_') && it.t !== 'mo' && it.t !== 'nary' && it.t !== 'lit'
 }
 
 // Turn "a b / c d" style runs into fractions. The numerator is the run of
 // operands right before "/", the denominator the run right after. Spaces and
 // operators (+, =, …) end a run – exactly like Word builds it up.
+// Spaces right next to the "/" itself are ignored ("a / b" is still a/b), and
+// a finished fraction is never swallowed into the next numerator ("1/n x/2").
 function buildFractions(items: Item[]): Node[] {
   const out: Item[] = []
   let i = 0
   while (i < items.length) {
     const it = items[i]
     if (it.t === '_frac' || it.t === '_atop') {
+      while (out[out.length - 1]?.t === '_sep') out.pop()
       const num: Node[] = []
-      while (isOperand(out[out.length - 1])) num.unshift(out.pop() as Node)
+      while (isOperand(out[out.length - 1])) {
+        if (num.length && out[out.length - 1].t === 'frac') break
+        num.unshift(out.pop() as Node)
+      }
       i++
+      while (items[i]?.t === '_sep') i++
       const den: Node[] = []
       while (i < items.length && isOperand(items[i])) den.push(items[i++] as Node)
       out.push({
@@ -300,6 +318,33 @@ export function parseLinear(src: string): Node[] {
   return new Parser(tokenize(src)).parseSeq(false)
 }
 
-export function parseWord(input: string, mode: 'consume' | 'keep' = 'consume'): Node[] {
-  return parseLinear(resolveControlWords(input, mode))
+/**
+ * Parse a mix of typed characters and built-up pieces. With `literal`, the
+ * characters are shown as typed (1/n stays "1/n"), like Word before build-up.
+ */
+export function parseUnits(units: Unit[], literal = false): Node[] {
+  const toks: Tok[] = []
+  let run = ''
+  for (const u of units) {
+    if (typeof u === 'string') { run += u; continue }
+    if (run) { toks.push(...tokenize(run, literal)); run = '' }
+    toks.push({ k: 'node', node: u })
+  }
+  if (run) toks.push(...tokenize(run, literal))
+  return new Parser(toks).parseSeq(false)
+}
+
+export function hasPlaceholder(nodes: Node[] | undefined): boolean {
+  return !!nodes && nodes.some((n) => {
+    switch (n.t) {
+      case 'ph': return true
+      case 'group': return hasPlaceholder(n.body)
+      case 'frac': return hasPlaceholder(n.num) || hasPlaceholder(n.den)
+      case 'script': return hasPlaceholder([n.base]) || hasPlaceholder(n.sub) || hasPlaceholder(n.sup)
+      case 'acc': return hasPlaceholder([n.base])
+      case 'sqrt': return hasPlaceholder(n.body)
+      case 'nary': return hasPlaceholder(n.sub) || hasPlaceholder(n.sup) || hasPlaceholder(n.body)
+      default: return false
+    }
+  })
 }
