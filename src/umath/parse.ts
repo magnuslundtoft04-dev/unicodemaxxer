@@ -46,11 +46,15 @@ const OPERATORS = new Set([
   '+', '-', '−', '=', '<', '>', '≤', '≥', '≠', '≈', '≡', '±', '∓', '⋅', '·', '×', '÷',
   ',', ';', ':', '→', '←', '⇒', '⇐', '⇔', '↔', '∈', '∉', '⊂', '⊆', '⊃', '⊇', '∪', '∩',
   '∖', '∼', '∝', '≪', '≫', '*', '∗', '∣', '|', '∀', '∃', '¬', '∧', '∨', '⋯', '…',
+  '⟺', '⟷', '⟸', '⟹', '⟵', '⟶', '↑', '↓', '⇑', '⇓', '↕', '⇕', '↩', '↪', '↼', '↽', '⇀', '⇁',
+  '⇋', '⇌', '↗', '↖', '↘', '↙', '≅', '≍', '≐', '≃', '≺', '⪯', '≻', '⪰', '⊢', '⊣', '⊨', '∋',
+  '∥', '‖', '│', '⊥', '∘', '∙', '⋆', '⋄', '⊕', '⊖', '⊗', '⊘', '⊙', '⊎', '⊓', '⊔', '⊑', '⊒',
+  '≀', '∵', '∴', '∶', '⋈',
 ])
 
-const OPEN = new Set(['(', '[', '{', '⟨', SO])
-const CLOSE = new Set([')', ']', '}', '⟩', SC])
-const NARY = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂'])
+const OPEN = new Set(['(', '[', '{', '⟨', '⌈', '⌊', SO])
+const CLOSE = new Set([')', ']', '}', '⟩', '⌉', '⌋', SC])
+export const NARY = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂', '⨀', '⨁', '⨂', '⨆', '⨄', '⋁', '⋀', '∯', '∰', '∲', '∳'])
 const ROOTS = new Set(['√', '∛', '∜'])
 const PRIMES: Record<string, string> = { "'": '′', '′': '′', '″': '″' }
 
@@ -215,10 +219,7 @@ class Parser {
       }
       if (tok.k === 'prime') {
         this.next()
-        const prime: Node = { t: 'mo', v: tok.v, a: tok.a, b: tok.b }
-        // f'' is one superscript ″, not a prime on a prime
-        if (base.t === 'script' && base.sup?.every(isPrime)) base = { ...base, sup: [...base.sup, prime] }
-        else base = attachScript(base, 'sup', [prime])
+        base = addPrime(base, { t: 'mo', v: tok.v, a: tok.a, b: tok.b })
         continue
       }
       if (tok.k === 'uscript') {
@@ -327,6 +328,11 @@ class Parser {
           const acc = this.next() as { v: string } & Src
           atom = { t: 'acc', base: atom, acc: acc.v, a: acc.a, b: acc.b }
         }
+        // Word: a prime right after a script letter belongs to it (Y_t' is Y with subscript t′)
+        while (this.peek()?.k === 'prime') {
+          const pr = this.next() as { v: string } & Src
+          atom = addPrime(atom, { t: 'mo', v: pr.v, a: pr.a, b: pr.b })
+        }
         out.push(atom)
         continue
       }
@@ -346,6 +352,12 @@ function startsElement(t: Tok) {
 function attachScript(base: Node, slot: 'sub' | 'sup', arg: Node[]): Node {
   if (base.t === 'script' && !base[slot]) return { ...base, [slot]: arg }
   return { t: 'script', base, [slot]: arg }
+}
+
+// f'' is one superscript ″, not a prime on a prime
+function addPrime(base: Node, prime: Node): Node {
+  if (base.t === 'script' && base.sup?.every(isPrime)) return { ...base, sup: [...base.sup, prime] }
+  return attachScript(base, 'sup', [prime])
 }
 
 function isPrime(n: Node) {
@@ -407,7 +419,11 @@ function buildFractions(items: Item[]): Node[] {
     i++
   }
   // spaces that are left stay visible, like in Word
-  return out.flatMap((x): Node[] => (x.t === '_sep' ? [{ t: 'sp', a: x.a, b: x.b }] : x.t.startsWith('_') ? [] : [x as Node]))
+  // (but the space after ln, max … is Word's "function apply", not a gap)
+  return out.flatMap((x, k): Node[] => {
+    if (x.t === '_sep') return out[k - 1]?.t === 'fn' ? [] : [{ t: 'sp', a: x.a, b: x.b }]
+    return x.t.startsWith('_') ? [] : [x as Node]
+  })
 }
 
 function unwrap(run: Node[]): Node[] {

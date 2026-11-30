@@ -36,8 +36,19 @@ function isTall(nodes: Node[]): boolean {
 }
 
 function row(nodes: Node[]): string {
-  if (nodes.length === 1) return node(nodes[0])
-  return `<mrow>${nodes.map(node).join('')}</mrow>`
+  if (nodes.length === 1) return seq(nodes)
+  return `<mrow>${seq(nodes)}</mrow>`
+}
+
+// A + − ± at the start, or right after another operator (= −1/ε, (−b …), is a
+// sign, not a binary operator: Word sets it tight to what follows.
+const SIGNS = new Set(['+', '-', '−', '±', '∓'])
+function seq(nodes: Node[], afterOpen = true): string {
+  return nodes.map((n, i) => {
+    const prev = i === 0 ? null : nodes[i - 1]
+    const sign = n.t === 'mo' && SIGNS.has(n.v) && (prev ? prev.t === 'mo' && !')]}⟩⌉⌋|'.includes(prev.v) : afterOpen)
+    return sign ? node(n).replace('<mo', '<mo form="prefix"') : node(n)
+  }).join('')
 }
 
 function node(n: Node): string {
@@ -67,9 +78,9 @@ function node(n: Node): string {
       return `<mo lspace="0" rspace="0" stretchy="false" largeop="false" movablelimits="false"${src(n)}>${esc(n.v)}</mo>`
     case 'group':
       {
-      if (n.open === SO) return n.body.length ? n.body.map(node).join('') : node({ t: 'ph', a: (n.oa ?? -1) + 1, b: (n.oa ?? -1) + 1 })
+      if (n.open === SO) return n.body.length ? seq(n.body) : node({ t: 'ph', a: (n.oa ?? -1) + 1, b: (n.oa ?? -1) + 1 })
       const tall = isTall(n.body)
-      return `<mrow>${fence(n.open, tall, n.oa)}${n.body.map(node).join('')}${n.close ? fence(n.close, tall, n.ca) : ''}</mrow>`
+      return `<mrow>${fence(n.open, tall, n.oa)}${seq(n.body)}${n.close ? fence(n.close, tall, n.ca) : ''}</mrow>`
     }
     case 'frac':
       return `<mfrac${n.atop ? ' linethickness="0"' : ''}>${row(n.num)}${row(n.den)}</mfrac>`
@@ -95,7 +106,7 @@ function node(n: Node): string {
       else if (n.sub) head = under ? `<munder>${op}${row(n.sub)}</munder>` : `<msub>${op}${row(n.sub)}</msub>`
       else if (n.sup) head = under ? `<mover>${op}${row(n.sup)}</mover>` : `<msup>${op}${row(n.sup)}</msup>`
       else head = op
-      return head + (n.body ? n.body.map(node).join('') : '')
+      return head + (n.body ? seq(n.body, false) : '')
     }
   }
 }

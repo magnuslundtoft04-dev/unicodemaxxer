@@ -26,7 +26,7 @@
 // checkAutoBuildUp/checkBrackets), which mirrors Word.
 
 import { CONTROL_WORDS } from './controlWords'
-import { BB, isBuilt, parseText, SC, SO, type Node } from './parse'
+import { BB, isBuilt, NARY, parseText, SC, SO, type Node } from './parse'
 
 /** The text with its box markers, and the caret position in it. */
 export interface Edit {
@@ -34,11 +34,11 @@ export interface Edit {
   p: number
 }
 
-const TRIGGERS = new Set(['+', '-', '−', '=', '<', '>', ')', ']', '}', '⟩', '|'])
-const OPEN = '([{⟨' + SO
-const CLOSE = ')]}⟩' + SC
-const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', ')', ']', '}', '⟩'])
-const NARY = new Set(['∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂'])
+const CLOSERS = ')]}⟩⌉⌋'
+const TRIGGERS = new Set(['+', '-', '−', '=', '<', '>', '|', ...CLOSERS])
+const OPEN = '([{⟨⌈⌊' + SO
+const CLOSE = CLOSERS + SC
+const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', ...CLOSERS])
 const EAGER = new Set(['/', '_', '^'])
 const AUTOCORRECT: Record<string, string> = { '<=': '≤', '>=': '≥', '+-': '±', '-+': '∓', '->': '→' }
 
@@ -58,7 +58,7 @@ function regionStart(s: string, p: number): number {
 function needsBuild(r: string): boolean {
   for (let k = 0; k < r.length; k++) {
     if (!STRUCT.has(r[k]) || isBuilt(r, k)) continue
-    if (')]}⟩'.includes(r[k]) && r[k + 1] === BB) continue // brackets already built
+    if (CLOSERS.includes(r[k]) && r[k + 1] === BB) continue // brackets already built
     return true
   }
   return false
@@ -190,7 +190,7 @@ export function typeChar(e: Edit, ch: string): Edit {
   }
 
   let cur: Edit = { s, p }
-  if (TRIGGERS.has(ch) || (ch === '/' && !')]}⟩'.includes(s[p - 1] ?? 'x'))) cur = buildUp(cur) ?? cur
+  if (TRIGGERS.has(ch) || (ch === '/' && !CLOSERS.includes(s[p - 1] ?? 'x'))) cur = buildUp(cur) ?? cur
   return insert(cur, ch)
 }
 
@@ -213,7 +213,7 @@ export function tidy(s: string): string {
     }
   }
   for (const k of stack) drop.add(k)
-  for (let k = 0; k < s.length; k++) if (s[k] === BB && !')]}⟩'.includes(s[k - 1])) drop.add(k)
+  for (let k = 0; k < s.length; k++) if (s[k] === BB && !CLOSERS.includes(s[k - 1])) drop.add(k)
   if (!drop.size) return s
   return Array.from(s).filter((_, k) => !drop.has(k)).join('')
 }
