@@ -22,7 +22,7 @@
 // checkAutoBuildUp/checkBrackets), which mirrors Word.
 
 import { ASCII_AUTOCORRECT, CONTROL_WORDS } from './controlWords'
-import { hasPlaceholder, parseUnits, type Node, type Unit } from './parse'
+import { hasPlaceholder, parseUnits, type Ch, type Node, type Unit } from './parse'
 
 export type Mode = 'consume' | 'keep'
 
@@ -31,15 +31,17 @@ const OPEN = new Set(['(', '[', '{', '⟨'])
 const CLOSE = new Set([')', ']', '}', '⟩'])
 // Anything that makes a build-up worth doing.
 const BUILDS = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', '∑', '∏', '∐', '∫', '∬', '∭', '∮', '⋃', '⋂', ...CLOSE])
+// Typed then followed by a space, these build at once with an empty box (a/ → a over ⬚).
+const EAGER = new Set(['/', '_', '^'])
 
-function autocorrectAscii(s: string) {
-  for (const [from, to] of ASCII_AUTOCORRECT) s = s.split(from).join(to)
-  return s
-}
+const isCh = (u: Unit | undefined): u is Ch => !!u && 'c' in u
 
-// Put whole words back as plain text so they keep merging with what follows.
+// Put plain letters, digits and operators back as typed characters so they keep
+// merging with what follows; built-up pieces (fractions, scripts …) stay whole.
 function toUnit(n: Node): Unit {
-  if (n.t === 'mi' || n.t === 'mn' || n.t === 'mo' || n.t === 'fn' || n.t === 'unk') return n.v
+  if ((n.t === 'mi' || n.t === 'mn' || n.t === 'mo' || n.t === 'fn' || n.t === 'unk') && n.a !== undefined && n.b !== undefined) {
+    return { c: n.v, a: n.a, b: n.b }
+  }
   return n
 }
 
@@ -53,18 +55,18 @@ function buildUp(out: Unit[], force = false): boolean {
     let depth = 0
     for (let k = out.length - 1; k >= 0; k--) {
       const u = out[k]
-      if (typeof u !== 'string') continue
-      if (CLOSE.has(u)) depth++
-      else if (OPEN.has(u)) {
+      if (!isCh(u)) continue
+      if (CLOSE.has(u.c)) depth++
+      else if (OPEN.has(u.c)) {
         if (depth === 0) { start = k + 1; break }
         depth--
       }
     }
   }
   const region = out.slice(start)
-  if (!region.some((u) => typeof u === 'string' && BUILDS.has(u))) return false
+  if (!region.some((u) => isCh(u) && BUILDS.has(u.c))) return false
   const nodes = parseUnits(region)
-  if (!force && hasPlaceholder(nodes)) return false // half-typed, e.g. "a/" – wait
+  if (!force && hasPlaceholder(nodes)) return false // half-typed, e.g. "√" – wait
   out.splice(start, region.length, ...nodes.map(toUnit))
   return true
 }
@@ -72,21 +74,34 @@ function buildUp(out: Unit[], force = false): boolean {
 function lastIsClose(out: Unit[]) {
   const u = out[out.length - 1]
   if (u === undefined) return false
-  if (typeof u === 'string') return CLOSE.has(u)
+  if (isCh(u)) return CLOSE.has(u.c)
   return u.t === 'group' && !!u.close
 }
 
 /** Replay the typing. The result is what Word shows right now. */
 export function typeLikeWord(input: string, mode: Mode = 'consume'): Unit[] {
-  const chars = Array.from(autocorrectAscii(input))
+  const chars = Array.from(input)
   const out: Unit[] = []
   let inText = false
+
+  const push = (c: string, a: number, b = a + 1) => {
+    // Word's ASCII autocorrect: <= → ≤, -> → →, ... → …
+    const prev = out[out.length - 1]
+    if (isCh(prev)) {
+      for (const [from, to] of ASCII_AUTOCORRECT) {
+        if (from.length === 2 && prev.c + c === from) { out[out.length - 1] = { c: to, a: prev.a, b }; return }
+      }
+      const prev2 = out[out.length - 2]
+      if (c === '.' && prev.c === '.' && isCh(prev2) && prev2.c === '.') { out.splice(-2, 2, { c: '…', a: prev2.a, b }); return }
+    }
+    out.push({ c, a, b })
+  }
 
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i]
 
     if (inText || ch === '"') {
-      out.push(ch)
+      push(ch, i)
       if (ch === '"') inText = !inText
       continue
     }
@@ -97,31 +112,40 @@ export function typeLikeWord(input: string, mode: Mode = 'consume'): Unit[] {
       while (j < chars.length && /[A-Za-z]/.test(chars[j])) word += chars[j++]
       if (j === chars.length) {
         // still typing it – Word shows the backslash and the letters
-        out.push({ t: 'lit', v: '\\' + word })
+        out.push({ t: 'lit', v: '\\' + word, a: i, b: j })
         break
       }
       const sym = CONTROL_WORDS[word]
       if (sym === undefined) {
-        out.push('\\' + word) // unknown: stays as text, next key acts normally
+        out.push({ c: '\\' + word, a: i, b: j }) // unknown: stays as text, next key acts normally
         i = j - 1
         continue
       }
-      out.push(...Array.from(sym))
-      if (chars[j] === ' ' && mode === 'consume') i = j // Word eats this space
-      else i = j - 1
+      if (chars[j] === ' ' && mode === 'consume') {
+        out.push({ c: sym, a: i, b: j + 1 }) // Word eats this space
+        i = j
+      } else {
+        out.push({ c: sym, a: i, b: j })
+        i = j - 1
+      }
       continue
     }
 
     if (ch === ' ') {
-      if (!buildUp(out)) out.push(ch)
+      if (buildUp(out)) continue
+      const last = out[out.length - 1]
+      if (isCh(last) && EAGER.has(last.c) && !last.eager) {
+        out[out.length - 1] = { ...last, b: i + 1, eager: true }
+        continue
+      }
+      push(ch, i)
       continue
     }
     if (TRIGGERS.has(ch) || (ch === '/' && !lastIsClose(out))) buildUp(out)
-    out.push(ch)
+    push(ch, i)
   }
   return out
 }
-
 /** What Word shows right now – unbuilt parts appear as typed. */
 export function displayNodes(input: string, mode: Mode = 'consume'): Node[] {
   return parseUnits(typeLikeWord(input, mode), true)

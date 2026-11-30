@@ -1,11 +1,12 @@
 // One round of typing: shows a formula, checks what you type, moves on.
 // Used by both practice and race.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
 import { matches, renderLive, renderWord } from '../umath/compare'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { MathView } from './MathView'
+import { caretBox, posFromPoint, type CaretBox } from './caret'
 
 interface Props {
   formulas: Formula[]
@@ -27,6 +28,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [peeked, setPeeked] = useState(false)
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const fieldRef = useRef<HTMLLabelElement>(null)
+  const [caret, setCaret] = useState(0) // position in the typed text
+  const [caretAt, setCaretAt] = useState<CaretBox | null>(null)
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
@@ -37,12 +41,24 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   useEffect(() => inputRef.current?.focus(), [])
 
-  // Typing only happens at the end, like the field shows it.
-  function caretToEnd() {
+  // The caret: arrow keys, Home/End and clicks move it, like in Word.
+  function readCaret() {
     const el = inputRef.current
-    if (el && (el.selectionStart !== el.value.length || el.selectionEnd !== el.value.length)) {
-      el.setSelectionRange(el.value.length, el.value.length)
-    }
+    if (el) setCaret(el.selectionDirection === 'backward' ? el.selectionStart ?? 0 : el.selectionEnd ?? 0)
+  }
+
+  useLayoutEffect(() => {
+    setCaretAt(fieldRef.current && input ? caretBox(fieldRef.current, caret, input.length) : null)
+  }, [live, caret, input])
+
+  function onMouseDown(e: React.MouseEvent) {
+    const el = inputRef.current
+    if (!el || !fieldRef.current) return
+    e.preventDefault()
+    const pos = posFromPoint(fieldRef.current, e.clientX, e.clientY, input.length)
+    el.focus()
+    el.setSelectionRange(pos, pos)
+    setCaret(pos)
   }
 
   useEffect(() => {
@@ -64,6 +80,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   function next(skip: boolean) {
     setIdx((i) => i + 1)
     setInput('')
+    setCaret(0)
     setPeeked(false)
     if (skip) {
       const r = { ...result, skipped: result.skipped + 1 }
@@ -76,6 +93,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     if (flash || done.current) return
     if (!startedAt && value) setStartedAt(Date.now())
     setInput(value)
+    readCaret()
     if (matches(value, formula.src)) {
       const r = {
         ...result,
@@ -124,13 +142,13 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
       {/* The real input is invisible; what you see is the equation as Word
           would show it right now, built up on space, = , + and so on. */}
-      <label className={'answer' + (flash ? ' ok' : '')}>
+      <label ref={fieldRef} className={'answer' + (flash ? ' ok' : '')} onMouseDown={onMouseDown}>
         <input
           ref={inputRef}
           value={input}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
-          onSelect={caretToEnd}
+          onSelect={readCaret}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -140,7 +158,13 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         {live ? (
           <span className="typed">
             <MathView mathml={live} />
-            <span className="caret" />
+            {caretAt && (
+              <span
+                key={caret}
+                className="caret moved"
+                style={{ left: caretAt.left, top: caretAt.top, height: Math.max(caretAt.height, 18) }}
+              />
+            )}
           </span>
         ) : (
           <span className="typed">

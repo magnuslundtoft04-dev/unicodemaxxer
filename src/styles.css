@@ -152,7 +152,7 @@ footer a { color: var(--muted); }
   font-size: 16px;
   cursor: text;
 }
-.answer .typed { display: inline-flex; align-items: center; max-width: 100%; overflow-x: auto; }
+.answer .typed { display: inline-flex; align-items: center; }
 .answer .math math { display: inline-block; }
 .answer .placeholder { color: var(--muted); font-style: italic; font-size: 19px; margin-left: 4px; }
 .caret {
@@ -164,6 +164,8 @@ footer a { color: var(--muted); }
   animation: blink 1.06s steps(1) infinite;
 }
 .answer:focus-within .caret { display: inline-block; }
+/* drawn on top of the rendered equation at the typed position */
+.caret.moved { position: absolute; margin-left: 0; }
 @keyframes blink { 50% { opacity: 0; } }
 
 .math .ph { color: var(--rule); }

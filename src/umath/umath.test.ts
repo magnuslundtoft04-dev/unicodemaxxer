@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canonical, canonicalLive as live, matches, renderLive, renderWord } from './compare'
+import { typeLikeWord } from './word'
 
 describe('canonical form', () => {
   it('builds fractions from operand runs', () => {
@@ -102,9 +103,24 @@ describe('live view, like a Word equation while typing', () => {
     expect(live('(a+b)/')).toBe('(a+b)L/')
   })
 
-  it('does not build half-typed things', () => {
-    expect(live('a/ ')).toBe('aL/')
-    expect(live('x_ ')).toBe('xL_')
+  it('builds a / _ ^ followed by a space at once, with an empty box', () => {
+    expect(live('a/ ')).toBe('F{a}{□}')
+    expect(live('a/ b')).toBe('F{a}{b}')
+    expect(live('1/ n ')).toBe('F{1}{n}')
+    expect(live('x_ ')).toBe('S{x}{□}{}')
+    expect(matches('1/ n', '1/n')).toBe(true)
+  })
+
+  it('handles the inflation formula step by step', () => {
+    expect(live('\\pi=(P_t-P_(t-1))/')).toBe('π=(S{P}{t}{}−S{P}{t−1}{})L/')
+    expect(live('\\pi=(P_t-P_(t-1))/P_(t-1) ')).toBe('π=F{S{P}{t}{}−S{P}{t−1}{}}{S{P}{t−1}{}}')
+    expect(matches('\\pi=(P_t-P_(t-1))/P_(t-1)', '\\pi=(P_t-P_(t-1))/P_(t-1)')).toBe(true)
+  })
+
+  it('remembers where each symbol was typed (for the caret)', () => {
+    const out = typeLikeWord('\\alpha +x_i')
+    expect(out[0]).toMatchObject({ c: 'α', a: 0, b: 7 })
+    expect(out[1]).toMatchObject({ c: '+', a: 7, b: 8 })
   })
 
   it('never throws on half-typed input', () => {

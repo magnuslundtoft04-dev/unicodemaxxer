@@ -1,6 +1,6 @@
 // Node tree → MathML string. Browsers render MathML natively.
 
-import type { Node } from './parse'
+import type { Node, Src } from './parse'
 
 const ACCENT_GLYPH: Record<string, string> = {
   '̅': '‾', '̄': '‾', '̂': 'ˆ', '̃': '˜', '̇': '˙',
@@ -16,8 +16,14 @@ function esc(s: string) {
 
 // Brackets only grow around tall stuff (fractions, big operators), like in Word.
 // Chrome otherwise picks a wider glyph and the formula looks spaced out.
-function fence(c: string, tall: boolean) {
-  return `<mo lspace="0" rspace="0"${tall ? '' : ' stretchy="false"'}>${esc(c)}</mo>`
+function fence(c: string, tall: boolean, at?: number) {
+  return `<mo lspace="0" rspace="0"${tall ? '' : ' stretchy="false"'}${src({ a: at, b: at === undefined ? undefined : at + 1 })}>${esc(c)}</mo>`
+}
+
+// Where in the typed text this symbol came from – the answer field uses it to
+// draw the caret and to turn a mouse click into a caret position.
+function src(n: Src): string {
+  return n.a === undefined || n.b === undefined ? '' : ` data-a="${n.a}" data-b="${n.b}"`
 }
 
 function isTall(nodes: Node[]): boolean {
@@ -37,30 +43,30 @@ function row(nodes: Node[]): string {
 function node(n: Node): string {
   switch (n.t) {
     case 'mi':
-      return UPRIGHT_GREEK.test(n.v) ? `<mi mathvariant="normal">${esc(n.v)}</mi>` : `<mi>${esc(n.v)}</mi>`
+      return UPRIGHT_GREEK.test(n.v) ? `<mi mathvariant="normal"${src(n)}>${esc(n.v)}</mi>` : `<mi${src(n)}>${esc(n.v)}</mi>`
     case 'mn':
-      return `<mn>${esc(n.v)}</mn>`
+      return `<mn${src(n)}>${esc(n.v)}</mn>`
     case 'fn':
-      return `<mi>${esc(n.v)}</mi><mo>&#x2061;</mo>`
+      return `<mi${src(n)}>${esc(n.v)}</mi><mo>&#x2061;</mo>`
     case 'mo': {
       const v = n.v === '-' ? '−' : n.v === '*' ? '∗' : n.v
       const attr = v === '|' || v === '∣' ? ' stretchy="false"' : ''
-      return `<mo${attr}>${esc(v)}</mo>`
+      return `<mo${attr}${src(n)}>${esc(v)}</mo>`
     }
     case 'text':
-      return `<mtext>${esc(n.v)}</mtext>`
+      return `<mtext${src(n)}>${esc(n.v)}</mtext>`
     case 'unk':
-      return `<mtext class="unk">${esc(n.v)}</mtext>`
+      return `<mtext class="unk"${src(n)}>${esc(n.v)}</mtext>`
     case 'ph':
       return `<mi class="ph">⬚</mi>`
     case 'lit':
       // not built up yet: show the character exactly as typed
-      if (Array.from(n.v).length > 1) return `<mtext>${esc(n.v)}</mtext>`
-      return `<mo lspace="0" rspace="0" stretchy="false" largeop="false" movablelimits="false">${esc(n.v)}</mo>`
+      if (Array.from(n.v).length > 1) return `<mtext${src(n)}>${esc(n.v)}</mtext>`
+      return `<mo lspace="0" rspace="0" stretchy="false" largeop="false" movablelimits="false"${src(n)}>${esc(n.v)}</mo>`
     case 'group':
       {
       const tall = isTall(n.body)
-      return `<mrow>${fence(n.open, tall)}${n.body.map(node).join('')}${n.close ? fence(n.close, tall) : ''}</mrow>`
+      return `<mrow>${fence(n.open, tall, n.oa)}${n.body.map(node).join('')}${n.close ? fence(n.close, tall, n.ca) : ''}</mrow>`
     }
     case 'frac':
       return `<mfrac${n.atop ? ' linethickness="0"' : ''}>${row(n.num)}${row(n.den)}</mfrac>`
@@ -74,12 +80,12 @@ function node(n: Node): string {
       // Not accent="true": Chrome then puts a bar or hat right on top of tall
       // letters (R̄ looked like a struck-out R). As a normal over-script it gets
       // a gap from the font, like in Word; the "acc" class keeps it full size.
-      return `<mover><mrow>${node(n.base)}</mrow><mo class="acc">${ACCENT_GLYPH[n.acc] ?? n.acc}</mo></mover>`
+      return `<mover><mrow>${node(n.base)}</mrow><mo class="acc"${src(n)}>${ACCENT_GLYPH[n.acc] ?? n.acc}</mo></mover>`
     case 'sqrt':
       if (n.op === '√') return `<msqrt>${row(n.body)}</msqrt>`
       return `<mroot>${row(n.body)}<mn>${n.op === '∛' ? 3 : 4}</mn></mroot>`
     case 'nary': {
-      const op = `<mo>${n.op}</mo>`
+      const op = `<mo${src(n)}>${n.op}</mo>`
       let head: string
       const under = UNDEROVER.has(n.op)
       if (n.sub && n.sup) head = under ? `<munderover>${op}${row(n.sub)}${row(n.sup)}</munderover>` : `<msubsup>${op}${row(n.sub)}${row(n.sup)}</msubsup>`
