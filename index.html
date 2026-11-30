@@ -13,10 +13,10 @@
     />
     <title>unicodemaxxer</title>
     <script>
-      // the theme you picked last time, before the first paint (no flash)
+      // before the first paint (no flash): light, unless you picked dark with the moon
+      document.documentElement.dataset.theme = 'light'
       try {
-        var th = JSON.parse(localStorage.getItem('umx:theme'))
-        if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th
+        if (JSON.parse(localStorage.getItem('umx:theme')) === 'dark') document.documentElement.dataset.theme = 'dark'
       } catch (e) {}
     </script>
   </head>
