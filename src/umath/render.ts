@@ -59,6 +59,8 @@ function node(n: Node): string {
       return `<mtext class="unk"${src(n)}>${esc(n.v)}</mtext>`
     case 'ph':
       return `<mi class="ph"${src(n)}>⬚</mi>`
+    case 'sp':
+      return `<mspace width="0.1667em" height="0.7em" depth="0.2em"${src(n)}/>`
     case 'lit':
       // not built up yet: show the character exactly as typed
       if (Array.from(n.v).length > 1) return `<mtext${src(n)}>${esc(n.v)}</mtext>`

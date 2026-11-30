@@ -26,7 +26,7 @@
 // checkAutoBuildUp/checkBrackets), which mirrors Word.
 
 import { CONTROL_WORDS } from './controlWords'
-import { isBuilt, parseText, SC, SO, type Node } from './parse'
+import { BB, isBuilt, parseText, SC, SO, type Node } from './parse'
 
 /** The text with its box markers, and the caret position in it. */
 export interface Edit {
@@ -57,7 +57,9 @@ function regionStart(s: string, p: number): number {
 
 function needsBuild(r: string): boolean {
   for (let k = 0; k < r.length; k++) {
-    if (STRUCT.has(r[k]) && !isBuilt(r, k)) return true
+    if (!STRUCT.has(r[k]) || isBuilt(r, k)) continue
+    if (')]}⟩'.includes(r[k]) && r[k + 1] === BB) continue // brackets already built
+    return true
   }
   return false
 }
@@ -102,13 +104,15 @@ function serializeOne(n: Node): string {
       return `"${n.v}"`
     case 'ph':
       return ''
+    case 'sp':
+      return ' '
     case 'group':
-      return n.open === SO ? box(n.body) : n.open + serialize(n.body) + n.close
+      return n.open === SO ? box(n.body) : n.open + serialize(n.body) + n.close + (n.close ? BB : '')
     case 'frac':
       return box(n.num) + (n.atop ? '¦' : '/') + box(n.den)
     case 'script': {
       // f' stays f' (a prime is not a superscript box)
-      const prime = n.sup?.length === 1 && n.sup[0].t === 'mo' && '′″'.includes(n.sup[0].v) ? n.sup[0].v : ''
+      const prime = n.sup?.length && n.sup.every((x) => x.t === 'mo' && '′″'.includes(x.v)) ? n.sup.map((x) => (x as { v: string }).v).join('') : ''
       const sup = prime || (n.sup ? '^' + box(n.sup) : '')
       return serializeOne(n.base) + (n.sub ? '_' + box(n.sub) : '') + sup
     }
@@ -142,12 +146,17 @@ function buildUp({ s, p }: Edit, eager = false): Edit | null {
   return { s: s.slice(0, st) + built + s.slice(p), p: np }
 }
 
+// is s[k] (a quote) the closing one?
+function inQuotesBefore(s: string, k: number) {
+  return (s.slice(0, k).split('"').length - 1) % 2 === 1
+}
+
 const insert = ({ s, p }: Edit, t: string): Edit => ({ s: s.slice(0, p) + t + s.slice(p), p: p + t.length })
 
 /** Type one character at the caret, the way Word reacts to it. */
 export function typeChar(e: Edit, ch: string): Edit {
   let { s, p } = e
-  if (ch === SO || ch === SC) return e
+  if (ch === SO || ch === SC || ch === BB) return e
   const inText = (s.slice(0, p).split('"').length - 1) % 2 === 1
   if (inText) return insert(e, ch)
 
@@ -168,6 +177,7 @@ export function typeChar(e: Edit, ch: string): Edit {
   if (ch === '.' && s.slice(p - 2, p) === '..') return { s: s.slice(0, p - 2) + '…' + s.slice(p), p: p - 1 }
 
   if (ch === ' ') {
+    if (s[p - 1] === '"' && inQuotesBefore(s, p - 1)) return insert({ s, p }, ' ') // after "text"
     // after ln, sin, max … the space just separates the name from its argument
     if (/(^|[^A-Za-z])(ln|log|exp|sin|cos|tan|max|min|lim|det|arg|mod|gcd|argmax|argmin)$/.test(s.slice(0, p))) return insert({ s, p }, ' ')
     const built = buildUp({ s, p })
@@ -203,6 +213,7 @@ function tidy(s: string): string {
     }
   }
   for (const k of stack) drop.add(k)
+  for (let k = 0; k < s.length; k++) if (s[k] === BB && !')]}⟩'.includes(s[k - 1])) drop.add(k)
   if (!drop.size) return s
   return Array.from(s).filter((_, k) => !drop.has(k)).join('')
 }
@@ -248,6 +259,7 @@ function isStop(s: string, p: number): boolean {
   const a = s[p - 1]
   const b = s[p]
   if (b === SO && OPS_WITH_BOX.has(a)) return false // between "/" and the denominator box
+  if (b === BB) return false // between ")" and its built mark
   if (OPS_WITH_BOX.has(b) && s[p + 1] === SO && (a === SC || NARY.has(a))) return false // between two boxes
   return true
 }
@@ -349,6 +361,7 @@ function unbuild(s: string, k: number): Edit {
 export function backspace({ s, p }: Edit): Edit | null {
   if (p <= 0) return null
   const a = s[p - 1]
+  if (a === BB) return { s: s.slice(0, p - 2) + s.slice(p), p: p - 2 } // ")" with its mark
   if (a === SC) return { s, p: p - 1 }
   if (a === SO) return unbuild(s, p - 1)
   if (s[p] === SO && OPS_WITH_BOX.has(a)) return unbuild(s, p)
@@ -357,6 +370,7 @@ export function backspace({ s, p }: Edit): Edit | null {
 
 /** Delete (forwards): never deletes a box marker, steps over it instead. */
 export function deleteForward({ s, p }: Edit): Edit | null {
+  if (s[p + 1] === BB) return { s: s.slice(0, p) + s.slice(p + 2), p }
   if (s[p] === SO || s[p] === SC || (OPS_WITH_BOX.has(s[p]) && s[p + 1] === SO)) return { s, p: moveCaret(s, p, 1) }
   return null
 }

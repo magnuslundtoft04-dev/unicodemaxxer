@@ -73,6 +73,15 @@ carries `data-a`/`data-b` (its position in that text), which
 `src/components/caret.ts` uses to draw the caret and turn clicks into a
 position. Backspace right after a built thing steps into it; at the start of
 a box it turns the thing back into typed text.
+A third marker, `BB`, goes after a closing bracket once Word has built it, so
+only the first space after `)` is eaten. Spaces Word keeps are shown (thin
+space, like Word) and can be selected and deleted. Selection works with the
+mouse, Shift+arrows and Ctrl+A.
+
+**Word is the reference, nothing extra.** Rules come from Word's math engine
+(Murray Sargent's UnicodeMathML grammar and its reference tests). The
+"Word's own reference cases" block in `umath.test.ts` is taken from those
+tests – if you change behaviour, check it against that, not against taste.
 
 `canonical()` takes the finished equation (as if you pressed space at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,

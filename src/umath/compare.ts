@@ -34,6 +34,8 @@ function key(n: Node): string {
       return `?${n.v}?`
     case 'ph':
       return '□'
+    case 'sp':
+      return ''
     case 'lit':
       return `L${n.v}`
     case 'group':

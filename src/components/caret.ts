@@ -74,3 +74,20 @@ export function posFromPoint(field: Element, x: number, y: number, textLength: n
   if (!best) return textLength
   return x < best.r.left + best.r.width / 2 ? best.a : best.b
 }
+
+export interface SelRect {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/** Boxes to shade for a selection from text position `from` to `to`. */
+export function selectionRects(field: Element, from: number, to: number): SelRect[] {
+  const math = field.querySelector('math')
+  if (!math) return []
+  const f = field.getBoundingClientRect()
+  return symbols(math)
+    .filter((s) => s.a >= from && s.b <= to && s.r.width > 0)
+    .map((s) => ({ left: s.r.left - f.left, top: s.r.top - f.top, width: s.r.width, height: s.r.height }))
+}
