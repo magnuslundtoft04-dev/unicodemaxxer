@@ -32,6 +32,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLLabelElement>(null)
+  const targetRef = useRef<HTMLDivElement>(null)
   const [caret, setCaret] = useState(0) // position in the field's text
   const [anchor, setAnchor] = useState(0) // other end of a selection (= caret if none)
   const [caretAt, setCaretAt] = useState<CaretBox | null>(null)
@@ -45,6 +46,35 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
+
+  // long formulas shrink to fit the column instead of spilling out of it
+  useLayoutEffect(() => {
+    const el = targetRef.current
+    if (!el) return
+    const fit = () => {
+      el.style.fontSize = ''
+      const math = el.querySelector('math')
+      if (!math) return
+      const room = el.clientWidth
+      const need = math.getBoundingClientRect().width
+      if (need > room) {
+        const base = parseFloat(getComputedStyle(el).fontSize)
+        el.style.fontSize = Math.max(14, Math.floor((base * room) / need)) + 'px'
+      }
+    }
+    fit()
+    // refit only when the column gets wider or narrower (our own font change
+    // alters the height, which must not trigger another round)
+    let width = el.clientWidth
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth !== width) {
+        width = el.clientWidth
+        fit()
+      }
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [target])
   const live = useMemo(() => (input ? renderLive(input) : ''), [input])
 
   const elapsed = startedAt ? (now - startedAt) / 1000 : 0
@@ -261,18 +291,26 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   return (
     <div className="run">
-      <div className="run-stats mono">
-        <span className={duration && left < 10 && startedAt ? 'low' : ''}>
-          {duration ? formatTime(startedAt ? left : duration) : 'zen'}
-        </span>
-        <span>{result.solved} solved</span>
-        <span>{result.points} pts</span>
-      </div>
-
-      <div className={'target' + (flash ? ' ok' : '')}>
+      <div ref={targetRef} className={'target' + (flash ? ' ok' : '')}>
         <MathView mathml={target} />
       </div>
       <div className="formula-name">{formula.name}</div>
+
+      {/* right above the answer, where your eyes already are */}
+      <div className="run-stats mono">
+        <span className={duration && left < 10 && startedAt ? 'low' : ''}>
+          {duration ? (
+            <>
+              <b>{formatTime(startedAt ? left : duration)}</b> left
+            </>
+          ) : (
+            'zen'
+          )}
+        </span>
+        <span>
+          <b>{result.solved}</b> solved · <b>{result.points}</b> pts
+        </span>
+      </div>
 
       {/* The real input is invisible; what you see is the equation as Word
           would show it right now, built up on space, = , + and so on. */}
@@ -319,7 +357,14 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       )}
 
       <div className="keys hint">
-        enter = done · tab = skip · shift+enter = show answer{allowRestart || !duration ? ` · esc = ${duration ? 'restart' : 'stop'}` : ''}
+        {['enter done', 'tab skip', 'shift+enter show answer', ...(allowRestart || !duration ? [`esc ${duration ? 'restart' : 'stop'}`] : [])].map(
+          (k, i) => (
+            <span key={k}>
+              {i > 0 && ' · '}
+              <span className="key">{k}</span>
+            </span>
+          ),
+        )}
       </div>
     </div>
   )

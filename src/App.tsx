@@ -30,9 +30,8 @@ export default function App() {
     <div className="wrap">
       <header>
         <h1>
-          <a href="#practice">unicodemaxxer</a>
+          <a href="#practice" title="get fast at typing equations in word">unicodemaxxer</a>
         </h1>
-        <span className="tagline">get fast at typing equations in word.</span>
         <nav>
           {(Object.keys(PAGES) as PageId[]).map((id) =>
             id === page ? (

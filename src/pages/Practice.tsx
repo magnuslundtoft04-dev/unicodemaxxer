@@ -43,8 +43,13 @@ export function Practice() {
         restart()
       }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    // listen from the next tick: the Esc that ended a zen round is still on its
+    // way up to window and would otherwise skip the result screen at once
+    const t = setTimeout(() => window.addEventListener('keydown', onKey))
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [result])
 
   return (
