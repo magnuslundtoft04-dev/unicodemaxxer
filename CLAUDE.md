@@ -51,7 +51,8 @@ npm run build    # type-check + production build
 | `src/umath/word.ts` | replays typing key by key like Word (autobuildup) – what the field shows, and the final equation |
 | `src/umath/compare.ts` | canonical form + `matches()` – decides right/wrong |
 | `src/umath/controlWords.ts` | `\alpha` → α etc. Add control words here. |
-| `src/data/formulas.ts` | **the formula bank.** Add formulas here. |
+| `src/data/bank/*.txt` | **the formula bank** – one text file per subject, `name: formula` per line. Add formulas here. |
+| `src/data/formulas.ts` | reads the bank files, sets levels automatically |
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
 | `src/pages/*` | practice, race, how-to-type, your bests |
 
@@ -92,6 +93,19 @@ the bank several ways (extra spaces, a typo fixed with backspace …).
   - **Grzegorz:** race / multiplayer (`src/pages/Race.tsx`), leaderboards.
   - **Shared, ask first:** `src/umath/` (the parser), `src/components/Run.tsx`,
     `src/styles.css`.
+
+## The formula bank
+
+- Only formulas from the syllabus books: Newbold (stats 1), Hanke & Wichern +
+  Hair (stats 2), Perloff (micro), Blanchard (macro). Use the book's notation.
+- Every formula must train something: `npm test` rejects anything with fewer
+  than two "Word tricks" (fraction, script, root, sum, accent, `\greek` …), so
+  `Y=C+I+G+NX` can't sneak in.
+- Levels are automatic: each subject is sorted by how hard it is to type and
+  split in three. Don't write levels by hand.
+- Watch out for Word's build-up: a space after `)` is eaten, so
+  `(a+b) c/d` becomes one fraction `((a+b)c)/d`. Write `(a+b)(c/d)` if you
+  mean the product.
 
 ## Ideas parked for later
 

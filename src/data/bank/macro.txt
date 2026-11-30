@@ -1,0 +1,96 @@
+# MACROECONOMICS – HA Almen, CBS
+# Book: Blanchard, Macroeconomics (Global Edition) – notation follows the book
+# (c_0 + c_1, ε = EP/P^*, IS-LM-PC, π^e …).
+#
+# One formula per line:   name: formula
+# Write the formula exactly as you'd type it in a Word equation.
+# The level (basic / mid / exam) is worked out automatically from how hard it is to type.
+# Lines starting with # are ignored.
+
+# --- national accounts ---
+growth rate of GDP: g_Y=(Y_t-Y_(t-1))/Y_(t-1)
+GDP deflator: P_t=$Y_t/Y_t
+inflation rate: \pi_t=(P_t-P_(t-1))/P_(t-1)
+unemployment rate: u=U/L=U/(N+U)
+
+# --- goods market ---
+consumption function: C=c_0+c_1 Y_D
+disposable income: Y_D\equiv Y-T
+saving: S=-c_0+(1-c_1)(Y-T)
+equilibrium output: Y=1/(1-c_1) [c_0+I\bar+G-c_1 T]
+the multiplier: m=1/(1-c_1)
+multiplier with a proportional tax: m=1/(1-c_1 (1-t))
+
+# --- financial markets and IS-LM ---
+bond price: $P_B=$100/(1+i)
+interest rate from the bond price: i=($100-$P_B)/$P_B
+investment function: I=b_0+b_1 Y-b_2 i
+IS curve, linear: Y=c_0+c_1 (Y-T)+b_0+b_1 Y-b_2 i+G
+LM curve: i=i\bar
+real interest rate, exact: 1+r_t=(1+i_t) P_t/P_(t+1)^e
+real interest rate via inflation: 1+r_t=(1+i_t)/(1+\pi_(t+1)^e)
+real interest rate, approximation: r_t\approx i_t-\pi_(t+1)^e
+investment with a risk premium: I=b_0+b_1 Y-b_2 (r+x)
+
+# --- labour market ---
+price setting, real wage: W/P=1/(1+m)
+natural rate condition: F(u_n,z)=1/(1+m)
+natural rate of unemployment: u_n=(m+z)/\alpha
+natural level of output: Y_n=L(1-u_n)
+
+# --- phillips curve and IS-LM-PC ---
+phillips curve: \pi_t=\pi_t^e+(m+z)-\alpha u_t
+phillips curve, unemployment gap: \pi_t-\pi_t^e=-\alpha(u_t-u_n)
+expected inflation: \pi_t^e=\theta\pi_(t-1)+(1-\theta)\pi\bar
+phillips curve with expectations: \pi_t=(1-\theta)\pi\bar+\theta\pi_(t-1)+(m+z)-\alpha u_t
+accelerationist phillips curve: \pi_t-\pi_(t-1)=-\alpha(u_t-u_n)
+output gap and unemployment: Y-Y_n=-L(u-u_n)
+phillips curve in output: \pi-\pi^e=(\alpha/L)(Y-Y_n)
+phillips curve, anchored expectations: \pi-\pi\bar=(\alpha/L)(Y-Y_n)
+
+# --- growth ---
+production per worker: Y/N=F(K/N,1)
+capital accumulation: K_(t+1)=(1-\delta)K_t+I_t
+capital per worker over time: K_(t+1)/N-K_t/N=s Y_t/N-\delta K_t/N
+steady state condition: s f(K^*/N)=\delta K^*/N
+square-root production function: Y/N=\sqrt(K/N)
+steady-state capital per worker: K^*/N=(s/\delta)^2
+steady-state output per worker: Y^*/N=s/\delta
+steady state with productivity A: Y^*/N=A^2 s/\delta
+cobb-douglas steady state: Y^*/N=(s/\delta)^(\alpha/(1-\alpha))
+consumption per worker: C/N=(1-s)Y/N
+output per effective worker: Y/(AN)=f(K/(AN))
+steady state with technological progress: s f(K/(AN))=(\delta+g_A+g_N)K/(AN)
+balanced growth: g_Y=g_K=g_A+g_N
+solow residual: residual\equiv g_Y-[\alpha g_N+(1-\alpha)g_K]
+
+# --- expectations ---
+present value: $V_t=$z_t+($z_(t+1)^e)/(1+i_t)+($z_(t+2)^e)/((1+i_t)(1+i_(t+1)^e))+\cdots
+present value, constant interest rate: $V_t=$z_t+($z_(t+1)^e)/(1+i)+($z_(t+2)^e)/(1+i)^2+\cdots
+one-year bond price: $P_(1t)=100/(1+i_(1t))
+two-year bond price: $P_(2t)=100/((1+i_(1t))(1+i_(1t+1)^e))
+yield on a two-year bond: i_(2t)\approx 1/2 (i_(1t)+i_(1t+1)^e)
+stock price: Q_t=(D_(t+1)^e)/(1+r_(1t))+(D_(t+2)^e)/((1+r_(1t))(1+r_(1t+1)^e))+\cdots
+value of a machine: V(\Pi_t^e)=(\Pi_(t+1)^e)/(1+r_t)+((1-\delta)\Pi_(t+2)^e)/((1+r_t)(1+r_(t+1)^e))+\cdots
+user cost of capital: V(\Pi_t)=\Pi_t/(r_t+\delta)
+investment and profit: I_t=I(\Pi_t/(r_t+\delta))
+
+# --- open economy ---
+real exchange rate: \varepsilon=EP/P^*
+uncovered interest parity: (1+i_t)=(1+i_t^*)(E_t/E_(t+1)^e)
+interest parity, approximation: i_t\approx i_t^*-(E_(t+1)^e-E_t)/E_t
+exchange rate from interest parity: E_t=(1+i_t)/(1+i_t^*) E_(t+1)^e
+demand for domestic goods: Z=C+I+G-IM/\varepsilon+X
+net exports: NX\equiv X-IM/\varepsilon
+exports: X=X(Y^*,\varepsilon)
+goods market, open economy: Y=C(Y-T)+I(Y,r)+G+NX(Y,Y^*,\varepsilon)
+open-economy multiplier: m=1/(1-c_1-d_1+m_1)
+IS curve with interest parity: Y=C(Y-T)+I(Y,r)+G+NX(Y,Y^*,(1+i)/(1+i^*) E\bar^e)
+
+# --- fiscal and monetary policy ---
+government budget constraint: B_t=(1+r)B_(t-1)+G_t-T_t
+change in debt: B_t-B_(t-1)=rB_(t-1)+G_t-T_t
+debt ratio: B_t/Y_t=(1+r-g) B_(t-1)/Y_(t-1)+(G_t-T_t)/Y_t
+change in the debt ratio: B_t/Y_t-B_(t-1)/Y_(t-1)=(r-g) B_(t-1)/Y_(t-1)+(G_t-T_t)/Y_t
+taylor rule: i_t=i\bar+a(\pi_t-\pi\bar)-b(u_t-u_n)
+neutral nominal rate: i\bar=r_n+\pi\bar
