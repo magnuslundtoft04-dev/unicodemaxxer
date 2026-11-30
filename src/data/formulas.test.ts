@@ -43,6 +43,17 @@ describe('formula bank', () => {
     expect(notBasic('W/P=1/(1+m)')).toBe(false)
   })
 
+  it('keeps second-semester statistics and \\lambda out of basic', () => {
+    const stats = FORMULAS.filter((f) => f.subject === 'stats')
+    const names = (re: RegExp) => stats.filter((f) => f.level === 1 && re.test(f.src)).map((f) => f.src)
+    expect(names(/\\lambda(?![a-z])/)).toEqual([])
+    for (const n of ['multiple regression model', 'durbin-watson statistic', 'holt, level', 'AR(1) model', 'logit']) {
+      expect(stats.find((f) => f.name === n)?.level).toBeGreaterThan(1)
+    }
+    // the first semester is untouched: a plain formula can still be basic
+    expect(stats.find((f) => f.name === 'complement rule')?.level).toBe(1)
+  })
+
   it('has a Danish name for every formula (bank/da.txt)', () => {
     const missing = FORMULAS.filter((f) => !(f.name in DANISH)).map((f) => f.name)
     expect(missing).toEqual([])

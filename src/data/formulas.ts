@@ -35,14 +35,16 @@ export const LEVELS: Level[] = [1, 2, 3]
 // labels for subjects and levels are in src/lib/i18n.ts (English and Danish)
 
 /** Read a bank file. Exported for the tests. */
-export function parseBank(text: string): { name: string; src: string; line: number }[] {
-  const rows: { name: string; src: string; line: number }[] = []
+export function parseBank(text: string): { name: string; src: string; line: number; second: boolean }[] {
+  const rows: { name: string; src: string; line: number; second: boolean }[] = []
+  let second = false // after a `#! second semester` line
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim()
+    if (line.startsWith('#! second semester')) second = true
     if (!line || line.startsWith('#')) return
     const cut = line.indexOf(': ')
     if (cut < 1) throw new Error(`bank line ${i + 1}: expected "name: formula", got "${line}"`)
-    rows.push({ name: line.slice(0, cut).trim(), src: line.slice(cut + 2).trim(), line: i + 1 })
+    rows.push({ name: line.slice(0, cut).trim(), src: line.slice(cut + 2).trim(), line: i + 1, second })
   })
   return rows
 }
@@ -98,7 +100,8 @@ export const DANISH: Record<string, string> = Object.fromEntries(parseBank(daTxt
 
 /**
  * Too much for "basic", however short: a big operator (∑ ∏ ∫), a root, or a
- * fraction inside a fraction. These start at mid.
+ * fraction inside a fraction. These start at mid. (Statistics adds two more
+ * rules in build(): second-semester formulas and anything with \lambda.)
  */
 export function notBasic(src: string): boolean {
   const s = structure(src)
@@ -116,7 +119,7 @@ export function notBasic(src: string): boolean {
 function build(subject: Subject, text: string): Formula[] {
   const rows = parseBank(text)
   const ranked = rows
-    .map((r, i) => ({ ...r, i, d: difficulty(r.src), hard: notBasic(r.src) }))
+    .map((r, i) => ({ ...r, i, d: difficulty(r.src), hard: notBasic(r.src) || r.second || (subject === 'stats' && /\\lambda(?![a-z])/.test(r.src)) }))
     .sort((a, b) => a.d - b.d || a.i - b.i)
   // a third of the subject is basic: the easiest formulas that are allowed to
   // be; the rest, still in order of difficulty, split into mid and maxx

@@ -96,7 +96,11 @@ function node(n: Node): string {
       // a gap from the font, like in Word; the "acc" class keeps it full size.
       return `<mover><mrow>${node(n.base)}</mrow><mo class="acc"${src(n)}>${ACCENT_GLYPH[n.acc] ?? n.acc}</mo></mover>`
     case 'sqrt':
-      if (n.op === '√') return `<msqrt>${row(n.body)}</msqrt>`
+      // Not <msqrt>: the browser builds the radical sign from the math font's
+      // glyph pieces, and with Cambria Math the top of the sign didn't meet the
+      // bar (a step at the top). Here the sign is a stretched drawing and the
+      // bar a border, both in styles.css (.rt), the same in every font.
+      if (n.op === '√') return `<mrow class="rt"><mrow class="rt-in">${seq(n.body)}</mrow></mrow>`
       return `<mroot>${row(n.body)}<mn>${n.op === '∛' ? 3 : 4}</mn></mroot>`
     case 'nary': {
       const op = `<mo${src(n)}>${n.op}</mo>`
