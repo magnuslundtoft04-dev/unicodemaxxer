@@ -1,6 +1,7 @@
 // Control words as Word's equation editor knows them (Math AutoCorrect).
-// Typing \alpha in a Word equation turns it into α. Only the ones that
-// matter for stats/micro/macro are listed here – add more when needed.
+// Typing \alpha in a Word equation turns it into α. Covers Word's list of
+// symbol control words; structures Word has that are off-syllabus (matrices,
+// boxes, braces over things) are left out.
 
 export const CONTROL_WORDS: Record<string, string> = {
   // greek, lower
@@ -20,7 +21,7 @@ export const CONTROL_WORDS: Record<string, string> = {
   cup: '∪', cap: '∩', setminus: '∖', emptyset: '∅',
   forall: '∀', exists: '∃', neg: '¬', wedge: '∧', vee: '∨',
   to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒', Leftarrow: '⇐',
-  Leftrightarrow: '⇔', leftrightarrow: '↔', iff: '⇔', mid: '∣',
+  Leftrightarrow: '⇔', leftrightarrow: '↔', iff: '⟺', mid: '∣',
   cdots: '⋯', ldots: '…', dots: '…', vdots: '⋮', ddots: '⋱',
 
   // symbols
@@ -36,6 +37,30 @@ export const CONTROL_WORDS: Record<string, string> = {
 
   // structure
   of: '▒', naryand: '▒', atop: '¦',
+
+  // the rest of Word's Math AutoCorrect symbols, so whatever works in Word works here
+  aleph: 'ℵ', beth: 'ℶ', gimel: 'ℷ', daleth: 'ℸ', hbar: 'ℏ', imath: 'ı', jmath: 'ȷ', wp: '℘',
+  Re: 'ℜ', Im: 'ℑ', inc: '∆', angle: '∠', varpi: 'ϖ', varrho: 'ϱ', varsigma: 'ς',
+  dd: 'ⅆ', Dd: 'ⅅ', ee: 'ⅇ', ii: 'ⅈ', jj: 'ⅉ',
+  prime: '′', pprime: '″', ppprime: '‴', pppprime: '⁗',
+  because: '∵', therefore: '∴', ratio: '∶', bot: '⊥', top: '⊤', perp: '⊥',
+  asymp: '≍', cong: '≅', doteq: '≐', simeq: '≃', prec: '≺', preceq: '⪯', succ: '≻', succeq: '⪰',
+  ni: '∋', superset: '⊃', superseteq: '⊇', sqsubseteq: '⊑', sqsuperseteq: '⊒', sqcap: '⊓', sqcup: '⊔',
+  parallel: '∥', norm: '‖', Vert: '‖', vert: '|', vbar: '│',
+  vdash: '⊢', dashv: '⊣', models: '⊨', bowtie: '⋈', wr: '≀',
+  circ: '∘', bullet: '∙', star: '⋆', diamond: '⋄', uplus: '⊎',
+  oplus: '⊕', ominus: '⊖', otimes: '⊗', oslash: '⊘', odot: '⊙', amalg: '∐',
+  bigodot: '⨀', bigoplus: '⨁', bigotimes: '⨂', bigsqcup: '⨆', biguplus: '⨄', bigvee: '⋁', bigwedge: '⋀',
+  oiint: '∯', oiiint: '∰', coint: '∲', aoint: '∳',
+  gets: '←', uparrow: '↑', downarrow: '↓', Uparrow: '⇑', Downarrow: '⇓', updownarrow: '↕', Updownarrow: '⇕',
+  longleftarrow: '⟵', longrightarrow: '⟶', longleftrightarrow: '⟷',
+  Longleftarrow: '⟸', Longrightarrow: '⟹', Longleftrightarrow: '⟺',
+  hookleftarrow: '↩', hookrightarrow: '↪', leftharpoonup: '↼', leftharpoondown: '↽',
+  rightharpoonup: '⇀', rightharpoondown: '⇁', lrhar: '⇋', rlhar: '⇌',
+  nearrow: '↗', nwarrow: '↖', searrow: '↘', swarrow: '↙', rddots: '⋰',
+  lceil: '⌈', rceil: '⌉', lfloor: '⌊', rfloor: '⌋', lbrace: '{', rbrace: '}', lbrack: '[', rbrack: ']',
+  bra: '⟨', ket: '⟩',
+  clubsuit: '♣', diamondsuit: '♢', heartsuit: '♡', spadesuit: '♠',
 
   // accents (combining, they go AFTER the letter: x\bar → x̄)
   bar: '̅', hat: '̂', tilde: '̃', dot: '̇', ddot: '̈',

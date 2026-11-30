@@ -162,8 +162,8 @@ winters, seasonal: S_t=\gamma Y_t/L_t+(1-\gamma)S_(t-s)
 winters, forecast: Y\hat_(t+p)=(L_t+pT_t)S_(t-s+p)
 multiplicative decomposition: Y_t=T_t\times S_t\times I_t
 linear trend: T\hat_t=b_0+b_1 t
-first difference: Y_t'=Y_t-Y_(t-1)
-generalised differences (autocorrelated errors): Y_t'=Y_t-\rho Y_(t-1)
+first difference: Y'_t=Y_t-Y_(t-1)
+generalised differences (autocorrelated errors): Y'_t=Y_t-\rho Y_(t-1)
 
 # --- forecasting: ARIMA ---
 AR(1) model: Y_t=\phi_0+\phi_1 Y_(t-1)+\varepsilon_t

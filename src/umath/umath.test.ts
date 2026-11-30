@@ -264,7 +264,9 @@ describe('boxes, like in a Word equation', () => {
 
   it('a space Word keeps splits the numerator (iℏ ∂ψ/∂t), one right before / does not', () => {
     expect(canonical('2 x/y')).toBe('2F{x}{y}')
-    expect(canonical('i\\hbar \\partial \\psi/\\partial t')).toBe(canonical('i\\hbar  \\partial \\psi/\\partial t'))
+    // the space after \hbar is eaten by the control word; a second one is kept and splits
+    expect(canonical('i\\hbar \\partial \\psi/\\partial t')).toBe('F{iℏ∂ψ}{∂t}')
+    expect(canonical('i\\hbar  \\partial \\psi/\\partial t')).toBe('iℏF{∂ψ}{∂t}')
     expect(canonical('a /b')).toBe('F{a}{b}')
   })
 
@@ -410,5 +412,43 @@ describe('multiplication is *', () => {
   it('shows * as Word does (∗) and leaves \\cdots alone', () => {
     expect(renderWord('a*b')).toContain('∗')
     expect(canonical('a+\\cdots')).toBe('a+⋯')
+  })
+})
+
+describe('the big check-up', () => {
+  it("knows Word's symbol control words", () => {
+    for (const [cw, ch] of [['hbar', 'ℏ'], ['therefore', '∴'], ['because', '∵'], ['circ', '∘'], ['oplus', '⊕'],
+      ['lceil', '⌈'], ['rfloor', '⌋'], ['Longrightarrow', '⟹'], ['iff', '⟺'], ['dd', 'ⅆ'], ['norm', '‖']]) {
+      expect(canonical('a\\' + cw + ' b')).toBe('a' + ch + 'b')
+    }
+  })
+
+  it("puts a prime after a script letter in the script, like Word (Y_t' → Y with t′)", () => {
+    expect(canonical("Y_t'")).toBe('S{Y}{S{t}{}{′}}{}')
+    expect(canonical("Y'_t")).toBe('S{Y}{t}{′}')
+    expect(canonical('a\\prime')).toBe('S{a}{}{′}')
+  })
+
+  it('treats ⌈ ⌉ ⌊ ⌋ as brackets', () => {
+    expect(canonical('\\lceil x/2\\rceil ')).toBe('⌈F{x}{2}⌉')
+  })
+
+  it('a space after ln is not an extra gap (Word: function apply)', () => {
+    expect(renderWord('ln x')).not.toContain('<mspace')
+    expect(renderWord('a b')).toContain('<mspace')
+  })
+
+  it('big operators from the list build limits', () => {
+    expect(canonical('\\bigoplus_(i=1)^n x_i')).toBe('N⨁{i=1}{n}S{x}{i}{}')
+  })
+})
+
+describe('signs', () => {
+  it('a minus after = or ( or at the start is a sign, tight like Word', () => {
+    expect(renderWord('x=-1/\\varepsilon')).toContain('form="prefix"')
+    expect(renderWord('-b')).toContain('form="prefix"')
+    expect(renderWord('(-b)')).toContain('form="prefix"')
+    expect(renderWord('a-b')).not.toContain('form="prefix"')
+    expect(renderWord('(a)-b')).not.toContain('form="prefix"')
   })
 })
