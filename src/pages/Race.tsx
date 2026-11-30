@@ -12,8 +12,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
-import { HAIR, Ladders, Podium, type Climber } from '../components/Ladder'
-import { formulaSequence, formulaWeight, ladderPosition, ladderTotal, randomSeed, store, TOP, validTime } from '../lib/util'
+import { COLORS, Ladders, Podium, type Climber } from '../components/Ladder'
+import { climbPosition, formulaSequence, formulaWeight, hintDelay, ladderTotal, randomSeed, store, TOP, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
 import { levelOptions, subjectOptions, timeOptions } from './Practice'
 import type { Room } from '../lib/room'
@@ -29,7 +29,7 @@ interface Settings {
 
 interface Player {
   name: string
-  order: number // join order: decides the hair colour
+  order: number // join order: decides the colour
   pos: number // place on the ladder, 0 (−3) … TOP (12)
   hops: number // solved formulas
   gone?: boolean
@@ -58,7 +58,6 @@ type Phase = 'menu' | 'connecting' | 'lobby' | 'countdown' | 'running' | 'waitin
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ'
 const COUNTDOWN = 3
 const MAX_PLAYERS = 5
-const HINT_AFTER = 10 // seconds without solving
 const BEAT = 1000 // heartbeat
 const LOST = 6000 // silent this long = gone
 const ANSWER = 5000 // a room that doesn't answer a hello within this doesn't exist
@@ -355,7 +354,7 @@ export function Race() {
     const id = myIdRef.current
     const me = playersRef.current[id]
     if (!me) return
-    const pos = ladderPosition(solvedWeight.current + partialWeight.current, total)
+    const pos = climbPosition(solvedWeight.current, partialWeight.current, total)
     const hops = me.hops
     if (roleRef.current === 'host') {
       moved(id, pos, hops)
@@ -403,7 +402,7 @@ export function Race() {
 
   const climbers: Climber[] = Object.entries(players)
     .sort((a, b) => a[1].order - b[1].order)
-    .map(([id, pl]) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, hair: HAIR[pl.order % HAIR.length], me: id === myId, gone: pl.gone }))
+    .map(([id, pl]) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, color: COLORS[pl.order % COLORS.length], me: id === myId, gone: pl.gone }))
   const hostName = Object.values(players).find((pl) => pl.order === 0)?.name ?? t.theHost
 
   if (phase === 'menu' || phase === 'connecting') {
@@ -497,7 +496,7 @@ export function Race() {
           allowRestart={false}
           allowPeek={false}
           showPoints={false}
-          hintAfter={HINT_AFTER}
+          hintAfter={hintDelay}
           onPartial={onPartial}
           onSolved={onSolved}
           onFinish={timeUp}

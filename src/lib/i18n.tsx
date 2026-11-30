@@ -58,7 +58,7 @@ const en = {
   // race
   raceTitle: 'race',
   raceIntro: (max: number) =>
-    `2 to ${max} players, same formulas, same clock. Climb from −3 to 12 – every bit you get right takes you up. First to 12 wins; otherwise the highest when time runs out. Make a room and send the code to your friends.`,
+    `2 to ${max} players, same formulas, same clock. Climb from −3 to 12 – every bit you get right takes you up, and you reach 12 by finishing a formula. First to 12 wins; otherwise the highest when time runs out. Make a room and send the code to your friends.`,
   yourName: 'your name',
   makeRoom: 'make a room',
   or: 'or',
@@ -135,7 +135,7 @@ const da: Strings = {
 
   raceTitle: 'kapløb',
   raceIntro: (max) =>
-    `2 til ${max} spillere, samme formler, samme ur. Klatr fra −3 til 12 – hver bid du skriver rigtigt, bringer dig op. Først til 12 vinder; ellers vinder den højeste, når tiden løber ud. Lav et rum og send koden til dine venner.`,
+    `2 til ${max} spillere, samme formler, samme ur. Klatr fra −3 til 12 – hver bid du skriver rigtigt, bringer dig op, og 12 når du ved at gøre en formel færdig. Først til 12 vinder; ellers vinder den højeste, når tiden løber ud. Lav et rum og send koden til dine venner.`,
   yourName: 'dit navn',
   makeRoom: 'lav et rum',
   or: 'eller',

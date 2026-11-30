@@ -24,7 +24,7 @@ interface Props {
   // race: how much of the current formula is right (0…1), and each solved formula
   onPartial?: (fraction: number, f: Formula) => void
   onSolved?: (f: Formula) => void
-  hintAfter?: number // seconds without solving before the hint shows (race)
+  hintAfter?: (f: Formula) => number // seconds without solving before the hint shows (race)
   allowPeek?: boolean // shift+enter shows the answer (practice)
   showPoints?: boolean // practice scores points; the race scores grades
 }
@@ -319,7 +319,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     inputRef.current?.focus()
   }
 
-  const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter * 1000
+  const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter(formula) * 1000
 
   return (
     <div className="run">

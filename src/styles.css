@@ -316,32 +316,28 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
   margin: 20px 0 10px;
 }
 
-/* the ladders: one per player, side by side */
+/* the ladders: one per player, side by side, as big as the page allows */
 .ladders {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: 24px 0 8px;
+  gap: 8px;
+  margin: 22px 0 8px;
   border-top: 1px solid var(--rule);
-  padding-top: 14px;
+  padding-top: 10px;
 }
-.ladder { margin: 0; text-align: center; color: var(--fg); }
-.ladder svg { display: block; overflow: visible; }
-.ladder .rung { font-family: var(--serif); font-size: 12px; fill: var(--muted); stroke: none; }
-.ladder figcaption { display: flex; flex-direction: column; font-size: 15px; line-height: 1.3; }
-.ladder .who { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ladder.me .who { font-weight: bold; }
-.ladder .grade { color: var(--muted); font-size: 14px; }
+.ladder { margin: 0; flex: 1 1 0; max-width: 230px; min-width: 0; text-align: center; }
+.ladder svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.ladder .rail { stroke: var(--fg); stroke-width: 2.2; }
+.ladder .rung { stroke: var(--fg); stroke-width: 1.4; opacity: 0.55; }
+.ladder .grade-rung { stroke-width: 2.4; opacity: 1; }
+.ladder .ground { stroke: var(--rule); stroke-width: 2; }
+.ladder .grade-label { font-family: var(--serif); font-size: 15px; fill: var(--muted); }
+.ladder .grade-label.here { fill: var(--fg); font-weight: bold; font-size: 17px; }
+.ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 4px; }
+.ladder .who { font-weight: bold; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ladder.me .who { text-decoration: underline; text-underline-offset: 3px; }
+.ladder .grade { font-family: var(--serif); font-size: 22px; }
 .ladder.gone { opacity: 0.35; }
-/* climbing: glide up; a solved formula is a little hop */
-.ladder .climber { transition: transform 0.45s ease-out; }
-.ladder .hop { animation: hop 0.4s ease-out; }
-@keyframes hop { 40% { transform: translateY(-9px); } 100% { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) {
-  .ladder .climber { transition: none; }
-  .ladder .hop { animation: none; }
-}
 
 /* the hint after 10 s without solving */
 .hint-pop {
@@ -353,14 +349,15 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
 
 /* the end: a podium */
 .result-race h2 { font-size: 28px; margin-bottom: 2px; }
-.podium { display: flex; justify-content: center; align-items: flex-end; gap: 0; margin: 26px 0 6px; }
-.podium .step { margin: 0; width: 120px; text-align: center; color: var(--fg); }
-.podium .step svg { display: block; margin: 0 auto; overflow: visible; }
-.podium .block { border: 1px solid var(--fg); border-bottom: none; display: flex; justify-content: center; align-items: flex-start; }
-.podium .place { font-family: var(--serif); font-size: 20px; margin-top: 4px; }
-.podium figcaption { display: flex; flex-direction: column; padding-top: 6px; border-top: 1px solid var(--fg); }
-.podium .me .who { font-weight: bold; }
-.podium .grade { color: var(--muted); font-size: 15px; }
+.podium { display: flex; justify-content: center; align-items: flex-end; margin: 26px 0 6px; }
+.podium .step { margin: 0; width: 130px; text-align: center; }
+.podium .standing { display: block; width: 56px; margin: 0 auto 2px; }
+.podium .block { border: 1.5px solid var(--fg); border-bottom: none; display: flex; justify-content: center; align-items: flex-start; }
+.podium .place { font-family: var(--serif); font-size: 22px; margin-top: 4px; }
+.podium figcaption { display: flex; flex-direction: column; padding-top: 6px; border-top: 1.5px solid var(--fg); }
+.podium .who { font-weight: bold; }
+.podium .me .who { text-decoration: underline; text-underline-offset: 3px; }
+.podium .grade { font-family: var(--serif); font-size: 20px; }
 .rest { margin: 12px auto 0; width: fit-content; color: var(--muted); }
 .rest .me { color: var(--fg); font-weight: bold; }
 

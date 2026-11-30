@@ -53,25 +53,41 @@ export function formulaWeight(f: Formula) {
 }
 
 // How many average formulas it takes to get from −3 to 12. Exam formulas are
-// longer, so fewer of them; two minutes is a little easier per minute.
+// longer, so fewer of them; two minutes is a little easier per minute. HARDER
+// makes every character count 30 % less than in the first version.
 const FORMULAS_TO_TOP: Record<Level, number> = { 1: 4, 2: 3, 3: 2.5 }
+const HARDER = 1 / 0.7
 
 /** Total weight needed to climb from −3 to 12 in a race with these settings. */
 export function ladderTotal(subject: Subject, level: Level, duration: number) {
   const pool = FORMULAS.filter((f) => f.subject === subject && f.level === level)
   const avg = pool.reduce((a, f) => a + formulaWeight(f), 0) / Math.max(1, pool.length)
   const minutes = duration / 60
-  return FORMULAS_TO_TOP[level] * avg * (minutes <= 1 ? 1 : minutes * 0.875)
+  return FORMULAS_TO_TOP[level] * HARDER * avg * (minutes <= 1 ? 1 : minutes * 0.875)
 }
 
-/** Ladder position 0 (−3) … TOP (12) for this much weight. */
-export function ladderPosition(weight: number, total: number) {
-  return Math.max(0, Math.min(TOP, (weight / total) * TOP))
+// From 10 upwards the climb slows down, and 12 itself is only reached by
+// finishing a formula: half a formula can take you close, never over the top.
+const SLOW_FROM = TOP - 1 // the 10 rung
+
+/** Ladder position 0 (−3) … TOP (12) for solved weight + the part of the current formula that's right. */
+export function climbPosition(solved: number, partial: number, total: number) {
+  if (solved >= total) return TOP
+  const raw = Math.max(0, ((solved + partial) / total) * TOP)
+  if (raw <= SLOW_FROM) return raw
+  // ease in towards 12 without reaching it
+  return SLOW_FROM + 0.92 * (1 - Math.exp(-(raw - SLOW_FROM) * 1.6))
 }
 
-/** The grade you end on: the nearest rung. */
+/** The grade you end on: the nearest rung – but 12 only once you've reached it. */
 export function gradeAt(position: number) {
-  return GRADES[Math.max(0, Math.min(TOP, Math.round(position)))]
+  if (position >= TOP) return GRADES[TOP]
+  return GRADES[Math.max(0, Math.min(TOP - 1, Math.round(position)))]
+}
+
+/** Seconds before the race hint shows: 10 s for short formulas, more for long ones. */
+export function hintDelay(f: Formula) {
+  return 10 + Math.max(0, formulaWeight(f) - 15) * 0.4
 }
 
 export const LEVEL_MULTIPLIER: Record<Level, number> = { 1: 1, 2: 1.5, 3: 2 }

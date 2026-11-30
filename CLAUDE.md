@@ -118,15 +118,23 @@ everyone's place, ends the race and relays scores. Settings: subject, level,
 60 or 120 s (no zen in a race). Times everywhere are 60 s, 120 s and (practice
 only) zen – 30 s is gone.
 
-- Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. Progress =
-  weight of solved formulas (`formulaWeight` = typed length) + the part of the
-  current one that's right (`partialMatch`, symbols in reading order). Reaching
-  12 takes `ladderTotal()` – about 4 / 3 / 2.5 average formulas (basic / mid /
-  exam) in 60 s, ×1.75 in 120 s (a bit easier per minute).
+- Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12, drawn as a
+  stick figure seen from behind, climbing hand over hand and foot over foot
+  (`Ladder.tsx`; the limbs follow the animated height, one cycle per two
+  rungs). One colour per player. The view follows the climber, so 12 only
+  comes into sight near the top.
+- Progress = weight of solved formulas (`formulaWeight` = typed length) + the
+  part of the current one that's right (`partialMatch`, symbols in reading
+  order), via `climbPosition()`. Reaching 12 takes `ladderTotal()` – about
+  4 / 3 / 2.5 average formulas (basic / mid / exam) ÷ 0.7 in 60 s, ×1.75 in
+  120 s. From 10 upwards the climb slows, and **12 is only reached by
+  finishing a formula** – half a formula never wins.
 - First to 12 wins and the race stops for everyone; otherwise the highest when
-  time runs out (grade = nearest rung). Then a podium and "new game".
-- After 10 s without solving, a hint shows the hardest part of the formula as
-  typed (`src/lib/hint.ts`). No "show answer" in a race.
+  time runs out (grade = nearest rung, but never 12 unless reached). Then a
+  podium and "new game".
+- The hint shows the hardest part of the formula as typed (`src/lib/hint.ts`)
+  after `hintDelay()`: 10 s for short formulas, +0.4 s per character over 15.
+  No "show answer" in a race.
 - Heartbeat every second both ways: a guest who goes quiet for 6 s is greyed
   out ("left") and doesn't block anything; guests are told if the host goes.
   Nobody can join a full room (5) or a race that's already running.
