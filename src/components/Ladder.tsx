@@ -10,8 +10,19 @@ import { useEffect, useRef, useState } from 'react'
 import { GRADES, TOP, gradeAt } from '../lib/util'
 import { useT } from '../lib/i18n'
 
-// One clear colour per player, readable on light and dark pages (no purple – see CLAUDE.md).
-export const COLORS = ['#1f5fbf', '#c0392b', '#2e8b57', '#d9822b', '#c2185b']
+// One clear colour per player (up to 10), readable on light and dark pages (no purple – see CLAUDE.md).
+export const COLORS = [
+  '#1f5fbf', // blue
+  '#c0392b', // red
+  '#2e8b57', // green
+  '#d9822b', // orange
+  '#c2185b', // pink
+  '#0e8a8a', // teal
+  '#b8860b', // mustard
+  '#a0522d', // sienna
+  '#5f7d95', // slate
+  '#6b8e23', // olive
+]
 
 export interface Climber {
   id: string
@@ -238,7 +249,9 @@ function LadderView({ c: climber }: { c: Climber }) {
 
 export function Ladders({ climbers }: { climbers: Climber[] }) {
   return (
-    <div className={'ladders n' + climbers.length}>
+    // the ladders share the width: two players get half each, ten a tenth each
+    // (styles.css works it out from --n)
+    <div className={'ladders' + (climbers.length > 5 ? ' many' : '')} style={{ '--n': Math.max(1, climbers.length) } as React.CSSProperties}>
       {climbers.map((c) => (
         <LadderView key={c.id} c={c} />
       ))}

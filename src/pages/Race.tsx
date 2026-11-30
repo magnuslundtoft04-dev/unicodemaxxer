@@ -1,4 +1,4 @@
-// Race your friends: 2–5 players. Messages go through a free public MQTT
+// Race your friends: 2–10 players. Messages go through a free public MQTT
 // broker (src/lib/room.ts), so it works between any networks; there is no
 // server of our own. The host's browser is in charge: it keeps everyone's
 // place on the ladder, ends the race (first to 12, or time) and relays scores.
@@ -56,7 +56,7 @@ type Msg =
 type Phase = 'menu' | 'connecting' | 'lobby' | 'countdown' | 'running' | 'waiting' | 'podium'
 
 const COUNTDOWN = 3
-const MAX_PLAYERS = 5
+const MAX_PLAYERS = 10
 const BEAT = 1000 // heartbeat
 const LOST = 6000 // silent this long = gone
 const ANSWER = 5000 // a room that doesn't answer a hello within this doesn't exist
@@ -402,7 +402,8 @@ export function Race() {
 
   const climbers: Climber[] = Object.entries(players)
     .sort((a, b) => a[1].order - b[1].order)
-    .map(([id, pl]) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, color: COLORS[pl.order % COLORS.length], me: id === myId, gone: pl.gone }))
+    // colours in join order; with 10 colours for 10 places, nobody in the room shares one
+    .map(([id, pl], i) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, color: COLORS[i % COLORS.length], me: id === myId, gone: pl.gone }))
   const hostName = Object.values(players).find((pl) => pl.order === 0)?.name ?? t.theHost
 
   if (phase === 'menu' || phase === 'connecting') {

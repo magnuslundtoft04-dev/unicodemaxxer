@@ -16,8 +16,9 @@ const en = {
   toDark: 'dark theme',
   toLight: 'light theme',
   nav: { practice: 'practice', race: 'race', help: 'how to type', bests: 'your bests' },
-  footer: 'made by magnus & grzegorz between lectures',
-  source: 'source',
+  // footer: "made by magnus & grzegorz between lectures", the names link to LinkedIn
+  madeBy: 'made by',
+  betweenLectures: 'between lectures',
 
   // settings
   subject: 'subject',
@@ -101,8 +102,8 @@ const da: Strings = {
   toDark: 'mørkt tema',
   toLight: 'lyst tema',
   nav: { practice: 'øv', race: 'kapløb', help: 'sådan skriver du', bests: 'dine rekorder' },
-  footer: 'lavet af magnus & grzegorz mellem forelæsningerne',
-  source: 'kildekode',
+  madeBy: 'lavet af',
+  betweenLectures: 'mellem forelæsningerne',
 
   subject: 'fag',
   level: 'niveau',

@@ -112,7 +112,7 @@ the bank several ways (extra spaces, a typo fixed with backspace …).
 
 ## The race
 
-2–5 players. Messages go through a public MQTT broker (`src/lib/room.ts`),
+2–10 players. Messages go through a public MQTT broker (`src/lib/room.ts`),
 not browser-to-browser: peer-to-peer (we used PeerJS before) got stuck on
 "connecting…" between different networks (4G vs. wifi). A websocket to a
 broker works wherever the site works. The broker's "last will" tells the
@@ -127,7 +127,9 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   thick rounded limbs with a thin outline in the page colour. It climbs hand
   over hand and foot over foot (`Ladder.tsx`; the limbs follow the animated
   height, one cycle per two rungs; folded knees and elbows point outwards).
-  One colour per player, readable on light and dark pages. The view follows
+  One colour per player (10 colours), readable on light and dark pages. The
+  ladders share the width: 2 players get half each, 10 a tenth each; height
+  capped at 65 % of the window height. The view follows
   the climber, so 12 only comes into sight near the top; a flag marks it.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
@@ -143,7 +145,7 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   No "show answer" in a race.
 - Heartbeat every second both ways: a guest who goes quiet for 6 s is greyed
   out ("left") and doesn't block anything; guests are told if the host goes.
-  Nobody can join a full room (5) or a race that's already running.
+  Nobody can join a full room (10) or a race that's already running.
 - Rooms are public topics on a public broker: only names and ladder places
   are sent. To test without the internet, run a local MQTT broker on wss and
   point the browser's DNS for broker.emqx.io at it.
