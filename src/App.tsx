@@ -21,9 +21,17 @@ function pageFromHash(): PageId {
   return h in PAGES ? (h as PageId) : 'practice'
 }
 
+// Danish unless you picked English with the flag. Only a click on a flag is
+// saved ('language'); the old 'lang' key was saved on every visit, so it says
+// nothing about a choice and is ignored.
 function savedLang(): Lang {
-  const l = store.get<string>('lang', 'en')
-  return (LANGS as string[]).includes(l) ? (l as Lang) : 'en'
+  const l = store.get<string>('language', 'da')
+  return (LANGS as string[]).includes(l) ? (l as Lang) : 'da'
+}
+
+function pickLang(l: Lang, set: (l: Lang) => void) {
+  store.set('language', l)
+  set(l)
 }
 
 export default function App() {
@@ -38,7 +46,6 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    store.set('lang', lang)
     document.documentElement.lang = lang
   }, [lang])
 
@@ -51,7 +58,7 @@ export default function App() {
       <div className="wrap">
         <header>
           <div className="corner">
-            <Flags lang={lang} onChange={setLang} />
+            <Flags lang={lang} onChange={(l) => pickLang(l, setLang)} />
           </div>
           <h1>
             <a href="#practice">unicodemaxxer</a>
