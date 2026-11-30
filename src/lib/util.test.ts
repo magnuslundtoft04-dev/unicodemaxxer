@@ -18,9 +18,9 @@ describe('race ladder', () => {
     }
     expect(gradeAt(climbPosition(0, total * 0.999, total))).not.toBe('12')
   })
-  it('needs about 30 % more than before to reach 12', () => {
+  it('needs about 20 % more than the first version to reach 12', () => {
     const avg = FORMULAS.filter((f) => f.subject === 'stats' && f.level === 1).reduce((a, f) => a + f.src.replace(/\s/g, '').length, 0) / 49
-    expect(total / avg).toBeCloseTo(4 / 0.7, 0)
+    expect(total / avg).toBeCloseTo(4 * 1.2, 0)
   })
   it('gives long formulas more time before the hint', () => {
     const short = FORMULAS.find((f) => f.src.length < 14)!
