@@ -408,18 +408,16 @@ export function Race() {
 
   if (phase === 'menu' || phase === 'connecting') {
     return (
-      <div className="page race">
+      <div className="page race race-menu">
         <h2>{t.raceTitle}</h2>
-        <p>{t.raceIntro(MAX_PLAYERS)}</p>
-        <p>
-          <label>
-            {t.yourName}{' '}
-            <input className="line mono" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
-          </label>
-        </p>
-        <p>
+        <p className="race-intro">{t.raceIntro(MAX_PLAYERS)}</p>
+        <label className="race-name">
+          <span className="pick-label">{t.yourName}</span>
+          <input className="line mono" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <div className="race-actions">
           <button onClick={host} disabled={phase === 'connecting'}>{t.makeRoom}</button>
-          <span className="hint"> {t.or} </span>
+          <span className="hint">{t.or}</span>
           <input
             className="line mono code"
             placeholder={t.code}
@@ -431,7 +429,7 @@ export function Race() {
             onKeyDown={(e) => e.key === 'Enter' && join()}
           />
           <button onClick={join} disabled={phase === 'connecting'}>{t.join}</button>
-        </p>
+        </div>
         {phase === 'connecting' && <p className="hint">{t.connecting}</p>}
         {error && <p className="err">{error(t)}</p>}
       </div>
@@ -457,14 +455,14 @@ export function Race() {
         </h3>
         <Ladders climbers={climbers} />
         <p>
-          {role === 'host' ? (
-            <button onClick={start} disabled={n < 2}>
-              {n < 2 ? t.waitingJoin : t.start}
-            </button>
+          {role === 'host' && n >= 2 ? (
+            <button onClick={start}>{t.start}</button>
+          ) : role === 'host' ? (
+            <span className="hint">{t.waitingJoin}</span>
           ) : (
             <span className="hint">{t.waitingStart(hostName)}</span>
           )}{' '}
-          <a href="#" onClick={(e) => { e.preventDefault(); leave() }}>{t.leave}</a>
+          <a href="#" className="leave" onClick={(e) => { e.preventDefault(); leave() }}>{t.leave}</a>
         </p>
         {error && <p className="err">{error(t)}</p>}
       </div>
@@ -481,7 +479,7 @@ export function Race() {
         <Podium climbers={ranked} />
         <p>
           {role === 'host' ? <button onClick={newGame}>{t.newGame}</button> : <span className="hint">{t.waitingNewGame(hostName)}</span>}{' '}
-          <a href="#" onClick={(e) => { e.preventDefault(); leave() }}>{t.leave}</a>
+          <a href="#" className="leave" onClick={(e) => { e.preventDefault(); leave() }}>{t.leave}</a>
         </p>
       </div>
     )

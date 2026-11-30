@@ -500,3 +500,25 @@ describe('\\times is * too', () => {
     expect(matches(typeAll('Y_t=T_t×S_t×I_t'), 'Y_t=T_t*S_t*I_t')).toBe(true)
   })
 })
+
+describe('accents build like Word (x\\bar)', () => {
+  it('puts the bar over its letter only on the second space', () => {
+    // first space: \bar becomes the bar, but it is not over the x yet
+    expect(live('x\\bar ')).toBe('xL̅')
+    expect(isDone(typeAll('x\\bar '), 'x\\bar')).toBe(false)
+    // second space: built, and that space is eaten
+    expect(live('x\\bar  ')).toBe(live('x\\bar=').replace('=', ''))
+    expect(isDone(typeAll('x\\bar  '), 'x\\bar')).toBe(true)
+  })
+
+  it('also builds on an operator, a closing bracket or Enter', () => {
+    expect(isDone(typeAll('x\\bar=1'), 'x\\bar=1')).toBe(true)
+    expect(isDone(typeAll('P(A\\bar)'), 'P(A\\bar)')).toBe(true)
+    expect(isDone(buildAll(typeAll('x\\bar ')), 'x\\bar')).toBe(true)
+  })
+
+  it('takes a built accent away with one Backspace', () => {
+    const s = typeAll('x\\bar  ')
+    expect(backspace({ s, p: s.length })?.s).toBe('x')
+  })
+})

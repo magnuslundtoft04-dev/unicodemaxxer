@@ -58,7 +58,7 @@ npm run build    # type-check + production build
 | `src/data/bank/*.txt` | **the formula bank** – one text file per subject, `name: formula` per line. Add formulas here. |
 | `src/data/bank/da.txt` | Danish name for every formula (`english name: dansk navn`) |
 | `src/data/formulas.ts` | reads the bank files, sets levels automatically |
-| `src/data/cheatsheet.ts` | the "how to type" table (what you type + a note in English and Danish) |
+| `src/data/cheatsheet.ts` | the "how to type" table: what you type, a note (en/da) and `when`, a pattern that finds it in the bank. The page shows a subject's notations under basic / mid / maxx, at the first level a formula needs them. A test rejects rows no formula uses. |
 | `src/lib/i18n.tsx` | **every text on the site**, in English and Danish. Add new text here, never inline. |
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
 | `src/components/Ladder.tsx` | race view: ladders −3 → 12 with stick figures, and the podium |
@@ -70,7 +70,9 @@ The answer field behaves like a Word equation. `src/umath/word.ts` handles
 each keystroke with Word's autobuildup rules (written up at the top of the
 file): `1/n` stays as typed until space or an operator (`= + − )` …),
 `\sqrt` stays text until it's finished, the space that builds something is
-eaten.
+eaten. An accent needs two spaces, like Word: `x\bar` + space turns into the
+bar beside the x (not built, not done), the second space (or an operator,
+a closing bracket, Enter) puts it over the x; a built accent is marked by `BB`.
 
 Once something is built, its parts are **boxes** (numerator, denominator,
 subscript, root …) that you can click or arrow into, and what you type stays

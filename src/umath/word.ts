@@ -26,7 +26,7 @@
 // checkAutoBuildUp/checkBrackets), which mirrors Word.
 
 import { CONTROL_WORDS } from './controlWords'
-import { BB, isBuilt, NARY, parseText, SC, SO, type Node } from './parse'
+import { BB, isBuilt, isCombining, NARY, parseText, SC, SO, type Node } from './parse'
 
 /** The text with its box markers, and the caret position in it. */
 export interface Edit {
@@ -57,6 +57,7 @@ function regionStart(s: string, p: number): number {
 
 function needsBuild(r: string): boolean {
   for (let k = 0; k < r.length; k++) {
+    if (isCombining(r[k]) && r[k + 1] !== BB) return true // an accent not yet over its letter
     if (!STRUCT.has(r[k]) || isBuilt(r, k)) continue
     if (CLOSERS.includes(r[k]) && r[k + 1] === BB) continue // brackets already built
     return true
@@ -117,7 +118,7 @@ function serializeOne(n: Node): string {
       return serializeOne(n.base) + (n.sub ? '_' + box(n.sub) : '') + sup
     }
     case 'acc':
-      return serializeOne(n.base) + n.acc
+      return serializeOne(n.base) + n.acc + BB // BB: the accent is built (over its letter)
     case 'sqrt':
       return n.op + box(n.body)
     case 'nary':
@@ -213,7 +214,7 @@ export function tidy(s: string): string {
     }
   }
   for (const k of stack) drop.add(k)
-  for (let k = 0; k < s.length; k++) if (s[k] === BB && !CLOSERS.includes(s[k - 1])) drop.add(k)
+  for (let k = 0; k < s.length; k++) if (s[k] === BB && !CLOSERS.includes(s[k - 1]) && !isCombining(s[k - 1] ?? '')) drop.add(k)
   if (!drop.size) return s
   return Array.from(s).filter((_, k) => !drop.has(k)).join('')
 }
@@ -369,7 +370,7 @@ function unbuild(s: string, k: number): Edit {
 export function backspace({ s, p }: Edit): Edit | null {
   if (p <= 0) return null
   const a = s[p - 1]
-  if (a === BB) return { s: s.slice(0, p - 2) + s.slice(p), p: p - 2 } // ")" with its mark
+  if (a === BB) return { s: s.slice(0, p - 2) + s.slice(p), p: p - 2 } // ")" or an accent, with its mark
   if (a === SC) return { s, p: p - 1 }
   if (a === SO) return unbuild(s, p - 1)
   if (s[p] === SO && OPS_WITH_BOX.has(a)) return unbuild(s, p)
