@@ -15,7 +15,7 @@ mean of grouped data: x\bar=(\sum_(i=1)^K f_i m_i)/n
 sample variance: s^2=1/(n-1) \sum_(i=1)^n (x_i-x\bar)^2
 population variance: \sigma^2=1/N \sum_(i=1)^N (x_i-\mu)^2
 sample standard deviation: s=\sqrt(1/(n-1) \sum_(i=1)^n (x_i-x\bar)^2)
-coefficient of variation: CV=s/x\bar \times 100%
+coefficient of variation: CV=s/x\bar *100%
 z-score: z=(x_i-x\bar)/s
 chebyshev's theorem: P(|X-\mu|<k\sigma)\ge 1-1/k^2
 interquartile range: IQR=Q_3-Q_1
@@ -160,7 +160,7 @@ holt, forecast: Y\hat_(t+p)=L_t+pT_t
 winters, level: L_t=\alpha Y_t/S_(t-s)+(1-\alpha)(L_(t-1)+T_(t-1))
 winters, seasonal: S_t=\gamma Y_t/L_t+(1-\gamma)S_(t-s)
 winters, forecast: Y\hat_(t+p)=(L_t+pT_t)S_(t-s+p)
-multiplicative decomposition: Y_t=T_t\times S_t\times I_t
+multiplicative decomposition: Y_t=T_t*S_t*I_t
 linear trend: T\hat_t=b_0+b_1 t
 first difference: Y'_t=Y_t-Y_(t-1)
 generalised differences (autocorrelated errors): Y'_t=Y_t-\rho Y_(t-1)
