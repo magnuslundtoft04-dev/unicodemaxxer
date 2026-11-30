@@ -31,7 +31,8 @@ messages in English.
 
 - Vite + React + TypeScript, plain CSS (`src/styles.css`). No UI library.
 - Our own UnicodeMath parser in `src/umath/` – renders to native MathML.
-- Race mode is peer-to-peer (PeerJS, free public signalling server). No backend.
+- Race messages go through a free public MQTT broker over a secure websocket
+  (`src/lib/room.ts`, broker list with fallbacks). No backend of our own.
 - Hosted on GitHub Pages, deployed automatically on every push to `main`
   (`.github/workflows/deploy.yml`).
 
@@ -108,7 +109,11 @@ the bank several ways (extra spaces, a typo fixed with backspace …).
 
 ## The race
 
-2–5 players, PeerJS (peer-to-peer). The host's browser is in charge: it keeps
+2–5 players. Messages go through a public MQTT broker (`src/lib/room.ts`),
+not browser-to-browser: peer-to-peer (we used PeerJS before) got stuck on
+"connecting…" between different networks (4G vs. wifi). A websocket to a
+broker works wherever the site works. The broker's "last will" tells the
+others at once when someone's connection dies. The host's browser is in charge: it keeps
 everyone's place, ends the race and relays scores. Settings: subject, level,
 60 or 120 s (no zen in a race). Times everywhere are 60 s, 120 s and (practice
 only) zen – 30 s is gone.
@@ -125,8 +130,9 @@ only) zen – 30 s is gone.
 - Heartbeat every second both ways: a guest who goes quiet for 6 s is greyed
   out ("left") and doesn't block anything; guests are told if the host goes.
   Nobody can join a full room (5) or a race that's already running.
-- To test locally without the public signalling server, run a local PeerJS
-  server and point the browser at it (the race tests in the PR did this).
+- Rooms are public topics on a public broker: only names and ladder places
+  are sent. To test without the internet, run a local MQTT broker on wss and
+  point the browser's DNS for broker.emqx.io at it.
 
 ## Working together without stepping on each other
 

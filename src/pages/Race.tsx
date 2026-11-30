@@ -1,6 +1,7 @@
-// Race your friends: 2–5 players, peer-to-peer over WebRTC (PeerJS), no server
-// of our own. The host's browser is in charge: it keeps everyone's place on
-// the ladder, ends the race (first to 12, or time) and relays the scores.
+// Race your friends: 2–5 players. Messages go through a free public MQTT
+// broker (src/lib/room.ts), so it works between any networks; there is no
+// server of our own. The host's browser is in charge: it keeps everyone's
+// place on the ladder, ends the race (first to 12, or time) and relays scores.
 //
 // Each player climbs a ladder of Danish grades, −3 → 12. Every bit of a
 // formula you get right moves you up a little; a solved formula is a hop. The
@@ -8,7 +9,6 @@
 // highest on the ladder when time runs out wins.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Peer, { type DataConnection } from 'peerjs'
 import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
@@ -16,6 +16,10 @@ import { HAIR, Ladders, Podium, type Climber } from '../components/Ladder'
 import { formulaSequence, formulaWeight, ladderPosition, ladderTotal, randomSeed, store, TOP, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
 import { levelOptions, subjectOptions, timeOptions } from './Practice'
+import type { Room } from '../lib/room'
+
+// the broker client is only loaded when you actually make or join a room
+const loadRoom = () => import('../lib/room').then((m) => m.Room)
 
 interface Settings {
   subject: Subject
@@ -31,6 +35,9 @@ interface Player {
   gone?: boolean
 }
 
+// errors are kept as "how to say it", so they follow the language switch
+type Err = (t: Strings) => string
+
 type End = { reason: 'top' | 'time'; winner: string }
 
 type Msg =
@@ -43,19 +50,18 @@ type Msg =
   | { type: 'ping' }
   | { type: 'scores'; players: Record<string, Player> }
   | { type: 'end'; players: Record<string, Player>; end: End }
-
-// errors are kept as "how to say it", so they follow the language switch
-type Err = (t: Strings) => string
+  | { type: 'bye' } // a guest left (also sent by the broker if their connection dies)
+  | { type: 'closed' } // the host left (likewise)
 
 type Phase = 'menu' | 'connecting' | 'lobby' | 'countdown' | 'running' | 'waiting' | 'podium'
 
-const PREFIX = 'unicodemaxxer-'
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ'
 const COUNTDOWN = 3
 const MAX_PLAYERS = 5
 const HINT_AFTER = 10 // seconds without solving
 const BEAT = 1000 // heartbeat
 const LOST = 6000 // silent this long = gone
+const ANSWER = 5000 // a room that doesn't answer a hello within this doesn't exist
 
 function newCode() {
   return Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('')
@@ -81,8 +87,7 @@ export function Race() {
   const [count, setCount] = useState(COUNTDOWN)
   const [end, setEnd] = useState<End | null>(null)
 
-  const peer = useRef<Peer | null>(null)
-  const conns = useRef<DataConnection[]>([]) // host: all guests. guest: [host]
+  const room = useRef<Room<Msg> | null>(null)
   const playersRef = useRef(players)
   const settingsRef = useRef(settings)
   const phaseRef = useRef(phase)
@@ -100,7 +105,7 @@ export function Race() {
   const partialWeight = useRef(0)
   const lastSent = useRef(0)
 
-  useEffect(() => () => peer.current?.destroy(), [])
+  useEffect(() => () => closeRoom(), [])
   useEffect(() => store.set('name', name), [name])
   useEffect(() => store.set('raceDuration', settings.duration), [settings.duration])
 
@@ -109,8 +114,12 @@ export function Race() {
 
   // ---- networking -------------------------------------------------------
 
+  /** To the other side: the host tells everyone, a guest tells the host. */
   function broadcast(msg: Msg) {
-    for (const c of conns.current) if (c.open) c.send(msg)
+    const r = room.current
+    if (!r) return
+    if (roleRef.current === 'host') r.broadcast(msg)
+    else r.send(msg)
   }
 
   function updatePlayers(next: Record<string, Player>) {
@@ -151,59 +160,55 @@ export function Race() {
     if (pos >= TOP) finishRace('top', id)
   }
 
-  function host() {
+  async function host() {
     if (!name.trim()) return setError((t) => t.errName)
     setError(null)
     go('connecting')
     const c = newCode()
-    const p = new Peer(PREFIX + c)
-    peer.current = p
-    p.on('open', (id) => {
-      setRole('host')
-      roleRef.current = 'host'
-      setCode(c)
-      setMyId(id)
-      myIdRef.current = id
-      updatePlayers({ [id]: fresh(name.trim(), 0) })
-      go('lobby')
-    })
-    p.on('connection', (conn) => {
-      conn.on('data', (raw) => {
-        const msg = raw as Msg
-        lastSeen.current[conn.peer] = Date.now()
-        if (msg.type === 'hello') {
-          const n = Object.keys(playersRef.current).length
-          // no joining a full room or a race that is already going
-          const refuse: Msg | null = n >= MAX_PLAYERS ? { type: 'full' } : phaseRef.current !== 'lobby' ? { type: 'busy' } : null
-          if (refuse) {
-            conn.send(refuse)
-            setTimeout(() => conn.close(), 300)
-            return
-          }
-          conns.current.push(conn)
-          const order = Math.max(...Object.values(playersRef.current).map((x) => x.order)) + 1
-          updatePlayers({ ...playersRef.current, [conn.peer]: fresh(msg.name.slice(0, 20), order) })
-          broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
-        } else if (msg.type === 'progress') {
-          moved(conn.peer, msg.pos, msg.hops)
-        }
-      })
-      conn.on('close', () => dropGuest(conn.peer))
-    })
-    p.on('error', (err) => {
-      if (err.type === 'unavailable-id') {
-        p.destroy()
-        host() // code taken, try another
-      } else {
-        setError(err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' ? (t) => t.errServer : (t) => t.errConnection(err.type))
-        leave()
+    let r: Room<Msg>
+    try {
+      r = await (await loadRoom()).host<Msg>(c, onGuest)
+    } catch {
+      setError((t) => t.errServer)
+      return go('menu')
+    }
+    if (phaseRef.current !== 'connecting') return r.close() // left meanwhile
+    room.current = r
+    setRole('host')
+    roleRef.current = 'host'
+    setCode(c)
+    setMyId(r.myId)
+    myIdRef.current = r.myId
+    updatePlayers({ [r.myId]: fresh(name.trim(), 0) })
+    go('lobby')
+  }
+
+  /** Host: a message from a guest. */
+  function onGuest(from: string, msg: Msg) {
+    lastSeen.current[from] = Date.now()
+    if (msg.type === 'hello') {
+      if (playersRef.current[from]) return
+      const n = Object.keys(playersRef.current).length
+      // no joining a full room or a race that is already going
+      const refuse: Msg | null = n >= MAX_PLAYERS ? { type: 'full' } : phaseRef.current !== 'lobby' ? { type: 'busy' } : null
+      if (refuse) {
+        delete lastSeen.current[from]
+        return room.current?.sendTo(from, refuse)
       }
-    })
+      const order = Math.max(...Object.values(playersRef.current).map((x) => x.order)) + 1
+      updatePlayers({ ...playersRef.current, [from]: fresh(msg.name.slice(0, 20), order) })
+      broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
+    } else if (!playersRef.current[from]) {
+      delete lastSeen.current[from] // not in the room (refused, or already dropped)
+    } else if (msg.type === 'progress') {
+      moved(from, msg.pos, msg.hops)
+    } else if (msg.type === 'bye') {
+      dropGuest(from)
+    }
   }
 
   /** Host: a guest left or went silent. In the lobby they go; in a race they stay, greyed out. */
   function dropGuest(id: string) {
-    conns.current = conns.current.filter((x) => x.peer !== id)
     delete lastSeen.current[id]
     const pl = playersRef.current[id]
     if (!pl) return
@@ -215,66 +220,78 @@ export function Race() {
     else broadcast({ type: 'scores', players: next })
   }
 
-  function join() {
+  async function join() {
     const c = joinCode.trim().toUpperCase()
     if (!name.trim()) return setError((t) => t.errName)
     if (c.length !== 4) return setError((t) => t.errCode)
     setError(null)
     go('connecting')
-    const p = new Peer()
-    peer.current = p
-    p.on('open', (id) => {
-      setMyId(id)
-      myIdRef.current = id
-      const conn = p.connect(PREFIX + c, { reliable: true })
-      conns.current = [conn]
-      conn.on('open', () => {
-        setRole('guest')
-        roleRef.current = 'guest'
-        setCode(c)
-        lastSeen.current.host = Date.now()
-        conn.send({ type: 'hello', name: name.trim() } satisfies Msg)
-      })
-      conn.on('data', (raw) => {
-        const msg = raw as Msg
-        lastSeen.current.host = Date.now()
-        if (msg.type === 'full' || msg.type === 'busy') {
-          setError(msg.type === 'full' ? (t) => t.errFull(c, MAX_PLAYERS) : (t) => t.errBusy(c))
-          leave()
-        } else if (msg.type === 'lobby') {
-          updatePlayers(msg.players)
-          setSettings(msg.settings)
-          if (phaseRef.current !== 'countdown' && phaseRef.current !== 'running') go('lobby')
-        } else if (msg.type === 'start') {
-          updatePlayers(msg.players)
-          startCountdown(msg.seed, msg.settings)
-        } else if (msg.type === 'scores') {
-          // keep my own place as I know it best; take everyone else's from the host
-          const mine = playersRef.current[myIdRef.current]
-          updatePlayers(mine && msg.players[myIdRef.current] ? { ...msg.players, [myIdRef.current]: { ...msg.players[myIdRef.current], pos: mine.pos, hops: mine.hops } } : msg.players)
-        } else if (msg.type === 'end') {
-          updatePlayers(msg.players)
-          setEnd(msg.end)
-          go('podium')
-        }
-      })
-      conn.on('close', () => {
-        if (phaseRef.current === 'menu') return
-        setError((t) => t.errHostLeft)
+    let r: Room<Msg>
+    try {
+      r = await (await loadRoom()).join<Msg>(c, onHost)
+    } catch {
+      setError((t) => t.errServer)
+      return go('menu')
+    }
+    if (phaseRef.current !== 'connecting') return r.close()
+    room.current = r
+    setMyId(r.myId)
+    myIdRef.current = r.myId
+    setRole('guest')
+    roleRef.current = 'guest'
+    setCode(c)
+    r.send({ type: 'hello', name: name.trim() })
+    // no answer: there is no such room
+    setTimeout(() => {
+      if (room.current === r && phaseRef.current === 'connecting') {
+        setError((t) => t.errNoRoom(c))
         leave()
-      })
-    })
-    p.on('error', (err) => {
-      setError(err.type === 'peer-unavailable' ? (t) => t.errNoRoom(c) : err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' ? (t) => t.errServer : (t) => t.errConnection(err.type))
+      }
+    }, ANSWER)
+  }
+
+  /** Guest: a message from the host. */
+  function onHost(msg: Msg) {
+    lastSeen.current.host = Date.now()
+    const c = room.current?.code ?? ''
+    if (msg.type === 'full' || msg.type === 'busy') {
+      if (phaseRef.current !== 'connecting') return
+      setError(msg.type === 'full' ? (t) => t.errFull(c, MAX_PLAYERS) : (t) => t.errBusy(c))
       leave()
-    })
+    } else if (msg.type === 'closed') {
+      setError((t) => t.errHostLeft)
+      leave()
+    } else if (phaseRef.current === 'connecting' && msg.type !== 'lobby') {
+      return // not let in yet
+    } else if (msg.type === 'lobby') {
+      if (!msg.players[myIdRef.current]) return // a lobby I'm not in (yet)
+      updatePlayers(msg.players)
+      setSettings(msg.settings)
+      if (phaseRef.current !== 'countdown' && phaseRef.current !== 'running') go('lobby')
+    } else if (msg.type === 'start') {
+      updatePlayers(msg.players)
+      startCountdown(msg.seed, msg.settings)
+    } else if (msg.type === 'scores') {
+      // keep my own place as I know it best; take everyone else's from the host
+      const mine = playersRef.current[myIdRef.current]
+      updatePlayers(mine && msg.players[myIdRef.current] ? { ...msg.players, [myIdRef.current]: { ...msg.players[myIdRef.current], pos: mine.pos, hops: mine.hops } } : msg.players)
+    } else if (msg.type === 'end') {
+      updatePlayers(msg.players)
+      setEnd(msg.end)
+      go('podium')
+    }
+  }
+
+  function closeRoom() {
+    const r = room.current
+    room.current = null
+    // say goodbye properly; if we can't, the broker sends it for us
+    r?.close(() => (roleRef.current === 'host' ? r.broadcast({ type: 'closed' }) : r.send({ type: 'bye' })))
   }
 
   function leave() {
-    go('menu') // first, so the connection closing below isn't read as "the host left"
-    peer.current?.destroy()
-    peer.current = null
-    conns.current = []
+    go('menu') // first, so nothing that arrives meanwhile is acted on
+    closeRoom()
     lastSeen.current = {}
     setRole(null)
     roleRef.current = null
@@ -345,7 +362,7 @@ export function Race() {
     } else {
       updatePlayers({ ...playersRef.current, [id]: { ...me, pos } })
       const now = Date.now()
-      if (force || now - lastSent.current > 120) {
+      if (force || now - lastSent.current > 200) {
         lastSent.current = now
         broadcast({ type: 'progress', pos, hops })
       }
