@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canonical, canonicalLive as live, isDone, matches, renderLive, renderWord } from './compare'
+import { canonical, canonicalLive as live, isDone, matches, partialMatch, renderLive, renderWord } from './compare'
 import { SC, SO } from './parse'
 import { applyInput, backspace, buildAll, moveCaret, moveVertical, typeAll, typeChar, wordAt, type Edit } from './word'
 
@@ -476,5 +476,20 @@ describe('an answer counts only when it is done (looks exactly like the formula)
 
   it('things with nothing to build are done right away', () => {
     expect(isDone(typeAll('P(A)+P(B)'), 'P(A)+P(B)')).toBe(true)
+  })
+})
+
+describe('race helpers', () => {
+  it('partialMatch grows as more of the formula is right', () => {
+    const t = 'x\\bar=1/n \\sum_(i=1)^n x_i'
+    const a = partialMatch(typeAll('x\\bar='), t)
+    const b = partialMatch(typeAll('x\\bar=1/n '), t)
+    const c = partialMatch(typeAll('x\\bar=1/n \\sum_(i=1)^n '), t)
+    expect(a).toBeGreaterThan(0)
+    expect(b).toBeGreaterThan(a)
+    expect(c).toBeGreaterThan(b)
+    expect(c).toBeLessThan(1)
+    expect(partialMatch(buildAll(typeAll(t)), t)).toBe(1)
+    expect(partialMatch(typeAll('q'), t)).toBe(0)
   })
 })

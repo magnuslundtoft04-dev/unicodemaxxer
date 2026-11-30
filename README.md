@@ -4,8 +4,8 @@ Get fast at typing equations in Word.
 
 You see a formula, you type it the way you would in a Word equation
 (`x\bar=1/n \sum_(i=1)^n x_i`), and the next one comes up. Statistics,
-microeconomics and macroeconomics, three levels each, timed or zen. Make a room
-and race your friends.
+microeconomics and macroeconomics, three levels each, 60 or 120 seconds or zen.
+Make a room and race up to four friends up the grade ladder, −3 to 12.
 
 **Play:** https://magnuslundtoft04-dev.github.io/unicodemaxxer/
 

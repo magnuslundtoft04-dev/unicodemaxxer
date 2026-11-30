@@ -33,6 +33,48 @@ export function formulaSequence(subject: Subject, level: Level, seed: number, le
   return out
 }
 
+// Time options everywhere. Zen (0) is practice only.
+export const TIMES = [60, 120]
+export const TIME_OPTIONS = [{ value: 60, label: '60s' }, { value: 120, label: '120s' }]
+
+/** Old saved settings may still say 30s; that option is gone. */
+export function validTime(d: number, zen = true) {
+  return TIMES.includes(d) || (zen && d === 0) ? d : 60
+}
+
+// ---- the race ladder ---------------------------------------------------------
+// Danish grades from the bottom rung to the top. You start on −3; the first to
+// reach 12 wins.
+export const GRADES = ['−3', '00', '02', '4', '7', '10', '12']
+export const TOP = GRADES.length - 1
+
+/** How much typing a formula is worth on the ladder. */
+export function formulaWeight(f: Formula) {
+  return f.src.replace(/\s/g, '').length
+}
+
+// How many average formulas it takes to get from −3 to 12. Exam formulas are
+// longer, so fewer of them; two minutes is a little easier per minute.
+const FORMULAS_TO_TOP: Record<Level, number> = { 1: 4, 2: 3, 3: 2.5 }
+
+/** Total weight needed to climb from −3 to 12 in a race with these settings. */
+export function ladderTotal(subject: Subject, level: Level, duration: number) {
+  const pool = FORMULAS.filter((f) => f.subject === subject && f.level === level)
+  const avg = pool.reduce((a, f) => a + formulaWeight(f), 0) / Math.max(1, pool.length)
+  const minutes = duration / 60
+  return FORMULAS_TO_TOP[level] * avg * (minutes <= 1 ? 1 : minutes * 0.875)
+}
+
+/** Ladder position 0 (−3) … TOP (12) for this much weight. */
+export function ladderPosition(weight: number, total: number) {
+  return Math.max(0, Math.min(TOP, (weight / total) * TOP))
+}
+
+/** The grade you end on: the nearest rung. */
+export function gradeAt(position: number) {
+  return GRADES[Math.max(0, Math.min(TOP, Math.round(position)))]
+}
+
 export const LEVEL_MULTIPLIER: Record<Level, number> = { 1: 1, 2: 1.5, 3: 2 }
 
 export function formulaPoints(f: Formula) {

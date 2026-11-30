@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { LEVEL_LABEL, SUBJECT_LABEL, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
-import { bestKey, cpm, formulaSequence, randomSeed, saveBest, store, type RunResult } from '../lib/util'
+import { bestKey, cpm, formulaSequence, randomSeed, saveBest, store, TIME_OPTIONS, validTime, type RunResult } from '../lib/util'
 
 export const SUBJECT_OPTIONS = (Object.keys(SUBJECT_LABEL) as Subject[]).map((s) => ({ value: s, label: SUBJECT_LABEL[s] }))
 export const LEVEL_OPTIONS = ([1, 2, 3] as Level[]).map((l) => ({ value: l, label: LEVEL_LABEL[l] }))
@@ -10,7 +10,7 @@ export const LEVEL_OPTIONS = ([1, 2, 3] as Level[]).map((l) => ({ value: l, labe
 export function Practice() {
   const [subject, setSubject] = useState<Subject>(store.get('subject', 'stats'))
   const [level, setLevel] = useState<Level>(store.get('level', 1))
-  const [duration, setDuration] = useState<number>(store.get('duration', 60))
+  const [duration, setDuration] = useState<number>(validTime(store.get('duration', 60)))
   const [seed, setSeed] = useState(randomSeed)
   const [result, setResult] = useState<{ r: RunResult; best: boolean } | null>(null)
 
@@ -59,12 +59,7 @@ export function Practice() {
         <Pick label="level" options={LEVEL_OPTIONS} value={level} onChange={change(setLevel)} />
         <Pick
           label="time"
-          options={[
-            { value: 30, label: '30s' },
-            { value: 60, label: '60s' },
-            { value: 120, label: '120s' },
-            { value: 0, label: 'zen' },
-          ]}
+          options={[...TIME_OPTIONS, { value: 0, label: 'zen' }]}
           value={duration}
           onChange={change(setDuration)}
         />

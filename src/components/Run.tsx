@@ -3,9 +3,10 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
-import { isDone, renderLive, renderWord } from '../umath/compare'
+import { isDone, partialMatch, renderLive, renderWord } from '../umath/compare'
 import { applyInput, backspace, buildAll, deleteForward, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
+import { hardestPart } from '../lib/hint'
 import { MathView } from './MathView'
 import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
 
@@ -19,9 +20,15 @@ interface Props {
   onRestart?: () => void
   onProgress?: (r: RunResult) => void
   onFinish: (r: RunResult) => void
+  // race: how much of the current formula is right (0…1), and each solved formula
+  onPartial?: (fraction: number, f: Formula) => void
+  onSolved?: (f: Formula) => void
+  hintAfter?: number // seconds without solving before the hint shows (race)
+  allowPeek?: boolean // shift+enter shows the answer (practice)
+  showPoints?: boolean // practice scores points; the race scores grades
 }
 
-export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish }: Props) {
+export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true }: Props) {
   const [idx, setIdx] = useState(0)
   const [input, setInput] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(startNow ? Date.now() : null)
@@ -43,6 +50,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const past = useRef<Snap[]>([])
   const future = useRef<Snap[]>([])
   const lastWasTyping = useRef(false)
+  const [shownAt, setShownAt] = useState(Date.now()) // when the current formula came up
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
@@ -200,6 +208,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     past.current = []
     future.current = []
     setPeeked(false)
+    setShownAt(Date.now())
+    onPartial?.(0, formulas[(idx + 1) % formulas.length])
     if (skip) {
       const r = { ...result, skipped: result.skipped + 1 }
       setResult(r)
@@ -222,7 +232,10 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     if (!startedAt && value) setStartedAt(Date.now())
     setInput(value)
     select(p, p)
-    if (isDone(value, formula.src)) {
+    const solved = isDone(value, formula.src)
+    onPartial?.(solved ? 1 : partialMatch(value, formula.src), formula)
+    if (solved) {
+      if (!peeked) onSolved?.(formula)
       const r = {
         ...result,
         solved: result.solved + 1,
@@ -283,11 +296,16 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         remember()
         change(built, built.length)
       }
-    } else if (e.key === 'Enter' && e.shiftKey) {
+    } else if (e.key === 'Enter' && e.shiftKey && allowPeek) {
       e.preventDefault()
       setPeeked(true)
     }
+    // these keys belong to this field: they must not also reach the page
+    // (Esc in zen used to show the result screen and close it right away)
+    if (['Enter', 'Escape', 'Tab'].includes(e.key)) e.stopPropagation()
   }
+
+  const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter * 1000
 
   return (
     <div className="run">
@@ -308,7 +326,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           )}
         </span>
         <span>
-          <b>{result.solved}</b> solved · <b>{result.points}</b> pts
+          <b>{result.solved}</b> solved{showPoints && <> · <b>{result.points}</b> pts</>}
         </span>
       </div>
 
@@ -333,7 +351,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
             {selRects.map((r, i) => (
               <span key={i} className="sel" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
             ))}
-            <MathView mathml={live} />
+            <MathView mathml={live} fit />
             {caretAt && (
               <span
                 key={caret}
@@ -350,6 +368,12 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         )}
       </label>
 
+      {showHint && (
+        <div className="hint-pop">
+          stuck? the hard part is typed <code className="mono">{hardestPart(formula.src)}</code>
+        </div>
+      )}
+
       {peeked && (
         <div className="peek mono">
           {formula.src} <span className="hint">(no points for this one)</span>
@@ -357,7 +381,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       )}
 
       <div className="keys hint">
-        {['enter done', 'tab skip', 'shift+enter show answer', ...(allowRestart || !duration ? [`esc ${duration ? 'restart' : 'stop'}`] : [])].map(
+        {['enter done', 'tab skip', ...(allowPeek ? ['shift+enter show answer'] : []), ...(allowRestart || !duration ? [`esc ${duration ? 'restart' : 'stop'}`] : [])].map(
           (k, i) => (
             <span key={k}>
               {i > 0 && ' · '}
