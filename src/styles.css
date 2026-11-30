@@ -50,7 +50,7 @@ code, kbd { font-family: var(--mono); font-size: 0.9em; }
 kbd { border: 1px solid var(--rule); padding: 0 4px; }
 
 .wrap {
-  max-width: 680px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 28px 20px 32px;
   min-height: 100vh;
@@ -90,14 +90,14 @@ button.flag {
   width: 22px;
   height: 15px;
   padding: 0;
-  border: 1px solid var(--rule);
+  border: none;
   background: none;
   opacity: 0.35;
   cursor: pointer;
 }
 button.flag svg { display: block; width: 100%; height: 100%; }
 button.flag:hover:not(:disabled) { opacity: 0.8; background: none; }
-button.flag.on { opacity: 1; border-color: var(--muted); }
+button.flag.on { opacity: 1; }
 button.flag:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 
 main { flex: 1; }
@@ -164,6 +164,7 @@ footer a { color: var(--muted); }
   color: var(--muted);
   margin-bottom: 4px;
 }
+.run-stats > span { white-space: nowrap; }
 .run-stats b { color: var(--fg); font-weight: normal; font-variant-numeric: tabular-nums; }
 .run-stats .low, .run-stats .low b { color: var(--bad); }
 
@@ -370,6 +371,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
   .wrap { padding-top: 20px; }
   header nav { order: 3; flex-basis: 100%; gap: 2px 13px; font-size: 14px; }
   .target { font-size: 26px; margin-top: 32px; min-height: 80px; }
+  .run-stats { font-size: 12px; gap: 4px 10px; }
   .formula-name { margin-bottom: 26px; }
   html, body { font-size: 16px; }
   /* how to type: what you type and how it looks side by side, the note below */

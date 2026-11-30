@@ -9,7 +9,7 @@ A typing-practice site for **Word's equation format** (UnicodeMath / "linear
 format"): you see a rendered formula, you type it the way you'd type it in Word
 (`x\bar=1/n \sum_(i=1)^n x_i`), it checks the result and moves on.
 Built for HA students at CBS: only formulas from **statistics, microeconomics
-and macroeconomics**, each in three levels (basic / mid / exam).
+and macroeconomics**, each in three levels (basic / mid / maxx).
 
 The humans speak Danish. Answer them in Danish; code, comments and commit
 messages in English.
@@ -115,8 +115,8 @@ not browser-to-browser: peer-to-peer (we used PeerJS before) got stuck on
 broker works wherever the site works. The broker's "last will" tells the
 others at once when someone's connection dies. The host's browser is in charge: it keeps
 everyone's place, ends the race and relays scores. Settings: subject, level,
-60 or 120 s (no zen in a race). Times everywhere are 60 s, 120 s and (practice
-only) zen – 30 s is gone.
+60 or 120 s (no flow-state in a race). Times everywhere are 60 s, 120 s and (practice
+only) flow-state (untimed, called zen in the code) – 30 s is gone.
 
 - Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. The figure
   is a pictogram (road-sign style) seen from behind: solid torso with the
@@ -129,7 +129,7 @@ only) zen – 30 s is gone.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
   order), via `climbPosition()`. Reaching 12 takes `ladderTotal()` – about
-  4 / 3 / 2.5 average formulas (basic / mid / exam) ÷ 0.7 in 60 s, ×1.75 in
+  4 / 3 / 2.5 average formulas (basic / mid / maxx) ÷ 0.7 in 60 s, ×1.75 in
   120 s. From 10 upwards the climb slows, and **12 is only reached by
   finishing a formula** – half a formula never wins.
 - First to 12 wins and the race stops for everyone; otherwise the highest when
