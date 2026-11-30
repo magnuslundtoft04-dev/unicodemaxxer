@@ -179,7 +179,7 @@ const da: Strings = {
 
 export const STRINGS: Record<Lang, Strings> = { en, da }
 
-export const LangContext = createContext<Lang>('en')
+export const LangContext = createContext<Lang>('da')
 
 /** The strings for the language the visitor picked. */
 export function useT(): Strings {
