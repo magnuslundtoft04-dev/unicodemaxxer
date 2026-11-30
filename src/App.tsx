@@ -73,7 +73,15 @@ export default function App() {
         <main>{PAGES[page]}</main>
 
         <footer>
-          {t.footer} · <a href="https://github.com/magnuslundtoft04-dev/unicodemaxxer">{t.source}</a>
+          {t.madeBy}{' '}
+          <a href="https://www.linkedin.com/in/magnus-lundtoft-jensen/" target="_blank" rel="noopener noreferrer">
+            magnus
+          </a>{' '}
+          &amp;{' '}
+          <a href="https://www.linkedin.com/in/grzegorz-robaczyk/" target="_blank" rel="noopener noreferrer">
+            grzegorz
+          </a>{' '}
+          {t.betweenLectures}
         </footer>
       </div>
     </LangContext.Provider>

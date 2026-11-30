@@ -370,16 +370,25 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
   margin: 20px 0 10px;
 }
 
-/* the ladders: one per player, side by side, as big as the page allows */
+/* the ladders: one per player, side by side, sharing the width – the fewer
+   players, the bigger each ladder. The height is capped by the window, so two
+   ladders don't run off the screen. --n (number of ladders) is set inline. */
 .ladders {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
   margin: 22px 0 8px;
   border-top: 1px solid var(--rule);
   padding-top: 10px;
 }
-.ladder { margin: 0; flex: 1 1 0; max-width: 230px; min-width: 0; text-align: center; }
+.ladder {
+  margin: 0;
+  flex: 0 1 calc((100% - (var(--n) - 1) * 8px) / var(--n));
+  max-width: calc(65vh * 160 / 330); /* the ladder is 160 × 330: at most 65 % of the window height */
+  min-width: 52px; /* below that they wrap onto a second row (10 players on a phone: 2 × 5) */
+  text-align: center;
+}
 .ladder svg { display: block; width: 100%; height: auto; overflow: hidden; }
 .ladder .rail { stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
 .ladder .rung { stroke: var(--rule); stroke-width: 1.4; }
@@ -394,6 +403,8 @@ input.code { width: 5em; text-align: center; letter-spacing: 3px; margin: 0 6px;
 .ladder.me .who { text-decoration: underline; text-underline-offset: 3px; }
 .ladder .grade { font-family: var(--serif); font-size: 22px; }
 .ladder.gone { opacity: 0.35; }
+.ladders.many .who { font-size: 13px; }
+.ladders.many .grade { font-size: 17px; }
 
 /* the hint after 10 s without solving */
 .hint-pop {
