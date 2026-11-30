@@ -7,7 +7,7 @@ import { matches, renderLive, renderWord } from '../umath/compare'
 import { applyInput, backspace, deleteForward, moveCaret, moveVertical, snapCaret, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { MathView } from './MathView'
-import { caretBox, posFromPoint, type CaretBox } from './caret'
+import { caretBox, posFromPoint, selectionRects, type CaretBox, type SelRect } from './caret'
 
 interface Props {
   formulas: Formula[]
@@ -30,8 +30,11 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLLabelElement>(null)
-  const [caret, setCaret] = useState(0) // position in the typed text
+  const [caret, setCaret] = useState(0) // position in the field's text
+  const [anchor, setAnchor] = useState(0) // other end of a selection (= caret if none)
   const [caretAt, setCaretAt] = useState<CaretBox | null>(null)
+  const [selRects, setSelRects] = useState<SelRect[]>([])
+  const dragging = useRef(false)
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
@@ -42,36 +45,72 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   useEffect(() => inputRef.current?.focus(), [])
 
-  // The caret: arrow keys, Home/End and clicks move it, like in Word. The
-  // browser's own caret in the hidden input is kept in step with ours.
+  // The caret and selection: arrow keys, Home/End, clicks and dragging move
+  // them, like in Word. The browser's selection in the hidden input is kept in
+  // step with ours, so typing, Backspace and Ctrl+A work on it.
+  const selStart = Math.min(anchor, caret)
+  const selEnd = Math.max(anchor, caret)
+
+  function select(a: number, c: number) {
+    setAnchor(a)
+    setCaret(c)
+  }
+
   function readCaret() {
     const el = inputRef.current
-    if (!el || el.selectionStart !== el.selectionEnd) return
-    const p = snapCaret(el.value, el.selectionEnd ?? 0)
-    if (p !== caret) setCaret(p)
+    if (!el || dragging.current) return
+    const st = el.selectionStart ?? 0
+    const en = el.selectionEnd ?? 0
+    if (st === selStart && en === selEnd) return
+    if (st === en) {
+      const p = snapCaret(el.value, en)
+      select(p, p)
+    } else if (el.selectionDirection === 'backward') select(en, st)
+    else select(st, en)
   }
 
   useLayoutEffect(() => {
     const el = inputRef.current
-    if (el && document.activeElement === el && el.selectionStart === el.selectionEnd && el.selectionEnd !== caret) {
-      el.setSelectionRange(caret, caret)
+    if (el && document.activeElement === el && (el.selectionStart !== selStart || el.selectionEnd !== selEnd)) {
+      el.setSelectionRange(selStart, selEnd, anchor > caret ? 'backward' : 'forward')
     }
-    setCaretAt(fieldRef.current && input ? caretBox(fieldRef.current, caret, input.length) : null)
-  }, [live, caret, input])
+    const f = fieldRef.current
+    setCaretAt(f && input && selStart === selEnd ? caretBox(f, caret, input.length) : null)
+    setSelRects(f && selStart !== selEnd ? selectionRects(f, selStart, selEnd) : [])
+  }, [live, caret, anchor, input, selStart, selEnd])
 
   function edit(e: Edit) {
-    setCaret(e.p)
+    select(e.p, e.p)
     if (e.s !== input) change(e.s, e.p)
+  }
+
+  function pointAt(e: { clientX: number; clientY: number }) {
+    return snapCaret(input, posFromPoint(fieldRef.current!, e.clientX, e.clientY, input.length))
   }
 
   function onMouseDown(e: React.MouseEvent) {
     const el = inputRef.current
     if (!el || !fieldRef.current) return
     e.preventDefault()
-    const pos = snapCaret(input, posFromPoint(fieldRef.current, e.clientX, e.clientY, input.length))
     el.focus()
-    el.setSelectionRange(pos, pos)
-    setCaret(pos)
+    const pos = pointAt(e)
+    select(e.shiftKey ? anchor : pos, pos)
+    dragging.current = true
+    const move = (m: MouseEvent) => setCaret(pointAt(m))
+    const up = () => {
+      dragging.current = false
+      window.removeEventListener('mousemove', move)
+      window.removeEventListener('mouseup', up)
+    }
+    window.addEventListener('mousemove', move)
+    window.addEventListener('mouseup', up)
+  }
+
+  // copying gives the formula as you would type it, without the hidden box marks
+  function onCopy(e: React.ClipboardEvent) {
+    if (selStart === selEnd) return
+    e.preventDefault()
+    e.clipboardData.setData('text/plain', input.slice(selStart, selEnd).replace(/[\uE000-\uE002]/g, ''))
   }
 
   useEffect(() => {
@@ -93,7 +132,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   function next(skip: boolean) {
     setIdx((i) => i + 1)
     setInput('')
-    setCaret(0)
+    select(0, 0)
     setPeeked(false)
     if (skip) {
       const r = { ...result, skipped: result.skipped + 1 }
@@ -105,7 +144,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   // the browser changed the hidden input: redo it the Word way
   function onChange(el: HTMLInputElement) {
     if (flash || done.current) return
-    const e = applyInput({ s: input, p: caret }, el.value, el.selectionEnd ?? el.value.length)
+    const e = applyInput({ s: input, p: selStart }, el.value, el.selectionEnd ?? el.value.length)
     change(e.s, e.p)
   }
 
@@ -113,7 +152,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     if (flash || done.current) return
     if (!startedAt && value) setStartedAt(Date.now())
     setInput(value)
-    setCaret(p)
+    select(p, p)
     if (matches(value, formula.src)) {
       const r = {
         ...result,
@@ -132,19 +171,27 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey
-    const collapsed = inputRef.current?.selectionStart === inputRef.current?.selectionEnd
-    if (plain && collapsed && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    const mods = e.ctrlKey || e.metaKey || e.altKey
+    const collapsed = selStart === selEnd
+    const arrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
+    if (!mods && arrow) {
       e.preventDefault()
-      edit({ s: input, p: moveCaret(input, caret, e.key === 'ArrowLeft' ? -1 : 1) })
-    } else if (plain && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      const dir = e.key === 'ArrowLeft' ? -1 : 1
+      if (e.shiftKey) select(anchor, moveCaret(input, caret, dir)) // grow the selection
+      else if (!collapsed) edit({ s: input, p: dir < 0 ? selStart : selEnd }) // drop it, like Word
+      else edit({ s: input, p: moveCaret(input, caret, dir) })
+    } else if (!mods && (e.key === 'Home' || e.key === 'End')) {
+      e.preventDefault()
+      const p = e.key === 'Home' ? 0 : input.length
+      select(e.shiftKey ? anchor : p, p)
+    } else if (!mods && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault()
       const p = moveVertical(input, caret, e.key === 'ArrowUp' ? -1 : 1)
-      if (p !== null) edit({ s: input, p })
-    } else if (plain && collapsed && e.key === 'Backspace') {
+      if (p !== null) select(e.shiftKey ? anchor : p, p)
+    } else if (!mods && !e.shiftKey && collapsed && e.key === 'Backspace') {
       const r = backspace({ s: input, p: caret })
       if (r) { e.preventDefault(); edit(r) }
-    } else if (plain && collapsed && e.key === 'Delete') {
+    } else if (!mods && !e.shiftKey && collapsed && e.key === 'Delete') {
       const r = deleteForward({ s: input, p: caret })
       if (r) { e.preventDefault(); edit(r) }
     } else if (e.key === 'Tab') {
@@ -184,6 +231,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
           onChange={(e) => onChange(e.target)}
           onKeyDown={onKeyDown}
           onSelect={readCaret}
+          onCopy={onCopy}
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
@@ -192,6 +240,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         />
         {live ? (
           <span className="typed">
+            {selRects.map((r, i) => (
+              <span key={i} className="sel" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
+            ))}
             <MathView mathml={live} />
             {caretAt && (
               <span

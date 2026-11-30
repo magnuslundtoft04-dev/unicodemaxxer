@@ -166,6 +166,8 @@ footer a { color: var(--muted); }
 .answer:focus-within .caret { display: inline-block; }
 /* drawn on top of the rendered equation at the typed position */
 .caret.moved { position: absolute; margin-left: 0; }
+/* selected part of the equation: a flat tint, like a text selection */
+.answer .sel { position: absolute; background: var(--link); opacity: 0.2; pointer-events: none; }
 @keyframes blink { 50% { opacity: 0; } }
 
 .math .ph { color: var(--rule); }

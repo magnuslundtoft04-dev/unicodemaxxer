@@ -14,6 +14,9 @@ export type Src = { a?: number; b?: number }
 // built up; without one it is still just the character you typed.
 export const SO = '\uE000' // box start
 export const SC = '\uE001' // box end
+// Put right after a closing bracket once Word has built the brackets up, so a
+// later space is not eaten again (Word eats only the first space after ")").
+export const BB = '\uE002'
 
 export type Node =
   | ({ t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string } & Src)
@@ -24,12 +27,14 @@ export type Node =
   | ({ t: 'sqrt'; op: string; body: Node[] } & Src)
   | ({ t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] } & Src)
   | ({ t: 'ph' } & Src) // empty box
+  | ({ t: 'sp' } & Src) // a space Word keeps (nothing to build): shown as a thin space
   | ({ t: 'lit'; v: string } & Src) // typed but not built up yet, e.g. the "/" in "1/n" before a space
 
 type Tok = (
   | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime' | 'lit'; v: string }
   | { k: 'sub' | 'sup' | 'atop' | 'of' | 'sp' }
   | { k: 'frac'; built: boolean }
+  | { k: 'uscript'; slot: 'sub' | 'sup'; v: string } // x² or x₁ typed directly
 ) & Src
 
 const FUNCTIONS = new Set([
@@ -52,6 +57,17 @@ const PRIMES: Record<string, string> = { "'": '′', '′': '′', '″': '″' 
 function isCombining(ch: string) {
   const c = ch.codePointAt(0)!
   return (c >= 0x0300 && c <= 0x036f) || (c >= 0x20d0 && c <= 0x20ff)
+}
+
+// Superscript and subscript characters, as on some keyboards (x², x₁).
+const SUPS: Record<string, string> = {
+  '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+  '⁺': '+', '⁻': '-', '⁼': '=', '⁽': '(', '⁾': ')', 'ⁿ': 'n', 'ⁱ': 'i',
+}
+const SUBS: Record<string, string> = {
+  '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+  '₊': '+', '₋': '-', '₌': '=', '₍': '(', '₎': ')', 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₓ': 'x', 'ₕ': 'h',
+  'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n', 'ₚ': 'p', 'ₛ': 's', 'ₜ': 't',
 }
 
 // Characters that only mean something once Word builds the formula up.
@@ -90,12 +106,25 @@ function tokenize(s: string, literal = false): Tok[] {
     if (NARY.has(ch)) { one({ k: 'nary', v: ch }); continue }
     if (ROOTS.has(ch)) { one({ k: 'sqrt', v: ch }); continue }
     if (isCombining(ch)) { one({ k: 'acc', v: ch }); continue }
+    if (SUPS[ch] || SUBS[ch]) {
+      const table = SUPS[ch] ? SUPS : SUBS
+      let j = i
+      let v = ''
+      while (j < s.length && table[s[j]]) v += table[s[j++]]
+      add({ k: 'uscript', slot: table === SUPS ? 'sup' : 'sub', v }, i, j)
+      i = j
+      continue
+    }
     if (PRIMES[ch]) { one({ k: 'prime', v: PRIMES[ch] }); continue }
+    if (ch === BB) { i++; continue }
     if (ch === '"') {
       let j = i + 1
       let text = ''
       while (j < s.length && s[j] !== '"') text += s[j++]
-      add({ k: 'text', v: text }, i, Math.min(j + 1, s.length))
+      // "t-test" is normal text; while the closing quote is missing, Word
+      // shows what you typed, quote included
+      if (literal && j >= s.length) add({ k: 'lit', v: '"' + text }, i, j)
+      else add({ k: 'text', v: text }, i, Math.min(j + 1, s.length))
       i = j + 1
       continue
     }
@@ -137,7 +166,7 @@ function tokenize(s: string, literal = false): Tok[] {
 }
 
 // markers that only live during parsing
-type Item = Node | { t: '_sep' } | { t: '_frac'; built: boolean } | { t: '_atop' }
+type Item = Node | ({ t: '_sep' } & Src) | { t: '_frac'; built: boolean } | { t: '_atop' }
 
 class Parser {
   toks: Tok[]
@@ -163,7 +192,7 @@ class Parser {
         items.push({ t: 'mo', v: tok.v, a: tok.a, b: tok.b })
         continue
       }
-      if (tok.k === 'sp') { this.next(); items.push({ t: '_sep' }); continue }
+      if (tok.k === 'sp') { this.next(); items.push({ t: '_sep', a: tok.a, b: tok.b }); continue }
       if (tok.k === 'frac') { this.next(); items.push({ t: '_frac', built: tok.built }); continue }
       if (tok.k === 'atop') { this.next(); items.push({ t: '_atop' }); continue }
       if (tok.k === 'op') { this.next(); items.push({ t: 'mo', v: tok.v, a: tok.a, b: tok.b }); continue }
@@ -186,14 +215,20 @@ class Parser {
       }
       if (tok.k === 'prime') {
         this.next()
-        base = attachScript(base, 'sup', [{ t: 'mo', v: tok.v, a: tok.a, b: tok.b }])
+        const prime: Node = { t: 'mo', v: tok.v, a: tok.a, b: tok.b }
+        // f'' is one superscript ″, not a prime on a prime
+        if (base.t === 'script' && base.sup?.every(isPrime)) base = { ...base, sup: [...base.sup, prime] }
+        else base = attachScript(base, 'sup', [prime])
+        continue
+      }
+      if (tok.k === 'uscript') {
+        this.next()
+        base = attachScript(base, tok.slot, parseText(tok.v))
         continue
       }
       if (tok.k === 'sub' || tok.k === 'sup') {
-        const slot = tok.k
-        if (base.t === 'script' && base[slot]) break
         this.next()
-        base = attachScript(base, slot, this.parseScriptArg())
+        base = attachScript(base, tok.k, this.parseScriptArg(tok.k))
         continue
       }
       break
@@ -219,7 +254,7 @@ class Parser {
           const t = this.peek()
           if (t && (t.k === 'sub' || t.k === 'sup') && !node[t.k]) {
             this.next()
-            node[t.k] = this.parseScriptArg()
+            node[t.k] = this.parseScriptArg(t.k)
           } else break
         }
         if (this.peek()?.k === 'of') {
@@ -259,7 +294,20 @@ class Parser {
 
   // What follows _ or ^. Word takes a bracket group (brackets dropped),
   // or a run of letters/digits, or a sign followed by such a run.
-  parseScriptArg(): Node[] {
+  // The same script again nests (Y_t_t is Y with subscript t_t, like Word);
+  // the other kind goes next to it (x_i^2).
+  parseScriptArg(kind: 'sub' | 'sup'): Node[] {
+    const arg = this.parseScriptArg1()
+    while (this.peek()?.k === kind) {
+      this.next()
+      const inner = this.parseScriptArg1()
+      const last = arg.pop()!
+      arg.push({ t: 'script', base: last, [kind]: inner })
+    }
+    return arg
+  }
+
+  parseScriptArg1(): Node[] {
     const t = this.peek()
     if (!t) return [{ t: 'ph' }]
     if (t.k === 'open') return dropParens(this.parseGroup())
@@ -293,9 +341,15 @@ function startsElement(t: Tok) {
   return ['id', 'num', 'fn', 'text', 'unk', 'ord', 'open', 'nary', 'sqrt'].includes(t.k)
 }
 
+// x_i then ^2 → one script with both. A second subscript on something that
+// already has one (Y_t built, then _t) goes on the whole thing.
 function attachScript(base: Node, slot: 'sub' | 'sup', arg: Node[]): Node {
   if (base.t === 'script' && !base[slot]) return { ...base, [slot]: arg }
   return { t: 'script', base, [slot]: arg }
+}
+
+function isPrime(n: Node) {
+  return n.t === 'mo' && (n.v === '′' || n.v === '″')
 }
 
 function dropParens(n: Node): Node[] {
@@ -314,9 +368,10 @@ function isOperand(it: Item | undefined): it is Node {
 
 // Turn "a b / c d" style runs into fractions. The numerator is the run of
 // operands right before "/", the denominator the run right after. Operators
-// (+, =, …) end a run – exactly like Word builds it up. A space ends the
-// denominator (1/n x) but not the numerator (a b/c is ab over c). A finished
-// fraction is never swallowed into the next numerator ("1/n x/2").
+// (+, =, …) and spaces end a run – exactly Word's grammar
+// (fraction = operand _? "/" operand): one space right before the "/" is
+// allowed, so `a /b` is a/b, but `iℏ ∂ψ/∂t` has only ∂ψ on top.
+// A finished fraction is never swallowed into the next numerator ("1/n x/2").
 // A built-up fraction already has its numerator and denominator boxes.
 function buildFractions(items: Item[]): Node[] {
   const out: Item[] = []
@@ -331,18 +386,13 @@ function buildFractions(items: Item[]): Node[] {
       continue
     }
     if (it.t === '_frac' || it.t === '_atop') {
-      while (out[out.length - 1]?.t === '_sep') out.pop()
+      if (out[out.length - 1]?.t === '_sep') out.pop()
       const num: Node[] = []
-      for (;;) {
-        let k = out.length - 1
-        while (out[k]?.t === '_sep') k--
-        const top = out[k]
-        if (!isOperand(top) || (num.length && top.t === 'frac')) break
-        out.length = k
-        num.unshift(top)
+      while (isOperand(out[out.length - 1])) {
+        if (num.length && out[out.length - 1].t === 'frac') break
+        num.unshift(out.pop() as Node)
       }
       i++
-      while (items[i]?.t === '_sep') i++
       const den: Node[] = []
       while (i < items.length && isOperand(items[i])) den.push(items[i++] as Node)
       out.push({
@@ -356,7 +406,8 @@ function buildFractions(items: Item[]): Node[] {
     out.push(it)
     i++
   }
-  return out.filter((x): x is Node => !x.t.startsWith('_'))
+  // spaces that are left stay visible, like in Word
+  return out.flatMap((x): Node[] => (x.t === '_sep' ? [{ t: 'sp', a: x.a, b: x.b }] : x.t.startsWith('_') ? [] : [x as Node]))
 }
 
 function unwrap(run: Node[]): Node[] {

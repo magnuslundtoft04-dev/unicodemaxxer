@@ -262,7 +262,117 @@ describe('boxes, like in a Word equation', () => {
     expect(show(e)).toBe('F{1}{n}')
   })
 
-  it('a space does not split the numerator', () => {
-    expect(canonical('2 x/y')).toBe('F{2x}{y}')
+  it('a space Word keeps splits the numerator (iℏ ∂ψ/∂t), one right before / does not', () => {
+    expect(canonical('2 x/y')).toBe('2F{x}{y}')
+    expect(canonical('i\\hbar \\partial \\psi/\\partial t')).toBe(canonical('i\\hbar  \\partial \\psi/\\partial t'))
+    expect(canonical('a /b')).toBe('F{a}{b}')
+  })
+
+  it('shows a space Word keeps, so you can see it and move over it', () => {
+    expect(renderLive(typeAll('a b'))).toContain('<mspace')
+    expect(renderWord('a b')).toContain('<mspace')
+  })
+})
+
+describe('scripts in every combination Word allows', () => {
+  it('nests the same script: Y_t_t, x^a^b, any depth', () => {
+    expect(canonical('Y_t_t')).toBe('S{Y}{S{t}{t}{}}{}')
+    expect(canonical('x^a^b')).toBe('S{x}{}{S{a}{}{b}}')
+    // like Word's grammar: inside the subscript they nest from the left
+    expect(canonical('a_b_c_d')).toBe('S{a}{S{S{b}{c}{}}{d}{}}{}')
+  })
+
+  it('puts a sub and a sup together, in either order', () => {
+    expect(canonical('Y_t_t^2')).toBe('S{Y}{S{t}{t}{}}{2}')
+    expect(canonical('x^2_i')).toBe(canonical('x_i^2'))
+  })
+
+  it('builds Y_t_t on space, and keeps it while typing', () => {
+    expect(live('Y_t_t')).toBe('YL_tL_t')
+    expect(live('Y_t_t ')).toBe('S{Y}{S{t}{t}{}}{}')
+    expect(live('Y_ t_ t')).toBe('S{Y}{S{t}{t}{}}{}')
+  })
+
+  it('a second subscript after a built one does not leave an empty box', () => {
+    expect(canonical('Y_t _t')).not.toContain('□')
+  })
+
+  it('accepts ² and ₁ typed directly', () => {
+    expect(canonical('x²')).toBe(canonical('x^2'))
+    expect(canonical('x₁')).toBe(canonical('x_1'))
+    expect(canonical('σ²')).toBe(canonical('\\sigma^2'))
+    expect(canonical('x_i²')).toBe(canonical('x_i^2'))
+    expect(matches(typeAll('R²'), 'R^2')).toBe(true)
+  })
+
+  it("reads f'' as one double prime", () => {
+    expect(canonical("f''(x)")).toBe('S{f}{}{′′}(x)')
+    expect(canonical("u'(c)")).toBe('S{u}{}{′}(c)')
+  })
+})
+
+// Cases from the reference tests of Word's math engine (Murray Sargent,
+// MurrayIII/UnicodeMathML test/testmml.js), written the way you type them.
+describe("Word's own reference cases", () => {
+  it('builds these like Word does', () => {
+    expect(canonical('x=(-b\\pm\\sqrt(b^2-4ac))/2a')).toBe('x=F{−b±R√{S{b}{}{2}−4ac}}{2a}')
+    expect(canonical('d^n f(x)/dx^n=0')).toBe('F{S{d}{}{n}f(x)}{dS{x}{}{n}}=0')
+    expect(canonical('((a+b))/c')).toBe('F{(a+b)}{c}')
+    expect(canonical('d/dx (x^2+x+1)=2x+1')).toBe('F{d}{dx}(S{x}{}{2}+x+1)=2x+1')
+    expect(canonical('a_(b^i+1)+1+c^(d_i+2)+1')).toBe('S{a}{S{b}{}{i}+1}{}+1+S{c}{}{S{d}{i}{}+2}+1')
+    expect(canonical('a^2+b^2=c^2')).toBe(canonical('a²+b²=c²'))
+    expect(canonical('\\alpha₂³/(\\beta₂³+\\gamma₂³)')).toBe('F{S{α}{2}{3}}{S{β}{2}{3}+S{γ}{2}{3}}')
+    expect(canonical('a\\le b\\le c')).toBe('a≤b≤c')
+  })
+
+  it('a kept space ends the numerator: iℏ ∂ψ(x,t)/∂t has only ∂ψ(x,t) on top', () => {
+    expect(canonical('ih \\partial \\psi(x,t)/\\partial t')).toBe('ihF{∂ψ(x,t)}{∂t}')
+  })
+
+  it('stops the caret where Word does in a/b+c/d=0', () => {
+    const s = typeAll('a/b+c/d=0')
+    const stops = [0]
+    let p = 0
+    while (p < s.length) stops.push((p = moveCaret(s, p, 1)))
+    // home, then: start num, end num, start den, end den, after fraction,
+    // after +, start num, end num, start den, end den, after fraction, after =, end
+    expect(stops.length).toBe(14)
+  })
+
+  it('typing q at each of those stops gives what Word gives', () => {
+    const expected = ['qa/b+c/d=0', 'aq/b+c/d=0', 'a/qb+c/d=0', 'a/bq+c/d=0', 'a/b q+c/d=0', 'a/b+q c/d=0', 'a/b+qc/d=0',
+      'a/b+cq/d=0', 'a/b+c/qd=0', 'a/b+c/dq=0', 'a/b+c/d q=0', 'a/b+c/d=q0', 'a/b+c/d=0q']
+    const s = typeAll('a/b+c/d=0')
+    // Word's list starts at the first stop after home (inside the first numerator)
+    const stops: number[] = []
+    let p = 0
+    while (p < s.length) stops.push((p = moveCaret(s, p, 1)))
+    const got = stops.map((q) => canonicalText(typeChar({ s, p: q }, 'q').s))
+    expect(got).toEqual(expected.map((x) => canonical(x)))
+  })
+})
+
+describe('quotes and spaces, like in Word', () => {
+  it('"t-test" is normal text', () => {
+    expect(canonical('"t-test"')).toBe('"t-test"')
+    expect(renderWord('"t-test"')).toContain('<mtext')
+    expect(canonical('t-test')).toBe('t−test')
+  })
+
+  it('shows the quote while the text is still open', () => {
+    expect(renderLive(typeAll('"t-te'))).toContain('"t-te')
+  })
+
+  it('eats only the first space after a bracket; more spaces show', () => {
+    const one = typeAll('f(x) ')
+    const three = typeAll('f(x)   ')
+    expect(renderLive(one)).not.toContain('<mspace')
+    expect(renderLive(three).split('<mspace').length - 1).toBe(2)
+  })
+
+  it('backspace after three spaces removes one visible space', () => {
+    let e: Edit = { s: typeAll('a   '), p: typeAll('a   ').length }
+    e = backspace(e) ?? applyInput(e, e.s.slice(0, -1), e.p - 1)
+    expect(renderLive(e.s).split('<mspace').length - 1).toBe(2)
   })
 })
