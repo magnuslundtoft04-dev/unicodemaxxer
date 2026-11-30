@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DANISH, FORMULAS, typingScore } from './formulas'
+import { DANISH, FORMULAS, notBasic, typingScore } from './formulas'
 import { canonical, matches } from '../umath/compare'
 import { typeAll } from '../umath/word'
 
@@ -33,6 +33,14 @@ describe('formula bank', () => {
 
   it('has a name for every formula', () => {
     for (const f of FORMULAS) expect(f.name.length).toBeGreaterThan(2)
+  })
+
+  it('keeps sums, roots and fractions in fractions out of basic', () => {
+    expect(FORMULAS.filter((f) => f.level === 1 && notBasic(f.src)).map((f) => f.src)).toEqual([])
+    expect(notBasic('SSE=\\sum_(i=1)^n e_i^2')).toBe(true)
+    expect(notBasic('Z=(X-nP)/\\sqrt(nP(1-P))')).toBe(true)
+    expect(notBasic('F=SSR/(SSE/(n-2))')).toBe(true)
+    expect(notBasic('W/P=1/(1+m)')).toBe(false)
   })
 
   it('has a Danish name for every formula (bank/da.txt)', () => {

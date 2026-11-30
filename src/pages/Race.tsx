@@ -55,7 +55,6 @@ type Msg =
 
 type Phase = 'menu' | 'connecting' | 'lobby' | 'countdown' | 'running' | 'waiting' | 'podium'
 
-const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ'
 const COUNTDOWN = 3
 const MAX_PLAYERS = 5
 const BEAT = 1000 // heartbeat
@@ -63,7 +62,8 @@ const LOST = 6000 // silent this long = gone
 const ANSWER = 5000 // a room that doesn't answer a hello within this doesn't exist
 
 function newCode() {
-  return Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('')
+  // four digits: easy to read out loud and to type on a phone
+  return String(Math.floor(Math.random() * 10000)).padStart(4, '0')
 }
 
 function fresh(name: string, order: number): Player {
@@ -220,7 +220,7 @@ export function Race() {
   }
 
   async function join() {
-    const c = joinCode.trim().toUpperCase()
+    const c = joinCode.replace(/\D/g, '')
     if (!name.trim()) return setError((t) => t.errName)
     if (c.length !== 4) return setError((t) => t.errCode)
     setError(null)
@@ -424,7 +424,9 @@ export function Race() {
             placeholder={t.code}
             value={joinCode}
             maxLength={4}
-            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, ''))}
             onKeyDown={(e) => e.key === 'Enter' && join()}
           />
           <button onClick={join} disabled={phase === 'connecting'}>{t.join}</button>
