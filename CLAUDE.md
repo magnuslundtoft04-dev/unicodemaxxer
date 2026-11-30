@@ -51,7 +51,7 @@ npm run build    # type-check + production build
 | path | what |
 |---|---|
 | `src/umath/parse.ts` | Word linear format → tree. Tolerant of half-typed input. |
-| `src/umath/render.ts` | tree → MathML |
+| `src/umath/render.ts` | tree → MathML. Roots are not `<msqrt>`: the sign is a stretched SVG background and the bar a border (`.rt` in styles.css), because the browser's own radical glitched with Cambria Math. |
 | `src/umath/word.ts` | replays typing key by key like Word (autobuildup) – what the field shows, and the final equation |
 | `src/umath/compare.ts` | canonical form + `matches()` – decides right/wrong |
 | `src/umath/controlWords.ts` | `\alpha` → α etc. Add control words here. |
@@ -176,7 +176,9 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   `Y=C+I+G+NX` can't sneak in.
 - Levels are automatic: each subject is sorted by how hard it is to type and
   split in three. Don't write levels by hand. Sums/integrals, roots and
-  fractions inside fractions are never basic (`notBasic()`).
+  fractions inside fractions are never basic (`notBasic()`). In statistics
+  two more rules: everything after the line `#! second semester` in
+  `stats.txt` (Hanke & Wichern / Hair) and anything with `\lambda` start at mid.
 - Every formula needs a Danish name in `src/data/bank/da.txt`. `npm test`
   fails if one is missing (or left over after a formula is removed).
 - Watch out for Word's build-up: a space after `)` is eaten, so

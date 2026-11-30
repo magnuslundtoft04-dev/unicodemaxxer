@@ -225,6 +225,14 @@ footer a { color: var(--muted); }
 .math math { font-family: var(--mathfont); }
 .math .acc { math-depth: 0; }
 
+/* The root sign √: a stretched drawing behind the content (one per colour the
+   formula can have), with the bar as a top border. Not <msqrt>, see render.ts. */
+.math .rt { padding-left: 0.78em; background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='6,60%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23111111'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3C/svg%3E") no-repeat left top / 0.78em 100%; }
+.math .rt-in { border-top: 1.5px solid currentColor; padding: 0.1em 0.04em 0.08em 0.06em; }
+.target.ok .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='6,60%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23157a2b'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3C/svg%3E"); }
+:root[data-theme='dark'] .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='6,60%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23e8e8e8'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3C/svg%3E"); }
+:root[data-theme='dark'] .target.ok .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='6,60%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%236fd08a'%20stroke-width='1.5'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3C/svg%3E"); }
+
 .target {
   margin: clamp(37.5px, 9.5vh, 119px) 0 10px;
   min-height: 93.5px;

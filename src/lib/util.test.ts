@@ -19,7 +19,8 @@ describe('race ladder', () => {
     expect(gradeAt(climbPosition(0, total * 0.999, total))).not.toBe('12')
   })
   it('needs about 20 % more than the first version to reach 12', () => {
-    const avg = FORMULAS.filter((f) => f.subject === 'stats' && f.level === 1).reduce((a, f) => a + f.src.replace(/\s/g, '').length, 0) / 49
+    const pool = FORMULAS.filter((f) => f.subject === 'stats' && f.level === 1)
+    const avg = pool.reduce((a, f) => a + f.src.replace(/\s/g, '').length, 0) / pool.length
     expect(total / avg).toBeCloseTo(4 * 1.2, 0)
   })
   it('gives long formulas more time before the hint', () => {

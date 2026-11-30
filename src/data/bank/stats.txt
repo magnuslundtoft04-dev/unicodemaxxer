@@ -5,7 +5,8 @@
 # One formula per line:   name: formula
 # Write the formula exactly as you'd type it in a Word equation.
 # The level (basic / mid / exam) is worked out automatically from how hard it is to type.
-# Lines starting with # are ignored.
+# Lines starting with # are ignored. A line `#! second semester` marks the start of
+# the 2nd semester: formulas after it are never basic.
 
 # --- describing data ---
 sample mean: x\bar=1/n \sum_(i=1)^n x_i
@@ -114,6 +115,8 @@ confidence interval for the slope: b_1\pm t_(n-2,\alpha/2) s_(b_1)
 F-test in simple regression: F=SSR/(SSE/(n-2))
 test for zero correlation: t=(r\sqrt(n-2))/\sqrt(1-r^2)
 prediction interval: y\hat_(n+1)\pm t_(n-2,\alpha/2) \sqrt((1+1/n+(x_(n+1)-x\bar)^2/(\sum_(i=1)^n (x_i-x\bar)^2)) s_e^2)
+
+#! second semester: everything below is Hanke & Wichern / Hair, never basic
 
 # --- multiple regression ---
 multiple regression model: y_i=\beta_0+\beta_1 x_1i+\beta_2 x_2i+\cdots+\beta_K x_Ki+\varepsilon_i
