@@ -1,0 +1,5 @@
+# unicodemaxxer – everything may be crawled
+User-agent: *
+Allow: /
+
+Sitemap: https://unicodemaxxer.com/sitemap.xml

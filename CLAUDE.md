@@ -73,6 +73,8 @@ npm run e2e      # browser smoke test on dist/ (every page, both languages,
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
 | `src/components/Ladder.tsx` | race view: ladders −3 → 12 with stick figures, and the podium |
 | `src/pages/*` | practice, race, how-to-type, your bests |
+| `index.html` head, `public/robots.txt`, `public/sitemap.xml`, `public/og.png` | search engines and link previews: Danish description, canonical, Open Graph, JSON-LD. Nothing on the page itself. |
+| `vite.config.ts` (`extraPages`) | the how-to-type page also at `/saadan-skriver-du/` (its own title and description), because search engines ignore `#help`. Same app, opens on that page. Add a page there and in the sitemap. |
 
 ## How matching works
 
