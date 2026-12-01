@@ -32,6 +32,8 @@ import { BB, isBuilt, isCombining, NARY, parseText, SC, SO, type Node } from './
 export interface Edit {
   s: string
   p: number
+  /** other end of a selection, when the key selected something instead of changing the text */
+  a?: number
 }
 
 const CLOSERS = ')]}⟩⌉⌋'
@@ -40,6 +42,14 @@ const OPEN = '([{⟨⌈⌊' + SO
 const CLOSE = CLOSERS + SC
 const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', ...CLOSERS])
 const EAGER = new Set(['/', '_', '^'])
+// Operators Word sets with space around them itself, so a typed space next to
+// one is dropped ("Office math … checks to see if the layout engine would
+// automatically insert space where the user has typed space. If so, the user
+// space is deleted." – M. Sargent). Not "," (10, 100 is two numbers) or "/".
+const SPACED = new Set([
+  '+', '-', '−', '=', '<', '>', '≤', '≥', '≠', '≈', '≡', '±', '∓', '∼', '∝',
+  '→', '←', '⇒', '⇐', '⇔', '↔', '∈', '∉', '⊂', '⊆', '∪', '∩', '×', '⋅', '·', '∗', '*', '÷',
+])
 const AUTOCORRECT: Record<string, string> = { '<=': '≤', '>=': '≥', '+-': '±', '-+': '∓', '->': '→' }
 
 /** Start of the part Word would build: right after the innermost open bracket or box. */
@@ -118,7 +128,9 @@ function serializeOne(n: Node): string {
       return serializeOne(n.base) + (n.sub ? '_' + box(n.sub) : '') + sup
     }
     case 'acc':
-      return serializeOne(n.base) + n.acc + BB // BB: the accent is built (over its letter)
+      // the letter under the accent is a box, like in Word (delete it and ⬚ is
+      // left under the bar); BB: the accent is built (over its letter)
+      return box([n.base]) + n.acc + BB
     case 'sqrt':
       return n.op + box(n.body)
     case 'nary':
@@ -166,8 +178,11 @@ export function typeChar(e: Edit, ch: string): Edit {
     const m = /\\([A-Za-z]+)$/.exec(s.slice(0, p))
     const sym = m ? CONTROL_WORDS[m[1]] : undefined
     if (m && sym !== undefined) {
-      s = s.slice(0, m.index) + sym + s.slice(p)
-      p = m.index + sym.length
+      let at = m.index
+      // x \le y: the space before ≤ goes, as before a typed <
+      if (SPACED.has(sym) && s[at - 1] === ' ' && at >= 2 && !SPACED.has(s[at - 2]) && !OPEN.includes(s[at - 2]) && s[at - 2] !== ' ') at--
+      s = s.slice(0, at) + sym + s.slice(p)
+      p = at + sym.length
       if (ch === ' ') return { s, p } // Word eats this space
     }
   }
@@ -187,7 +202,15 @@ export function typeChar(e: Edit, ch: string): Edit {
       const eager = buildUp({ s, p }, true)
       if (eager) return eager
     }
+    // Word drops a space where it puts space anyway: after = + − < …
+    if (SPACED.has(s[p - 1] ?? '')) return { s, p }
     return insert({ s, p }, ' ')
+  }
+
+  // ... and before them ("a + b" ends up as a+b; a space after a sign stays)
+  if (SPACED.has(ch) && s[p - 1] === ' ' && p >= 2 && !SPACED.has(s[p - 2]) && !OPEN.includes(s[p - 2]) && s[p - 2] !== ' ') {
+    s = s.slice(0, p - 1) + s.slice(p)
+    p--
   }
 
   let cur: Edit = { s, p }
@@ -261,6 +284,7 @@ function isStop(s: string, p: number): boolean {
   const b = s[p]
   if (b === SO && OPS_WITH_BOX.has(a)) return false // between "/" and the denominator box
   if (b === BB) return false // between ")" and its built mark
+  if (a === SC && isCombining(b)) return false // between an accent's letter box and the accent
   if (OPS_WITH_BOX.has(b) && s[p + 1] === SO && (a === SC || NARY.has(a))) return false // between two boxes
   return true
 }
@@ -333,55 +357,178 @@ export function moveVertical(s: string, p: number, dir: 1 | -1): number | null {
   return null
 }
 
-// What a box holds, written back as plain text.
-function linear(inner: string): string {
-  if (!inner) return ''
-  return /^[\p{L}\p{N}̀-ͯ⃐-⃿]+$/u.test(inner) ? inner : `(${inner})`
+// ---- math objects: select, then delete (like Word)
+//
+// Word keeps a built object (fraction, script, root, accent, n-ary, built
+// brackets) as one unit with its arguments. Backspace right after an object
+// or Delete right before it does not take it apart: the first press selects
+// the whole object, the second deletes it. The same happens at the edge of an
+// argument (Backspace at the start of a box, Delete at its end), since the key
+// would hit the object's own delimiter. A selection that crosses an object's
+// delimiter grows to the whole object. An argument you empty is left as ⬚,
+// and ⬚ itself cannot be deleted – only the object with it.
+// (Word/Murray Sargent: "The math object is also selected if you type Delete
+// at the start of the object or Backspace at the end the object. A second
+// Delete or Backspace then deletes the object.")
+
+/** A built object in the text: characters a … b-1, and its argument boxes (inside, start … end). */
+export interface Span {
+  a: number
+  b: number
+  boxes: [number, number][]
 }
 
-/** Undo the build-up of the thing whose box starts at k (the SO). */
-function unbuild(s: string, k: number): Edit {
-  const end = matchingClose(s, k)
-  // fraction: the box is a numerator, or a denominator after "/"
-  let num = -1
-  let den = -1
-  if ((s[end + 1] === '/' || s[end + 1] === '¦') && s[end + 2] === SO) {
-    num = k
-    den = end + 2
-  } else if ((s[k - 1] === '/' || s[k - 1] === '¦') && s[k - 2] === SC) {
-    num = matchingOpen(s, k - 2)
-    den = k
+const BRACKET_OPEN = '([{⟨⌈⌊'
+
+function bracketOpen(s: string, k: number): number {
+  let depth = 0
+  for (let i = k; i >= 0; i--) {
+    if (CLOSERS.includes(s[i])) depth++
+    else if (BRACKET_OPEN.includes(s[i]) && --depth === 0) return i
   }
-  if (num >= 0) {
-    const numEnd = matchingClose(s, num)
-    const denEnd = matchingClose(s, den)
-    const n = linear(s.slice(num + 1, numEnd))
-    const text = n + s[numEnd + 1] + linear(s.slice(den + 1, denEnd))
-    return { s: s.slice(0, num) + text + s.slice(denEnd + 1), p: num + n.length + 1 }
+  return 0
+}
+
+/** Every built object in the text, inner ones before the ones around them. */
+export function objectSpans(s: string): Span[] {
+  const spans: Span[] = []
+  const endingAt = (j: number) => {
+    let best = -1
+    for (const o of spans) if (o.b === j && (best < 0 || o.a < best)) best = o.a
+    return best
   }
-  const text = linear(s.slice(k + 1, end))
-  return { s: s.slice(0, k) + text + s.slice(end + 1), p: k }
+  // where the base of a script that ends at j starts
+  const baseStart = (j: number) => {
+    const o = endingAt(j)
+    if (o >= 0) return o
+    let k = j - 1
+    if (k < 0) return j
+    if (/[0-9]/.test(s[k])) {
+      while (k > 0 && (/[0-9]/.test(s[k - 1]) || (/[.,]/.test(s[k - 1]) && /[0-9]/.test(s[k - 2] ?? '')))) k--
+    }
+    while (k > 0 && "'′″".includes(s[k])) k-- // f'
+    return k
+  }
+  const scriptBox = (k: number) => {
+    // is the box ending at k (an SC) a built sub/superscript?
+    if (s[k] !== SC) return false
+    const o = matchingOpen(s, k)
+    return s[o - 1] === '_' || s[o - 1] === '^'
+  }
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if ((c === '/' || c === '¦') && isBuilt(s, i)) {
+      const a = matchingOpen(s, i - 1)
+      const e = matchingClose(s, i + 1)
+      spans.push({ a, b: e + 1, boxes: [[a + 1, i - 1], [i + 2, e]] })
+    } else if ((c === '√' || c === '∛' || c === '∜') && s[i + 1] === SO) {
+      const e = matchingClose(s, i + 1)
+      spans.push({ a: i, b: e + 1, boxes: [[i + 2, e]] })
+    } else if ((c === '_' || c === '^') && s[i + 1] === SO && !scriptBox(i - 1)) {
+      const nary = NARY.has(s[i - 1])
+      const a = nary ? i - 1 : baseStart(i)
+      const boxes: [number, number][] = nary ? [] : [[a, i]] // the base counts as an argument
+      let e = i
+      while ((s[e] === '_' || s[e] === '^') && s[e + 1] === SO) {
+        const end = matchingClose(s, e + 1)
+        boxes.push([e + 2, end])
+        e = end + 1
+      }
+      spans.push({ a, b: e, boxes })
+    } else if (isCombining(c) && s[i + 1] === BB) {
+      if (s[i - 1] === SC) {
+        const a = matchingOpen(s, i - 1)
+        spans.push({ a, b: i + 2, boxes: [[a + 1, i - 1]] })
+      } else spans.push({ a: Math.max(0, i - 1), b: i + 2, boxes: [] })
+    } else if (CLOSERS.includes(c) && s[i + 1] === BB) {
+      const a = bracketOpen(s, i)
+      spans.push({ a, b: i + 2, boxes: [[a + 1, i]] })
+    }
+  }
+  return spans
+}
+
+/** The outermost object that ends right at p, or null. */
+function objectEndingAt(spans: Span[], p: number): Span | null {
+  let best: Span | null = null
+  for (const o of spans) if (o.b === p && (!best || o.a < best.a)) best = o
+  return best
+}
+
+/** The outermost object that starts right at p, or null. */
+function objectStartingAt(spans: Span[], p: number): Span | null {
+  let best: Span | null = null
+  for (const o of spans) if (o.a === p && (!best || o.b > best.b)) best = o
+  return best
 }
 
 /**
- * Backspace. Right after a built-up thing it steps into it; at the start of a
- * box it turns the thing back into the text you typed. Null = normal delete.
+ * The object one of whose argument boxes starts (side 0) or ends (side 1) at p
+ * – not counting the start or end of the object itself – or null.
+ */
+function objectOfBoxEdge(spans: Span[], p: number, side: 0 | 1): Span | null {
+  let best: Span | null = null
+  for (const o of spans) {
+    if ((side === 0 ? o.a : o.b) === p) continue
+    if (o.boxes.some((bx) => bx[side] === p) && (!best || o.b - o.a < best.b - best.a)) best = o
+  }
+  return best
+}
+
+const selectSpan = (s: string, o: Span): Edit => ({ s, p: o.b, a: o.a })
+
+/**
+ * Backspace with nothing selected. Right after a built object, or at the start
+ * of one of its boxes, it selects the whole object (the next Backspace deletes
+ * it, like any selection). Null = an ordinary delete of the character before.
  */
 export function backspace({ s, p }: Edit): Edit | null {
   if (p <= 0) return null
-  const a = s[p - 1]
-  if (a === BB) return { s: s.slice(0, p - 2) + s.slice(p), p: p - 2 } // ")" or an accent, with its mark
-  if (a === SC) return { s, p: p - 1 }
-  if (a === SO) return unbuild(s, p - 1)
-  if (s[p] === SO && OPS_WITH_BOX.has(a)) return unbuild(s, p)
+  const spans = objectSpans(s)
+  const o = objectEndingAt(spans, p) ?? objectOfBoxEdge(spans, p, 0)
+  if (o) return selectSpan(s, o)
+  // a box marker that belongs to nothing: just step over it
+  if (s[p - 1] === SO || s[p - 1] === SC || s[p - 1] === BB) return { s, p: p - 1 }
   return null
 }
 
-/** Delete (forwards): never deletes a box marker, steps over it instead. */
+/** Delete with nothing selected: the same, forwards. Null = ordinary delete. */
 export function deleteForward({ s, p }: Edit): Edit | null {
-  if (s[p + 1] === BB) return { s: s.slice(0, p) + s.slice(p + 2), p }
-  if (s[p] === SO || s[p] === SC || (OPS_WITH_BOX.has(s[p]) && s[p + 1] === SO)) return { s, p: moveCaret(s, p, 1) }
+  if (p >= s.length) return null
+  const spans = objectSpans(s)
+  const o = objectStartingAt(spans, p) ?? objectOfBoxEdge(spans, p, 1)
+  if (o) return selectSpan(s, o)
+  if (s[p] === SO || s[p] === SC || s[p] === BB) return { s, p: moveCaret(s, p, 1) }
   return null
+}
+
+/**
+ * A selection from `anchor` to `caret`, the way Word keeps it: once it takes in
+ * a delimiter of an object (crosses from one box into another, or out of it),
+ * the whole object is selected. `dir` is the way the caret just moved (1 =
+ * right): a caret that lands inside an object goes on to its far edge, so
+ * Shift+← at the end of a fraction selects all of it, and Shift+→ back takes
+ * all of it off again. Returns the new [anchor, caret].
+ */
+export function extendSelection(s: string, anchor: number, caret: number, dir: 1 | -1 = caret >= anchor ? 1 : -1): [number, number] {
+  if (anchor === caret) return [anchor, caret]
+  const spans = objectSpans(s)
+  const inBox = (o: Span, x: number, y: number) => o.boxes.some(([b0, b1]) => Math.min(x, y) >= b0 && Math.max(x, y) <= b1)
+  for (let changed = true; changed; ) {
+    changed = false
+    for (const o of spans) {
+      if (inBox(o, anchor, caret)) continue // both ends in one argument: an ordinary selection
+      if (o.a < caret && caret < o.b) {
+        caret = dir > 0 ? o.b : o.a
+        changed = true
+      }
+      if (o.a < anchor && anchor < o.b && !inBox(o, anchor, caret)) {
+        anchor = caret > anchor ? o.a : o.b
+        changed = true
+      }
+    }
+  }
+  return [anchor, caret]
 }
 
 // ---- results

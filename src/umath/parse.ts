@@ -147,10 +147,12 @@ function tokenize(s: string, literal = false): Tok[] {
       i = j
       continue
     }
-    if (/[0-9]/.test(ch)) {
+    // a number; "," or "." between or before digits is part of it, like in Word:
+    // 10,100 is one number (10, 100 is two), and K/N,1 has N,1 under the bar
+    if (/[0-9]/.test(ch) || ((ch === ',' || ch === '.') && /[0-9]/.test(s[i + 1] ?? ''))) {
       let j = i
       let num = ''
-      while (j < s.length && (/[0-9]/.test(s[j]) || (s[j] === '.' && /[0-9]/.test(s[j + 1] ?? '')))) num += s[j++]
+      while (j < s.length && (/[0-9]/.test(s[j]) || ((s[j] === '.' || s[j] === ',') && /[0-9]/.test(s[j + 1] ?? '')))) num += s[j++]
       add({ k: 'num', v: num }, i, j)
       i = j
       continue
@@ -219,7 +221,7 @@ class Parser {
       if (!tok) break
       if (tok.k === 'acc') {
         this.next()
-        base = { t: 'acc', base, acc: tok.v, a: tok.a, b: tok.b }
+        base = { t: 'acc', base: accentBase(base), acc: tok.v, a: tok.a, b: tok.b }
         continue
       }
       if (tok.k === 'prime') {
@@ -346,6 +348,14 @@ class Parser {
     }
     return out.length ? out : [{ t: 'ph' }]
   }
+}
+
+// A built accent keeps its letter in a box (see word.ts): the box is not a
+// node of its own, an empty one is ⬚.
+function accentBase(n: Node): Node {
+  if (n.t !== 'group' || n.open !== SO) return n
+  if (n.body.length === 1) return n.body[0]
+  return n.body.length ? n : { t: 'ph', ...(n.oa === undefined ? {} : { a: n.oa + 1, b: n.oa + 1 }) }
 }
 
 function startsElement(t: Tok) {

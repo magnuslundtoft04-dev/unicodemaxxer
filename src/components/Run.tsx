@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
 import { isDone, partialMatch, renderLive, renderWord } from '../umath/compare'
-import { applyInput, backspace, buildAll, deleteForward, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
+import { applyInput, backspace, buildAll, deleteForward, extendSelection, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
 import { formatTime, formulaPoints, type RunResult } from '../lib/util'
 import { hardestPart } from '../lib/hint'
 import { formulaName, useLang, useT } from '../lib/i18n'
@@ -174,9 +174,12 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     e.preventDefault()
     el.focus()
     const pos = pointAt(e)
-    select(e.shiftKey ? anchor : pos, pos)
+    if (e.shiftKey) select(...extendSelection(input, anchor, pos))
+    else select(pos, pos)
     dragging.current = true
-    const move = (m: MouseEvent) => setCaret(pointAt(m))
+    const from = e.shiftKey ? anchor : pos
+    // dragging across a delimiter selects the whole object, like Word
+    const move = (m: MouseEvent) => select(...extendSelection(input, from, pointAt(m)))
     const up = () => {
       dragging.current = false
       window.removeEventListener('mousemove', move)
@@ -273,23 +276,29 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     } else if (!mods && arrow) {
       e.preventDefault()
       const dir = e.key === 'ArrowLeft' ? -1 : 1
-      if (e.shiftKey) select(anchor, moveCaret(input, caret, dir)) // grow the selection
+      if (e.shiftKey) select(...extendSelection(input, anchor, moveCaret(input, caret, dir), dir)) // grow the selection, whole objects at a time
       else if (!collapsed) edit({ s: input, p: dir < 0 ? selStart : selEnd }) // drop it, like Word
       else edit({ s: input, p: moveCaret(input, caret, dir) })
     } else if (!mods && (e.key === 'Home' || e.key === 'End')) {
       e.preventDefault()
       const p = e.key === 'Home' ? 0 : input.length
-      select(e.shiftKey ? anchor : p, p)
+      if (e.shiftKey) select(...extendSelection(input, anchor, p, p < caret ? -1 : 1))
+      else select(p, p)
     } else if (!mods && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault()
       const p = moveVertical(input, caret, e.key === 'ArrowUp' ? -1 : 1)
-      if (p !== null) select(e.shiftKey ? anchor : p, p)
-    } else if (!mods && !e.shiftKey && collapsed && e.key === 'Backspace') {
-      const r = backspace({ s: input, p: caret })
-      if (r) { e.preventDefault(); edit(r) }
-    } else if (!mods && !e.shiftKey && collapsed && e.key === 'Delete') {
-      const r = deleteForward({ s: input, p: caret })
-      if (r) { e.preventDefault(); edit(r) }
+      if (p !== null) {
+        if (e.shiftKey) select(...extendSelection(input, anchor, p))
+        else select(p, p)
+      }
+    } else if (!mods && !e.shiftKey && collapsed && (e.key === 'Backspace' || e.key === 'Delete')) {
+      // next to a built object: the first press selects it, the next deletes it (like Word)
+      const r = (e.key === 'Backspace' ? backspace : deleteForward)({ s: input, p: caret })
+      if (r) {
+        e.preventDefault()
+        if (r.a !== undefined) select(r.a, r.p)
+        else edit(r)
+      }
     } else if (e.key === 'Tab') {
       e.preventDefault()
       if (!flash) next(true)
