@@ -1,4 +1,4 @@
-import { FORMULAS, type Formula, type Level, type Subject } from '../data/formulas'
+import { FORMULAS, LEVELS, SUBJECTS, type Formula, type Level, type Subject } from '../data/formulas'
 
 // Small seeded RNG so everyone in a race gets the same formulas in the same order.
 export function rng(seed: number) {
@@ -16,9 +16,18 @@ export function randomSeed() {
   return Math.floor(Math.random() * 2 ** 31)
 }
 
+/** A saved subject or level from an older version (or a messed-up browser) falls back to the default. */
+export function validSubject(s: unknown): Subject {
+  return SUBJECTS.includes(s as Subject) ? (s as Subject) : 'stats'
+}
+export function validLevel(l: unknown): Level {
+  return LEVELS.includes(l as Level) ? (l as Level) : 1
+}
+
 /** A long shuffled run of formulas for one subject + level. */
 export function formulaSequence(subject: Subject, level: Level, seed: number, length = 150): Formula[] {
   const pool = FORMULAS.filter((f) => f.subject === subject && f.level === level)
+  if (!pool.length) return [] // never loop forever on an empty pool
   const rand = rng(seed)
   const out: Formula[] = []
   while (out.length < length) {
@@ -37,8 +46,8 @@ export function formulaSequence(subject: Subject, level: Level, seed: number, le
 export const TIMES = [60, 120]
 
 /** Old saved settings may still say 30s; that option is gone. 0 = no clock. */
-export function validTime(d: number, zen = true) {
-  return TIMES.includes(d) || (zen && d === 0) ? d : 60
+export function validTime(d: unknown, zen = true): number {
+  return typeof d === 'number' && (TIMES.includes(d) || (zen && d === 0)) ? d : 60
 }
 
 // ---- the race ladder ---------------------------------------------------------
@@ -127,13 +136,19 @@ export interface Best extends RunResult {
   date: string
 }
 
+/** The saved bests – an empty table if what's saved isn't one. */
+export function storedBests(): Record<string, Best> {
+  const b = store.get<unknown>('bests', {})
+  return b && typeof b === 'object' && !Array.isArray(b) ? (b as Record<string, Best>) : {}
+}
+
 export function bestKey(subject: Subject, level: Level, duration: number) {
   return `${subject}-${level}-${duration || 'zen'}`
 }
 
 /** Saves the run if it beats the old best. Returns true if it did. */
 export function saveBest(key: string, r: RunResult): boolean {
-  const bests = store.get<Record<string, Best>>('bests', {})
+  const bests = storedBests()
   const old = bests[key]
   if (old && old.points >= r.points) return false
   bests[key] = { ...r, date: new Date().toISOString().slice(0, 10) }
