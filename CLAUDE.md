@@ -140,9 +140,10 @@ tests – if you change behaviour, check it against that, not against taste.
 The "Word test report" block is what Word itself did, key by key, on
 Gregers' PC (Microsoft 365, 2026-12-01; the report is `word-report.md` in
 his Documents) – it wins over everything else.
-Deliberately NOT like Word: \cdot / * / \times, \epsilon / \varepsilon
-and \phi / \varphi count as the same (Word stores different characters):
-a tiny difference in a glyph should not fail an answer.
+Deliberately NOT like Word: \cdot / * / \times and \phi / \varphi count as
+the same (Word stores different characters): a tiny difference in a glyph
+should not fail an answer. (\epsilon and \varepsilon do NOT count as the
+same – Magnus wants the one the formula shows.)
 
 **An answer counts only when it is done:** the field must look exactly like
 the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
