@@ -131,8 +131,8 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
 - Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. The figure
   is a flat pictogram seen from behind, everything in the player's colour
   (10 distinct colours, `COLORS` in `Ladder.tsx`), with the initial on the
-  back. Each player picks an outfit in the lobby (`LOOKS`): **suit** (the
-  default – chalk-stripe suit in a deep shade of the colour, tie thrown over
+  back. Outfits (`LOOKS`) are handed out at random as players join; the host
+  always wears the **suit** (the classic – chalk-stripe suit in a deep shade of the colour, tie thrown over
   the shoulder, briefcase for the winner), hoodie with headset, climber on a
   top rope, turtleneck. Clothes colours that aren't the player's are CSS
   variables (`--suit-tone`, `--gear` …) so both themes work. It climbs hand
