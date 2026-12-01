@@ -63,6 +63,8 @@ export const CONTROL_WORDS: Record<string, string> = {
   clubsuit: '♣', diamondsuit: '♢', heartsuit: '♡', spadesuit: '♠',
 
   // accents (combining, they go AFTER the letter: x\bar → x̄)
+  // \overline x (before the letter, like Word) puts the same bar over it
+  overline: '¯', overbar: '¯',
   bar: '̅', hat: '̂', tilde: '̃', dot: '̇', ddot: '̈',
   vec: '⃗', acute: '́', grave: '̀', check: '̌', breve: '̆',
 }

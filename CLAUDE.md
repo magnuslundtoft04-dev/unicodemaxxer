@@ -113,6 +113,10 @@ object (`extendSelection()`); Shift+→ back takes it off again.
 a script from the base ↑ into the superscript / ↓ into the subscript (the
 opposite arrow goes back to the base). Typed empty brackets are an empty
 box: `\sqrt() `, `1/() ` build with ⬚.
+Right after a built object (x_1, a fraction …) the caret is drawn after all
+of it, as tall as the base – a normal caret on the line, not a small one in
+the subscript – and a click to the right of an object puts it there
+(`caret.ts`); otherwise `b_1` + `-\beta_1` would end up in the subscript.
 A third marker, `BB`, goes after a closing bracket once Word has built it, so
 only the first space after `)` is eaten. Spaces Word keeps are shown (thin
 space, like Word) and can be selected and deleted. Selection works with the
@@ -133,7 +137,10 @@ the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
 unfinished `\mu` or an empty box is not done. Space/operators build like in
 Word; **Enter** builds everything at once, like leaving the equation in Word.
 \epsilon/\varepsilon, \phi/\varphi, | and \mid count as the same (same
-symbol on the syllabus), and \cdot counts as *.
+symbol on the syllabus), and \cdot counts as *. Look-alikes count as the same
+too: ∆/Δ, µ/μ, a decimal comma and point (0,25 = 0.25), f^' and f',
+\overline x and x\bar (Word's \overline goes before the letter); `/=` is ≠
+like in Word. Spaces never matter for right/wrong.
 
 `canonical()` takes the finished equation (as if you pressed Enter at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,

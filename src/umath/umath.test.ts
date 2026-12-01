@@ -729,3 +729,28 @@ describe('the root sign is never lower than a bracket (like Word)', () => {
     expect(renderWord('\\sqrt(n)')).toContain('<mphantom>')
   })
 })
+
+describe('things that look the same count as the same', () => {
+  it('a decimal comma is a decimal point (Danish Word)', () => {
+    expect(matches(typeAll('n=0,25z^2'), 'n=0.25z^2')).toBe(true)
+    expect(isDone(typeAll('n=0,25z^2 '), 'n=0.25z^2')).toBe(true)
+  })
+
+  it('∆ (increment) is Δ, µ (micro) is μ', () => {
+    expect(matches(typeAll('∆Q'), '\\Delta Q')).toBe(true)
+    expect(matches(typeAll('µ'), '\\mu')).toBe(true)
+  })
+
+  it("f^' is f′", () => {
+    expect(canonical("f^'(x)")).toBe(canonical("f'(x)"))
+  })
+
+  it('\\overline x is x̄, like Word (the overline goes before)', () => {
+    expect(isDone(typeAll('\\overline x '), 'x\\bar')).toBe(true)
+    expect(matches(typeAll('y=\\overline x+1'), 'y=x\\bar+1')).toBe(true)
+  })
+
+  it('/= is ≠ (Word negates an operator after /)', () => {
+    expect(typeAll('a/=b')).toBe(typeAll('a\\ne b'))
+  })
+})
