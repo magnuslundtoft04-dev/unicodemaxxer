@@ -119,6 +119,15 @@ describe('live view, like a Word equation while typing', () => {
     expect(matches(typeAll('1/ n'), '1/n')).toBe(true)
   })
 
+  it('builds a root at once on a space after √ (\\sqrt + two spaces): an empty box under it', () => {
+    expect(live('\\sqrt ')).toBe('L√') // the first space turns \\sqrt into √
+    expect(live('\\sqrt  ')).toBe('R√{□}') // the second builds √⬚
+    expect(live('\\sqrt  x ')).toBe('R√{x}') // typed into the box
+    expect(matches(typeAll('\\sqrt  x'), '\\sqrt(x)')).toBe(true)
+    expect(live('\\cbrt  ')).toBe('R∛{□}')
+    expect(live('\\sqrt(x) ')).toBe('R√{x}') // unchanged
+  })
+
   it('handles the inflation formula step by step', () => {
     expect(live('\\pi=(P_t-P_(t-1))/')).toBe('π=(S{P}{t}{}−S{P}{t−1}{})L/')
     expect(live('\\pi=(P_t-P_(t-1))/P_(t-1) ')).toBe('π=F{S{P}{t}{}−S{P}{t−1}{}}{S{P}{t−1}{}}')

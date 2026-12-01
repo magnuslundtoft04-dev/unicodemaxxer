@@ -41,7 +41,9 @@ const TRIGGERS = new Set(['+', '-', '−', '=', '<', '>', '|', ...CLOSERS])
 const OPEN = '([{⟨⌈⌊' + SO
 const CLOSE = CLOSERS + SC
 const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', '¯', ...CLOSERS])
-const EAGER = new Set(['/', '_', '^'])
+// a space right after these builds at once, with an empty box and the caret in it
+// (1/ → 1 over ⬚, x_ → x with ⬚ below, √ → √⬚), like Word
+const EAGER = new Set(['/', '_', '^', '√', '∛', '∜'])
 // Operators Word sets with space around them itself, so a typed space next to
 // one is dropped ("Office math … checks to see if the layout engine would
 // automatically insert space where the user has typed space. If so, the user
