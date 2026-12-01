@@ -26,7 +26,7 @@ export type Node =
   | ({ t: 'acc'; base: Node; acc: string } & Src)
   | ({ t: 'sqrt'; op: string; body: Node[] } & Src)
   | ({ t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] } & Src)
-  | ({ t: 'ph' } & Src) // empty box
+  | ({ t: 'ph'; typed?: boolean } & Src) // empty box; typed: you typed it as "()" (√(), 1/())
   | ({ t: 'sp' } & Src) // a space Word keeps (nothing to build): shown as a thin space
   | ({ t: 'lit'; v: string } & Src) // typed but not built up yet, e.g. the "/" in "1/n" before a space
 
@@ -385,7 +385,7 @@ function dropParens(n: Node): Node[] {
     const at = n.oa === undefined ? {} : { a: n.oa + 1, b: n.oa + 1 }
     return n.body.length ? n.body : [{ t: 'ph', ...at }]
   }
-  if (n.t === 'group' && n.open === '(') return n.body.length ? n.body : [{ t: 'ph' }]
+  if (n.t === 'group' && n.open === '(') return n.body.length ? n.body : [{ t: 'ph', typed: true }]
   return [n]
 }
 

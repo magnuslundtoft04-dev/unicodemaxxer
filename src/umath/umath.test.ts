@@ -688,3 +688,44 @@ describe('fractions in fractions, typed every way', () => {
     expect(canonicalText(e.s)).toBe(canonical('(a/b)/(c/d)'))
   })
 })
+
+describe('up and down like Word (Microsoft: "use the vertical arrow that corresponds to the script\'s position")', () => {
+  it('from the base, ↑ goes into the superscript and ↓ into the subscript; the opposite arrow comes back', () => {
+    const s = typeAll('x^2 ')
+    const base = s.indexOf('x') + 1
+    const up = moveVertical(s, base, -1)!
+    expect(s[up - 1]).toBe(SO) // start of the superscript box
+    expect(moveVertical(s, base, 1)).toBeNull() // no subscript
+    expect(moveVertical(s, up, 1)).toBe(base) // back to the base
+    const t = typeAll('x_i ')
+    expect(t[moveVertical(t, 1, 1)! - 1]).toBe(SO) // into the subscript
+    expect(moveVertical(t, t.indexOf('i'), -1)).toBe(1)
+  })
+
+  it('between the limits of a sum', () => {
+    const s = typeAll('\\sum_(i=1)^n ')
+    const p = moveVertical(s, s.indexOf('i'), -1)!
+    expect(s.slice(p, p + 1)).toBe('n')
+  })
+
+  it('a fraction inside a superscript: ↓ in its numerator goes to its denominator', () => {
+    const s = typeAll('e^(a/b) ')
+    const p = moveVertical(s, s.indexOf('a') + 1, 1)!
+    expect(s[p - 1]).toBe('b')
+  })
+})
+
+describe('typed empty brackets are an empty box, like Word', () => {
+  it('√(), 1/(), x_() build with ⬚', () => {
+    expect(live('\\sqrt() ')).toBe('R√{□}')
+    expect(live('1/() ')).toBe('F{1}{□}')
+    expect(live('x_() ')).toBe('S{x}{□}{}')
+    expect(live('f() ')).toBe('f()') // a function call keeps its brackets
+  })
+})
+
+describe('the root sign is never lower than a bracket (like Word)', () => {
+  it('has a strut', () => {
+    expect(renderWord('\\sqrt(n)')).toContain('<mphantom>')
+  })
+})

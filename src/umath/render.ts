@@ -7,6 +7,7 @@ const ACCENT_GLYPH: Record<string, string> = {
   '̈': '¨', '⃗': '→', '́': '´', '̀': '`', '̌': 'ˇ', '̆': '˘',
 }
 
+const STRUT = '<mpadded width="0"><mphantom><mo stretchy="false">(</mo></mphantom></mpadded>'
 const UNDEROVER = new Set(['∑', '∏', '∐', '⋃', '⋂'])
 const UPRIGHT_GREEK = /[Α-Ω]/
 
@@ -100,7 +101,9 @@ function node(n: Node): string {
       // glyph pieces, and with Cambria Math the top of the sign didn't meet the
       // bar (a step at the top). Here the sign is a stretched drawing and the
       // bar a border, both in styles.css (.rt), the same in every font.
-      if (n.op === '√') return `<mrow class="rt"><mrow class="rt-in">${seq(n.body)}</mrow></mrow>`
+      // The invisible zero-width "(" is a strut: like Word's √, the sign is never
+      // lower than a bracket, so √n and √x are as tall as √h and reach below the line.
+      if (n.op === '√') return `<mrow class="rt"><mrow class="rt-in">${STRUT}${seq(n.body)}</mrow></mrow>`
       return `<mroot>${row(n.body)}<mn>${n.op === '∛' ? 3 : 4}</mn></mroot>`
     case 'nary': {
       const op = `<mo${src(n)}>${n.op}</mo>`

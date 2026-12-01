@@ -144,4 +144,42 @@ describe.each(FORMULAS.map((f) => [f.src, f]))('%s', (src) => {
       }
     }
   })
+
+  it('is never counted as solved before it is all typed', () => {
+    for (let k = 1; k < src.length; k++) {
+      expect(isDone(keys(src.slice(0, k)).s, src), `solved early at ${src.slice(0, k)}`).toBe(false)
+    }
+  })
+
+  it('editing the finished formula: a letter or an operator typed and backspaced anywhere changes nothing', () => {
+    const full = buildAll(keys(src).s)
+    for (let p = 0, n = 0; n < 2000; n++) {
+      // ('=' not '+': -+ and +- are Word's autocorrect for ∓ and ±, <= is ≤)
+      for (const ch of ['q', '=']) {
+        if (ch === '=' && '<>'.includes(full[p - 1] ?? '')) continue
+        let e = typeChar({ s: full, p }, ch)
+        e = press(e, 'Backspace')
+        expect(canonicalText(e.s), `${ch} at ${p}`).toBe(canonicalText(full))
+        expect(isDone(e.s, src), `${ch} at ${p}`).toBe(true)
+      }
+      if (p >= full.length) break
+      p = moveCaret(full, p, 1)
+    }
+  })
+
+  it('typing over a selected object replaces it', () => {
+    const full = buildAll(keys(src).s)
+    for (const o of objectSpans(full)) {
+      // select the object (as Backspace at its end does), then type over it
+      const e = applyInput({ s: full, p: o.b, a: o.a }, full.slice(0, o.a) + 'q' + full.slice(o.b), o.a + 1)
+      expect(balanced(e.s)).toBe(true)
+      expect(e.s).toBe(full.slice(0, o.a) + 'q' + full.slice(o.b))
+      renderLive(e.s)
+    }
+  })
+
+  it('pasted in one go (Ctrl+V) and then Enter', () => {
+    const e = applyInput({ s: '', p: 0 }, src, src.length)
+    expect(isDone(buildAll(e.s), src)).toBe(true)
+  })
 })
