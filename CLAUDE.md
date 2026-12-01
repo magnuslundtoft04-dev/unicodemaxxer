@@ -36,6 +36,10 @@ messages in English.
 - Our own UnicodeMath parser in `src/umath/` – renders to native MathML.
 - Race messages go through a free public MQTT broker over a secure websocket
   (`src/lib/room.ts`, broker list with fallbacks). No backend of our own.
+- `index.html` has a Content-Security-Policy: only our own scripts, Google
+  Fonts, and connections to the three brokers. **Adding a broker or any other
+  outside host means adding it there too.** `public/404.html` sends unknown
+  addresses back to the start page.
 - Hosted on GitHub Pages, deployed automatically on every push to `main`
   (`.github/workflows/deploy.yml`). The site lives at **unicodemaxxer.com**
   (`public/CNAME`; DNS A/AAAA records for the apex and a CNAME for `www` point
@@ -157,7 +161,9 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   out ("left") and doesn't block anything; guests are told if the host goes.
   Nobody can join a full room (10) or a race that's already running.
 - Rooms are public topics on a public broker: only names and ladder places
-  are sent. To test without the internet, run a local MQTT broker on wss and
+  are sent. Anyone can publish to a room, so every incoming message goes
+  through `cleanMsg()` in `Race.tsx` (types checked, numbers clamped, names cut
+  to 20) and guests ignore start/scores/end that don't include them. To test without the internet, run a local MQTT broker on wss and
   point the browser's DNS for broker.emqx.io at it.
 
 ## Working together without stepping on each other
