@@ -39,9 +39,6 @@ interface Player {
 // errors are kept as "how to say it", so they follow the language switch
 type Err = (t: Strings) => string
 
-/** How long the winner's moment on the ladder lasts before the podium. */
-const CELEBRATE_MS = 1600
-
 type End = { reason: 'top' | 'time'; winner: string }
 
 type Msg =
@@ -92,9 +89,6 @@ export function Race() {
   const [seed, setSeed] = useState(0)
   const [count, setCount] = useState(COUNTDOWN)
   const [end, setEnd] = useState<End | null>(null)
-  // when someone reaches 12, everyone first sees them make it on the ladder,
-  // then the podium
-  const [podiumShown, setPodiumShown] = useState(false)
 
   const room = useRef<Room<Msg> | null>(null)
   const playersRef = useRef(players)
@@ -409,13 +403,6 @@ export function Race() {
     return () => clearTimeout(t)
   }, [phase, count])
 
-  useEffect(() => {
-    if (phase !== 'podium' || !end) return setPodiumShown(false)
-    if (end.reason !== 'top') return setPodiumShown(true)
-    const t = setTimeout(() => setPodiumShown(true), CELEBRATE_MS)
-    return () => clearTimeout(t)
-  }, [phase, end])
-
   // ---- view -------------------------------------------------------------------
 
   const climbers: Climber[] = Object.entries(players)
@@ -487,7 +474,7 @@ export function Race() {
     )
   }
 
-  if (phase === 'podium' && end && podiumShown) {
+  if (phase === 'podium' && end) {
     const ranked = [...climbers].sort((a, b) => (b.id === end.winner ? 1 : 0) - (a.id === end.winner ? 1 : 0) || b.pos - a.pos)
     const winner = ranked[0]
     return (
