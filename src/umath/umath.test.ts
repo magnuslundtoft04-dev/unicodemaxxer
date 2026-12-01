@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { canonical, canonicalLive as live, isDone, matches, partialMatch, renderLive, renderWord } from './compare'
+import { canonical, canonicalLive as live, canonicalLiveText as seqLive, canonicalText, isDone, matches, partialMatch, renderLive, renderWord } from './compare'
 import { SC, SO } from './parse'
-import { applyInput, backspace, buildAll, moveCaret, moveVertical, typeAll, typeChar, wordAt, type Edit } from './word'
+import { applyInput, backspace, buildAll, deleteForward, extendSelection, moveCaret, moveVertical, typeAll, typeChar, wordAt, type Edit } from './word'
+
+/** The field after deleting the selection a … b (what the browser does on the second Backspace). */
+function del(s: string, a: number, b: number): string {
+  const lo = Math.min(a, b)
+  const hi = Math.max(a, b)
+  return applyInput({ s, p: hi }, s.slice(0, lo) + s.slice(hi), lo).s
+}
 
 describe('canonical form', () => {
   it('builds fractions from operand runs', () => {
@@ -212,7 +219,6 @@ describe('spaces work like in Word', () => {
 // type into an existing state, return the new state
 const type = (e: Edit, typed: string) => Array.from(typed).reduce(typeChar, e)
 const show = (e: Edit) => live2(e.s)
-import { canonicalText } from './compare'
 const live2 = (text: string) => canonicalText(text)
 
 describe('boxes, like in a Word equation', () => {
@@ -246,15 +252,6 @@ describe('boxes, like in a Word equation', () => {
     let p = 0
     while (p < s.length) stops.push((p = moveCaret(s, p, 1)))
     expect(stops).toEqual([0, 1, 2, 5, 6, 7])
-  })
-
-  it('backspace steps into a built thing, then takes it apart at the start of a box', () => {
-    let e: Edit = { s: typeAll('x_i '), p: typeAll('x_i ').length }
-    e = backspace(e)! // into the subscript
-    expect(e.s[e.p]).toBe(SC)
-    e = { s: e.s, p: e.p - 1 } // before i
-    e = backspace(e)! // start of the box: back to x_i as typed
-    expect(e.s).toBe('x_i')
   })
 
   it('handles paste and editing in the middle', () => {
@@ -517,8 +514,177 @@ describe('accents build like Word (x\\bar)', () => {
     expect(isDone(buildAll(typeAll('x\\bar ')), 'x\\bar')).toBe(true)
   })
 
-  it('takes a built accent away with one Backspace', () => {
+  it('takes a built accent away like any object: select, then delete', () => {
     const s = typeAll('x\\bar  ')
-    expect(backspace({ s, p: s.length })?.s).toBe('x')
+    const sel = backspace({ s, p: s.length })!
+    expect([sel.a, sel.p]).toEqual([0, s.length])
+    expect(del(s, sel.a!, sel.p)).toBe('')
+  })
+
+  it('keeps the letter under the bar in a box: delete it and ⬚ stays under the bar', () => {
+    const s = typeAll('x\\bar  ')
+    const inBox = s.indexOf('x') + 1
+    const e = applyInput({ s, p: inBox }, s.slice(0, inBox - 1) + s.slice(inBox), inBox - 1)
+    expect(seqLive(e.s)).toBe('C{□}{̅}')
+    // type a new letter in the box: the bar is over it
+    const f = typeChar(e, 'y')
+    expect(seqLive(f.s)).toBe('C{y}{̅}')
+    expect(isDone(f.s, 'y\\bar')).toBe(true)
+  })
+})
+
+describe('deleting like Word: an object is selected first, then deleted; ⬚ stays', () => {
+  // type something, then put the caret at a spot (marker: the n-th char c)
+  const at = (s: string, ch: string, after = true, nth = 0) => {
+    let k = -1
+    for (let i = 0; i <= nth; i++) k = s.indexOf(ch, k + 1)
+    return after ? k + 1 : k
+  }
+  const bs = (e: Edit): Edit => {
+    const r = backspace(e)
+    if (r?.a !== undefined) return r
+    return r ?? applyInput(e, e.s.slice(0, e.p - 1) + e.s.slice(e.p), e.p - 1)
+  }
+
+  it('Backspace right after a fraction selects it, the second Backspace deletes it', () => {
+    const s = typeAll('a+1/n ')
+    const r = backspace({ s, p: s.length })!
+    expect(r.s).toBe(s) // nothing deleted yet
+    expect([r.a, r.p]).toEqual([2, s.length]) // the whole fraction is selected
+    expect(seqLive(del(s, r.a!, r.p))).toBe('a+')
+  })
+
+  it('every kind of object: script, root, accent, n-ary, built brackets', () => {
+    for (const [typed, left] of [['a+x_i ', 'a+'], ['a+x^2 ', 'a+'], ['a+x_i^2 ', 'a+'], ['a+\\sqrt(x) ', 'a+'], ['a+x\\bar  ', 'a+'], ['a+\\sum_(i=1)^n ', 'a+'], ['a+(b+c) ', 'a+']] as const) {
+      const s = typeAll(typed)
+      const r = backspace({ s, p: s.length })
+      expect(r?.a, typed).toBeDefined()
+      expect(seqLive(del(s, r!.a!, r!.p)), typed).toBe(left)
+    }
+  })
+
+  it('Delete right before an object selects it too', () => {
+    const s = typeAll('1/n ')
+    const r = deleteForward({ s, p: 0 })!
+    expect([r.a, r.p]).toEqual([0, s.length])
+  })
+
+  it('emptying a denominator leaves ⬚, and Backspace in ⬚ selects the fraction instead of deleting ⬚', () => {
+    let e: Edit = { s: typeAll('1/n '), p: 0 }
+    e.p = at(e.s, 'n') // after n, in the denominator
+    e = bs(e)
+    expect(seqLive(e.s)).toBe('F{1}{□}')
+    const r = bs(e)
+    expect(r.s).toBe(e.s) // ⬚ is still there
+    expect([r.a, r.p]).toEqual([0, e.s.length]) // the fraction is selected
+  })
+
+  it('the same in a numerator, a subscript, a superscript, a root and n-ary limits', () => {
+    for (const [typed, ch, empty] of [
+      ['1/n ', '1', 'F{□}{n}'],
+      ['x_i ', 'i', 'S{x}{□}{}'],
+      ['x^2 ', '2', 'S{x}{}{□}'],
+      ['\\sqrt(x) ', 'x', 'R√{□}'],
+      ['\\sum_(i=1)^n ', 'n', 'N∑{i=1}{□}'],
+    ] as const) {
+      let e: Edit = { s: typeAll(typed), p: 0 }
+      e.p = at(e.s, ch)
+      e = bs(e)
+      expect(seqLive(e.s), typed).toBe(empty)
+      const r = bs(e)
+      expect(r.s, typed).toBe(e.s)
+      expect(r.a, typed).toBeDefined()
+    }
+  })
+
+  it('Delete at the end of a box (or in ⬚) selects the object', () => {
+    const s = typeAll('1/n ')
+    const r = deleteForward({ s, p: at(s, '1') })! // end of the numerator
+    expect([r.a, r.p]).toEqual([0, s.length])
+  })
+
+  it('Backspace at the start of a non-empty box selects the object (it would hit its delimiter)', () => {
+    const s = typeAll('a+1/n ')
+    const r = backspace({ s, p: at(s, 'n', false) })! // before n
+    expect([r.a, r.p]).toEqual([2, s.length])
+  })
+
+  it('deleting the base of a script leaves ⬚ as the base', () => {
+    let e: Edit = { s: typeAll('x_i '), p: 1 }
+    e = bs(e)
+    expect(seqLive(e.s)).toBe('S{□}{i}{}')
+    e = typeChar(e, 'y')
+    expect(seqLive(e.s)).toBe('S{y}{i}{}')
+  })
+
+  it('a deleted object can be typed again and the answer is done', () => {
+    const s = typeAll('x\\bar=1/n ')
+    const r = backspace({ s, p: s.length })!
+    let e: Edit = { s: del(s, r.a!, r.p), p: Math.min(r.a!, r.p) }
+    for (const ch of '1/n ') e = typeChar(e, ch)
+    expect(isDone(e.s, 'x\\bar=1/n')).toBe(true)
+  })
+})
+
+describe('selecting like Word: crossing a delimiter selects the whole object', () => {
+  it('Shift+← at the end of a fraction selects all of it, Shift+→ takes it off again', () => {
+    const s = typeAll('a+1/n ')
+    const end = s.length
+    let [a, c] = extendSelection(s, end, moveCaret(s, end, -1), -1)
+    expect([a, c]).toEqual([end, 2])
+    ;[a, c] = extendSelection(s, a, moveCaret(s, c, 1), 1)
+    expect(a).toBe(c) // nothing selected
+  })
+
+  it('from the numerator into the denominator selects the fraction', () => {
+    const s = typeAll('1/n ')
+    const [a, c] = extendSelection(s, 1, s.indexOf('n') + 1)
+    expect([Math.min(a, c), Math.max(a, c)]).toEqual([0, s.length])
+  })
+
+  it('inside one box it is an ordinary selection', () => {
+    const s = typeAll('1/(n-1) ')
+    const k = s.indexOf('n')
+    expect(extendSelection(s, k, k + 2)).toEqual([k, k + 2])
+  })
+})
+
+describe('spaces and numbers, like Word', () => {
+  it('drops a typed space around = + − (Word spaces them itself)', () => {
+    expect(typeAll('a + b = c')).toBe(typeAll('a+b=c'))
+    expect(typeAll('x \\le y')).toBe(typeAll('x\\le y'))
+    // more than one space is what you asked for: one stays
+    expect(renderLive(typeAll('a  + b'))).toContain('<mspace')
+  })
+
+  it('a comma or point between or before digits is part of the number', () => {
+    expect(canonical('10,100')).toBe('10,100')
+    expect(renderWord('10,100')).toContain('>10,100</mn>')
+    expect(renderWord('10, 100')).not.toContain('>10,100</mn>')
+    // so K/N,1 has N,1 under the bar, and K/N, 1 does not
+    expect(canonical('F(K/N,1)')).toBe('F(F{K}{N,1})')
+    expect(canonical('F(K/N, 1)')).toBe('F(F{K}{N},1)')
+  })
+})
+
+describe('fractions in fractions, typed every way', () => {
+  it('builds the same structure as Word', () => {
+    expect(canonical('a/b/c')).toBe('F{F{a}{b}}{c}')
+    expect(canonical('(a/b)/(c/d)')).toBe('F{F{a}{b}}{F{c}{d}}')
+    expect(canonical('1/(1+1/x)')).toBe('F{1}{1+F{1}{x}}')
+    expect(canonical('(\\Delta Q/Q)/(\\Delta p/p)')).toBe('F{F{ΔQ}{Q}}{F{Δp}{p}}')
+    expect(canonical('p_1/p_2=(1+1/\\varepsilon_2)/(1+1/\\varepsilon_1)')).toBe('F{S{p}{1}{}}{S{p}{2}{}}=F{1+F{1}{S{ε}{2}{}}}{1+F{1}{S{ε}{1}{}}}')
+  })
+
+  it('built up step by step through the boxes is the same', () => {
+    // 1/ space: empty denominator, caret in it; then 1+1/x there
+    let e: Edit = { s: '', p: 0 }
+    for (const ch of '1/ 1+1/x ') e = typeChar(e, ch)
+    expect(canonicalText(e.s)).toBe(canonical('1/(1+1/x)'))
+    // (a/b)/(c/d) as a/b, then "/ " (empty denominator, caret in it) and c/d there;
+    // a/b /c/d without that is ((a/b)/c)/d, like Word
+    e = { s: '', p: 0 }
+    for (const ch of 'a/b / c/d ') e = typeChar(e, ch)
+    expect(canonicalText(e.s)).toBe(canonical('(a/b)/(c/d)'))
   })
 })

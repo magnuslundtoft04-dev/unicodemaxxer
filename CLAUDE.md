@@ -76,17 +76,33 @@ file): `1/n` stays as typed until space or an operator (`= + − )` …),
 `\sqrt` stays text until it's finished, the space that builds something is
 eaten. An accent needs two spaces, like Word: `x\bar` + space turns into the
 bar beside the x (not built, not done), the second space (or an operator,
-a closing bracket, Enter) puts it over the x; a built accent is marked by `BB`.
+a closing bracket, Enter) puts it over the x; a built accent is marked by `BB`
+and its letter sits in a box (`SO x SC ̄ BB`). Word drops a typed space
+next to `= + − < …` (it spaces them itself): `a + b` ends up as `a+b`; a
+second space stays. `,` or `.` between or before digits is part of the
+number (`10,100` is one number, so `K/N,1` has `N,1` under the bar – write
+`K/N, 1`).
 
 Once something is built, its parts are **boxes** (numerator, denominator,
-subscript, root …) that you can click or arrow into, and what you type stays
-in the box – like Word. The boxes live in the field's text as two invisible
-characters, `SO`/`SC` in `parse.ts`. A `/ _ ^ √` followed by a box is built;
-without one it is still the character you typed. Every rendered symbol
-carries `data-a`/`data-b` (its position in that text), which
-`src/components/caret.ts` uses to draw the caret and turn clicks into a
-position. Backspace right after a built thing steps into it; at the start of
-a box it turns the thing back into typed text.
+subscript, root, the letter under an accent …) that you can click or arrow
+into, and what you type stays in the box – like Word. The boxes live in the
+field's text as two invisible characters, `SO`/`SC` in `parse.ts`. A
+`/ _ ^ √` followed by a box is built; without one it is still the character
+you typed. Every rendered symbol carries `data-a`/`data-b` (its position in
+that text), which `src/components/caret.ts` uses to draw the caret and turn
+clicks into a position.
+
+Deleting works like Word (Murray Sargent: "The math object is also selected
+if you type Delete at the start of the object or Backspace at the end the
+object. A second Delete or Backspace then deletes the object."): Backspace
+right after a built object (fraction, script, root, accent, n-ary, built
+brackets) or Delete right before it **selects** the whole object; the next
+press deletes it. The same at the edge of a box (Backspace at its start,
+Delete at its end), since the key would hit the object's delimiter. An
+emptied box shows ⬚, and ⬚ can't be deleted on its own – only with its
+object. `objectSpans()` in `word.ts` finds the objects. A selection that
+crosses an object's delimiter (Shift+arrows, dragging) grows to the whole
+object (`extendSelection()`); Shift+→ back takes it off again.
 A third marker, `BB`, goes after a closing bracket once Word has built it, so
 only the first space after `)` is eaten. Spaces Word keeps are shown (thin
 space, like Word) and can be selected and deleted. Selection works with the
@@ -114,7 +130,9 @@ and turns it into a structure string (fractions, scripts, accents, roots,
 n-ary). Two inputs match if their structures match – so `x_i^2` equals `x^2_i`,
 `▒` after `\sum` is optional. When you change the parser, add a test in
 `src/umath/umath.test.ts`; `src/data/typing.test.ts` types every formula in
-the bank several ways (extra spaces, a typo fixed with backspace …).
+the bank several ways (extra spaces, a wrong letter or operator fixed with
+Backspace at every position, every box emptied and retyped, arrows through
+every box, Backspace/Delete at every caret stop).
 
 ## The race
 

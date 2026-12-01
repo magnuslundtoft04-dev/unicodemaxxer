@@ -120,6 +120,11 @@ export function canonicalLive(typed: string): string {
   return seq(displayNodes(typeAll(typed)))
 }
 
+/** Structure of what the answer field shows right now (for tests). */
+export function canonicalLiveText(text: string): string {
+  return seq(displayNodes(text))
+}
+
 /** The finished, built-up equation for something typed (the target). */
 export function renderWord(typed: string): string {
   return toMathML(finalNodes(typeAll(typed)))
