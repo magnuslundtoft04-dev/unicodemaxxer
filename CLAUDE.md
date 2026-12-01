@@ -148,11 +148,12 @@ a tiny difference in a glyph should not fail an answer.
 the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
 unfinished `\mu` or an empty box is not done. Space/operators build like in
 Word; **Enter** builds everything at once, like leaving the equation in Word.
-\epsilon/\varepsilon, \phi/\varphi, | and \mid count as the same (same
-symbol on the syllabus), and \cdot counts as *. Look-alikes count as the same
-too: ∆/Δ, µ/μ, a decimal comma and point (0,25 = 0.25), f^' and f',
-\overline x and x\bar (Word's \overline goes before the letter); `/=` is ≠
-like in Word. Spaces never matter for right/wrong.
+\phi/\varphi, | and \mid count as the same (same symbol on the syllabus), and
+\cdot counts as *. Look-alikes count as the same too: ∆/Δ, µ/μ, a decimal
+comma and point (0,25 = 0.25), f^' and f', \overline x and x\bar (Word's
+\overline goes before the letter); `/=` is ≠ like in Word. Spaces never matter
+for right/wrong. \epsilon (ϵ) and \varepsilon (ε) are **different**: you type
+the one the formula shows.
 
 `canonical()` takes the finished equation (as if you pressed Enter at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,
