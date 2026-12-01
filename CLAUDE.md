@@ -138,9 +138,8 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   variables (`--suit-tone`, `--gear` …) so both themes work. It climbs hand
   over hand and foot over foot; the height follows progress with a
   critically damped spring (`useGlide`): quick, eased, never a jump. The view
-  follows the climber; a flag marks 12. Reaching 12: the figure eases into a
-  raised-arms pose on the ladder, and the podium shows 1.6 s later
-  (`CELEBRATE_MS` in `Race.tsx`); the podium builds up from the floor.
+  follows the climber; a flag marks 12. Reaching 12: the podium shows at once, builds up
+  from the floor, and the winner throws its arms up.
   Motion is quick and punchy (heartbeat, not slow motion): ease-out, respects reduced motion.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
