@@ -58,8 +58,8 @@ function useGlide(target: number) {
   useEffect(() => {
     let raf = 0
     let last = performance.now()
-    const W = 7 // spring stiffness: about half a second to settle
-    const VMAX = 2.2 // grades a second at most
+    const W = 15 // spring stiffness: settles in about a quarter of a second
+    const VMAX = 5 // grades a second at most
     const step = (now: number) => {
       const dt = Math.min(0.04, (now - last) / 1000)
       last = now
@@ -89,14 +89,14 @@ function useHop(hops: number) {
     let raf = 0
     const start = performance.now()
     const step = (now: number) => {
-      const k = Math.min(1, (now - start) / 420)
+      const k = Math.min(1, (now - start) / 240)
       setT(k)
       if (k < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
   }, [hops])
-  return t < 1 ? Math.sin(Math.PI * t) ** 2 * 6 : 0
+  return t < 1 ? Math.sin(Math.PI * t) * 7 : 0
 }
 
 /**
@@ -111,7 +111,7 @@ function useWin(on: boolean, delay = 0) {
     const start = performance.now() + delay
     const step = (now: number) => {
       const t = Math.max(0, (now - start) / 1000)
-      const u = Math.min(1, t / 0.75)
+      const u = Math.min(1, t / 0.38)
       setS({ k: u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2, t })
       if (t < 6) raf = requestAnimationFrame(step)
     }
@@ -497,7 +497,7 @@ function Figure({ c, color, win, letter, look }: { c: number; color: string; win
   const { k, t } = useWin(win)
   const b = k > 0 ? lerpBody(bodyAt(c, false), bodyAt(c, true), k) : bodyAt(c, false)
   // the tie swings with every move, and flutters a little once at the top
-  const flap = lerp(Math.sin(c * Math.PI) * 2.5, Math.sin(t * 5) * 2 * Math.min(1, t), k)
+  const flap = lerp(Math.sin(c * Math.PI) * 2.5, Math.sin(t * 9) * 2 * Math.min(1, t * 2), k)
   return <Person look={look} b={b} color={color} letter={letter} flap={flap} win={k} ropeTo={-(TOP_RUNG + EXTRA) * R} />
 }
 
@@ -569,7 +569,7 @@ export function Ladders({ climbers }: { climbers: Climber[] }) {
 
 /** A standing figure for the podium, from behind; the winner raises its arms (once, softly). */
 function Standing({ color, up, letter, look }: { color: string; up: boolean; letter: string; look: Look }) {
-  const { k, t } = useWin(up, 950)
+  const { k, t } = useWin(up, 450)
   const hip: P = { x: 0, y: -27 }
   const chest: P = { x: 0, y: -55 }
   const sh = TORSO_W / 2 - 1
@@ -584,7 +584,7 @@ function Standing({ color, up, letter, look }: { color: string; up: boolean; let
   const b = up ? lerpBody(pose(false), pose(true), k) : pose(false)
   return (
     <svg viewBox="-34 -104 68 106" className="standing" aria-hidden>
-      <Person look={look} b={b} color={color} letter={letter} flap={up ? Math.sin(t * 5) * 2 * k : 0} win={up ? k : 0} />
+      <Person look={look} b={b} color={color} letter={letter} flap={up ? Math.sin(t * 9) * 2 * k : 0} win={up ? k : 0} />
     </svg>
   )
 }

@@ -40,7 +40,7 @@ interface Player {
 type Err = (t: Strings) => string
 
 /** How long the winner's moment on the ladder lasts before the podium. */
-const CELEBRATE_MS = 2400
+const CELEBRATE_MS = 1600
 
 type End = { reason: 'top' | 'time'; winner: string }
 
