@@ -36,7 +36,7 @@ export const CHEATSHEET: CheatRow[] = [
   r('\\alpha \\beta \\gamma \\delta', /\\(alpha|beta|gamma|delta)(?![a-z])/, 'greek letters by name', 'græske bogstaver ved navn'),
   r('\\mu \\sigma \\rho \\tau', /\\(mu|sigma|rho|tau)(?![a-z])/),
   r('\\lambda \\pi \\theta \\phi', /\\(lambda|pi|theta|phi)(?![a-z])/),
-  r('\\epsilon \\varepsilon', /\\(var)?epsilon/, 'two kinds of epsilon, both accepted', 'to slags epsilon, begge godtages'),
+  r('\\epsilon \\varepsilon', /\\(var)?epsilon/, 'two kinds of epsilon: type the one you see', 'to slags epsilon: skriv den, du ser'),
   r('\\chi^2', /\\chi/, 'chi-square', 'chi-i-anden'),
   r('\\Delta \\Sigma \\Omega', /\\(Delta|Sigma|Omega|Gamma|Lambda|Pi)(?![a-z])/, 'capital first letter, capital letter', 'stort forbogstav, stort bogstav'),
   r('x^\\alpha  y', /\\[A-Za-z]+ {2}/, 'two spaces: Word eats the one after a control word', 'to mellemrum: Word sluger det efter et kontrolord'),

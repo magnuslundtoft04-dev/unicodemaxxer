@@ -522,3 +522,18 @@ describe('accents build like Word (x\\bar)', () => {
     expect(backspace({ s, p: s.length })?.s).toBe('x')
   })
 })
+
+describe('epsilon and varepsilon are different symbols', () => {
+  it('needs the one that is shown, both ways', () => {
+    expect(matches(typeAll('\\varepsilon  '), '\\varepsilon')).toBe(true)
+    expect(matches(typeAll('\\epsilon  '), '\\epsilon')).toBe(true)
+    expect(matches(typeAll('\\epsilon  '), '\\varepsilon')).toBe(false)
+    expect(matches(typeAll('\\varepsilon  '), '\\epsilon')).toBe(false)
+    expect(isDone(typeAll('y=\\epsilon '), 'y=\\varepsilon')).toBe(false)
+    expect(isDone(typeAll('y=\\varepsilon '), 'y=\\varepsilon')).toBe(true)
+  })
+
+  it('still lets \\phi and \\varphi count as the same', () => {
+    expect(matches(typeAll('\\phi  '), '\\varphi')).toBe(true)
+  })
+})

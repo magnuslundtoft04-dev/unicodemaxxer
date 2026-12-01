@@ -106,8 +106,9 @@ tests – if you change behaviour, check it against that, not against taste.
 the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
 unfinished `\mu` or an empty box is not done. Space/operators build like in
 Word; **Enter** builds everything at once, like leaving the equation in Word.
-\epsilon/\varepsilon, \phi/\varphi, | and \mid count as the same (same
-symbol on the syllabus), and \cdot counts as *.
+\phi/\varphi, | and \mid count as the same (same symbol on the syllabus), and
+\cdot counts as *. \epsilon (ϵ) and \varepsilon (ε) are **different**: you type
+the one the formula shows.
 
 `canonical()` takes the finished equation (as if you pressed Enter at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,

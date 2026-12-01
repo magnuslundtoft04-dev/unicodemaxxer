@@ -9,7 +9,8 @@ import { toMathML } from './render'
 import { displayNodes, finalNodes, typeAll } from './word'
 
 const CHAR_NORMALIZE: Record<string, string> = {
-  '-': '−', '*': '∗', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
+  // (ϵ \epsilon and ε \varepsilon are NOT the same: you type the one you see)
+  '-': '−', '*': '∗', 'ϕ': 'φ', '∣': '|', "'": '′',
   // multiplication is officially * here; \cdot (⋅), · and \times (×) count as the same
   '⋅': '∗', '·': '∗', '×': '∗',
 }
