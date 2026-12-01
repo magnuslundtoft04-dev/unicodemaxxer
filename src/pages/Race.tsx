@@ -45,8 +45,7 @@ const CELEBRATE_MS = 2400
 type End = { reason: 'top' | 'time'; winner: string }
 
 type Msg =
-  | { type: 'hello'; name: string; look?: Look }
-  | { type: 'look'; look: Look } // a guest changed outfit (lobby only)
+  | { type: 'hello'; name: string }
   | { type: 'full' }
   | { type: 'busy' }
   | { type: 'lobby'; players: Record<string, Player>; settings: Settings }
@@ -75,14 +74,12 @@ function fresh(name: string, order: number, look?: Look): Player {
   return { name, order, pos: 0, hops: 0, look }
 }
 
-/** Anything that isn't one of the looks (old saved value, odd message) is the suit. */
-const okLook = (l: unknown): Look => (LOOKS.includes(l as Look) ? (l as Look) : 'suit')
+/** Outfits are handed out at random as players join (the host always wears the suit). */
+const randomLook = (): Look => LOOKS[Math.floor(Math.random() * LOOKS.length)]
 
 export function Race() {
   const t = useT()
   const [name, setName] = useState<string>(store.get('name', ''))
-  // what your figure wears; the suit unless you picked something else
-  const [look, setLook] = useState<Look>(() => okLook(store.get('look', 'suit')))
   const [joinCode, setJoinCode] = useState('')
   const [phase, setPhase] = useState<Phase>('menu')
   const [role, setRole] = useState<'host' | 'guest' | null>(null)
@@ -191,7 +188,7 @@ export function Race() {
     setCode(c)
     setMyId(r.myId)
     myIdRef.current = r.myId
-    updatePlayers({ [r.myId]: fresh(name.trim(), 0, look) })
+    updatePlayers({ [r.myId]: fresh(name.trim(), 0, 'suit') })
     go('lobby')
   }
 
@@ -208,16 +205,13 @@ export function Race() {
         return room.current?.sendTo(from, refuse)
       }
       const order = Math.max(...Object.values(playersRef.current).map((x) => x.order)) + 1
-      updatePlayers({ ...playersRef.current, [from]: fresh(msg.name.slice(0, 20), order, okLook(msg.look)) })
+      updatePlayers({ ...playersRef.current, [from]: fresh(msg.name.slice(0, 20), order, randomLook()) })
       broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
     } else if (!playersRef.current[from]) {
       delete lastSeen.current[from] // not in the room (refused, or already dropped)
     } else if (msg.type === 'progress') {
       moved(from, msg.pos, msg.hops)
-    } else if (msg.type === 'look') {
-      if (phaseRef.current !== 'lobby') return
-      updatePlayers({ ...playersRef.current, [from]: { ...playersRef.current[from], look: okLook(msg.look) } })
-      broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
+
     } else if (msg.type === 'bye') {
       dropGuest(from)
     }
@@ -256,7 +250,7 @@ export function Race() {
     setRole('guest')
     roleRef.current = 'guest'
     setCode(c)
-    r.send({ type: 'hello', name: name.trim(), look })
+    r.send({ type: 'hello', name: name.trim() })
     // no answer: there is no such room
     setTimeout(() => {
       if (room.current === r && phaseRef.current === 'connecting') {
@@ -358,16 +352,6 @@ export function Race() {
     setEnd(null)
     go('lobby')
     broadcast({ type: 'lobby', players: reset, settings })
-  }
-
-  /** Pick an outfit in the lobby: shown to everyone at once. */
-  function changeLook(l: Look) {
-    setLook(l)
-    store.set('look', l)
-    const me = playersRef.current[myIdRef.current]
-    if (me) updatePlayers({ ...playersRef.current, [myIdRef.current]: { ...me, look: l } })
-    if (role === 'host') broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
-    else room.current?.send({ type: 'look', look: l })
   }
 
   function changeSettings(s: Settings) {
@@ -487,11 +471,6 @@ export function Race() {
         <h3>
           {t.inTheRoom} <span className="hint mono">{n}/{MAX_PLAYERS}</span>
         </h3>
-        <div className="settings-wrap">
-          <div className="settings">
-            <Pick label={t.outfit} options={LOOKS.map((l) => ({ value: l, label: t.looks[l] }))} value={look} onChange={changeLook} />
-          </div>
-        </div>
         <Ladders climbers={climbers} />
         <p>
           {role === 'host' && n >= 2 ? (
