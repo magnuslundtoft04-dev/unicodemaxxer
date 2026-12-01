@@ -20,7 +20,7 @@ messages in English.
    drop shadows, emoji, icon packs (lucide etc.), Tailwind default look, Inter,
    purple, "hero sections", or marketing copy. The look is "a Word document":
    off-white page (#f8f6f1; always starts light, dark only if picked with the moon/sun switch – remembered in umx:theme; the system setting is not followed), Source Serif 4
-   (Cambria as fallback), lowercase. Centred and widening down the page:
+   (Cambria as fallback; self-hosted, `src/fonts.css`), lowercase. Centred and widening down the page:
    title, menu, settings, formula, answer line widest. The only colours are
    link blue and the levels: basic green, mid yellow, maxx red. If unsure,
    make it plainer.
