@@ -10,14 +10,66 @@
       content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://magnuslundtoft.goatcounter.com; connect-src 'self' https://cloudflareinsights.com https://magnuslundtoft.goatcounter.com ws://localhost:* wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Practise typing Word equations (UnicodeMath) for statistics, micro and macro. Race your friends." />
+    <!-- For search engines and link previews only (nothing here is shown on the page).
+         Keep it true to what the site is; see public/robots.txt and public/sitemap.xml. -->
+    <meta
+      name="description"
+      content="Øv dig i at skrive ligninger og formler i Word med Words egne genveje (lineært format, UnicodeMath). Formler fra statistik, mikro- og makroøkonomi til HA på CBS – gratis, og du kan dyste mod dine venner."
+    />
+    <link rel="canonical" href="https://unicodemaxxer.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="unicodemaxxer" />
+    <meta property="og:url" content="https://unicodemaxxer.com/" />
+    <meta property="og:title" content="unicodemaxxer – øv dig i at skrive ligninger i Word" />
+    <meta
+      property="og:description"
+      content="Skriv formler fra statistik, mikro- og makroøkonomi i Words ligningsformat (UnicodeMath) – hurtigere for hver runde. Gratis, på dansk og engelsk."
+    />
+    <meta property="og:locale" content="da_DK" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:image" content="https://unicodemaxxer.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="unicodemaxxer: en formel fra statistik, og feltet hvor du skriver den som i Word" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://unicodemaxxer.com/#website",
+            "url": "https://unicodemaxxer.com/",
+            "name": "unicodemaxxer",
+            "inLanguage": "da"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://unicodemaxxer.com/#app",
+            "url": "https://unicodemaxxer.com/",
+            "name": "unicodemaxxer",
+            "description": "Øv dig i at skrive ligninger i Word med Words genveje (lineært format, UnicodeMath): formler fra statistik, mikroøkonomi og makroøkonomi, i tre niveauer, med en tabel over hvordan du skriver dem og kapløb mod dine venner.",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": ["da", "en"],
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "DKK" },
+            "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+            "keywords": "ligninger i Word, formler i Word, genveje til ligninger i Word, ligningseditor, UnicodeMath, lineært format, statistik, mikroøkonomi, makroøkonomi, HA, CBS, Word equation shortcuts",
+            "isPartOf": { "@id": "https://unicodemaxxer.com/#website" }
+          }
+        ]
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
     />
-    <title>unicodemaxxer</title>
+    <title>unicodemaxxer – bliv hurtig til at skrive ligninger i Word</title>
     <script>
       // before the first paint (no flash): light, unless you picked dark with the moon
       document.documentElement.dataset.theme = 'light'
@@ -28,6 +80,14 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>unicodemaxxer</h1>
+      <p>
+        Bliv hurtig til at skrive ligninger i Word. Øv formler fra statistik, mikroøkonomi og makroøkonomi i
+        Words lineære format (UnicodeMath) – med Words egne genveje, som x\bar, \sqrt og \sum – og dyst mod
+        dine venner. Siden kræver JavaScript.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ad9603a5f86b432ca6eb78ef7adb804a"}'></script>
   <script data-goatcounter="https://magnuslundtoft.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
