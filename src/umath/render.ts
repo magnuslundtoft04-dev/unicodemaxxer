@@ -44,11 +44,17 @@ function row(nodes: Node[]): string {
 // A + − ± at the start, or right after another operator (= −1/ε, (−b …), is a
 // sign, not a binary operator: Word sets it tight to what follows.
 const SIGNS = new Set(['+', '-', '−', '±', '∓'])
+const RELATIONS = new Set(['=', '<', '>', '≤', '≥', '≠', '≈', '≡'])
 function seq(nodes: Node[], afterOpen = true): string {
   return nodes.map((n, i) => {
     const prev = i === 0 ? null : nodes[i - 1]
     const sign = n.t === 'mo' && SIGNS.has(n.v) && (prev ? prev.t === 'mo' && !')]}⟩⌉⌋|'.includes(prev.v) : afterOpen)
-    return sign ? node(n).replace('<mo', '<mo form="prefix"') : node(n)
+    const out = sign ? node(n).replace('<mo', '<mo form="prefix"') : node(n)
+    // Word builds ∑_i and then shows its operand as an empty box when a relation
+    // follows (∑_i=1^n → ∑ ⬚ = 1^n); only that case, which Word showed
+    const next = nodes[i + 1]
+    const emptyOperand = n.t === 'nary' && !n.body && next?.t === 'mo' && RELATIONS.has(next.v)
+    return emptyOperand ? out + '<mi class="ph">⬚</mi>' : out
   }).join('')
 }
 

@@ -314,9 +314,19 @@ footer a { color: var(--muted); }
 .caret.moved { position: absolute; margin-left: 0; }
 /* selected part of the equation: a flat tint, like a text selection */
 .answer .sel { position: absolute; background: var(--link); opacity: 0.2; pointer-events: none; }
+/* what Word shows (tested key by key): a whole object selected is a darker grey
+   with a blue bar on its right; the box the caret is in is a pale blue-grey (not
+   a selection); an empty box the caret is in is grey */
+.answer .sel.obj { background: var(--fg); opacity: 0.3; border-right: 2px solid var(--link); box-sizing: border-box; }
+.answer .sel.focus { background: var(--link); opacity: 0.1; }
+.answer .sel.empty { background: var(--fg); opacity: 0.18; }
+.answer:not(:focus-within) .sel.focus, .answer:not(:focus-within) .sel.empty { display: none; }
 @keyframes blink { 50% { opacity: 0; } }
 
-.math .ph { color: var(--rule); }
+/* Word draws the empty box as a thick black dotted square */
+.math .ph { color: transparent; border: 0.11em dotted var(--fg); }
+/* Word sets a fraction inside a fraction as large as the outer one; MathML shrinks it */
+math mfrac > * { math-depth: inherit; }
 .math .unk { color: var(--bad); font-family: var(--mono); font-size: 0.8em; }
 
 .peek { text-align: center; margin: 5px 0; white-space: pre-wrap; }

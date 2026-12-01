@@ -915,3 +915,53 @@ describe('epsilon and varepsilon are different symbols', () => {
     expect(matches(typeAll('\\phi  '), '\\varphi')).toBe(true)
   })
 })
+
+describe('Word parity: accent without a letter, empty n-ary operand, box focus (Word, 2026-12-01)', () => {
+  it('\\bar + two spaces builds a bar over an empty box, like Word', () => {
+    // first space: \bar becomes the bar; second space: built, the letter's place is an empty box
+    expect(typeAll('\\bar ')).toBe('̅')
+    expect(typeAll('\\bar  ')).toBe(SO + SC + '̅' + ''.replace('', typeAll('x\\bar  ').slice(-1)))
+    expect(seqLive(typeAll('\\bar  '))).toBe('C{□}{̅}')
+    // not a literal space after the bar
+    expect(typeAll('\\bar  ')).not.toContain(' ')
+  })
+
+  it('a letter typed into that box ends up under the bar', () => {
+    let e: Edit = { s: '', p: 0 }
+    for (const ch of '\\bar  ') e = typeChar(e, ch)
+    // ← steps into the empty box
+    e = { s: e.s, p: moveCaret(e.s, e.p, -1) }
+    e = typeChar(e, 'x')
+    expect(seqLive(e.s)).toBe(seqLive(typeAll('x\\bar  ')))
+  })
+
+  it('x\\bar still needs two spaces and still works', () => {
+    expect(isDone(typeAll('x\\bar  '), 'x\\bar')).toBe(true)
+    expect(isDone(typeAll('x\\bar '), 'x\\bar')).toBe(false)
+  })
+})
+
+describe('Word parity: typing without brackets (UnicodeMath is flexible)', () => {
+  it('\\sqrt x + space builds a root over x', () => {
+    expect(isDone(typeAll('\\sqrt x '), '\\sqrt(x)')).toBe(true)
+    expect(isDone(typeAll('\\sqrt x+1 '), '\\sqrt(x)+1')).toBe(true)
+  })
+  it('x_i+1 and ∑ with limits without brackets', () => {
+    expect(isDone(typeAll('x_i+1 '), 'x_i+1')).toBe(true)
+    expect(matches(typeAll('\\sum _i=1^n x_i '), '\\sum_(i=1)^n x_i')).toBe(false) // i=1 needs brackets: = ends the subscript, like Word
+  })
+  it('fractions in fractions with and without brackets', () => {
+    expect(matches(typeAll('a/b/c '), '(a/b)/c')).toBe(true)
+    expect(matches(typeAll('a/(b/c) '), 'a/(b/c)')).toBe(true)
+  })
+})
+
+describe('Word parity: the empty operand after a n-ary operator', () => {
+  it('∑_i=1^n shows ∑, an empty box, then =1^n', () => {
+    const html = renderLive(typeAll('\\sum _i=1^n '))
+    expect(html).toMatch(/<munder><mo[^>]*>∑<\/mo>.*<\/munder><mi class="ph">⬚<\/mi><mo[^>]*>=<\/mo>/)
+  })
+  it('no box when the sum has its operand', () => {
+    expect(renderLive(typeAll('\\sum _(i=1)^n x_i '))).not.toContain('class="ph"')
+  })
+})

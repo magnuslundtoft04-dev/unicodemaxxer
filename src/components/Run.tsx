@@ -132,7 +132,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     }
     const f = fieldRef.current
     setCaretAt(f && input && selStart === selEnd ? caretBox(f, caret, input) : null)
-    setSelRects(f && selStart !== selEnd ? selectionRects(f, selStart, selEnd) : [])
+    setSelRects(f && input ? selectionRects(f, selStart, selEnd, input) : [])
   }, [live, caret, anchor, input, selStart, selEnd])
 
   function edit(e: Edit) {
@@ -399,7 +399,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         {live ? (
           <span className="typed">
             {selRects.map((r, i) => (
-              <span key={i} className="sel" style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
+              <span key={i} className={`sel ${r.kind}`} style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
             ))}
             <MathView mathml={live} fit />
             {caretAt && (
