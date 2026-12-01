@@ -125,16 +125,19 @@ reaches 12; duration 0, the same value as flow-state in practice). Times everywh
 only) flow-state (untimed, called zen in the code) – 30 s is gone.
 
 - Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. The figure
-  is a pictogram (road-sign style) seen from behind: solid torso with the
-  player's initial on the back like a sports shirt, round head with a gap,
-  thick rounded limbs with a thin outline in the page colour. It climbs hand
-  over hand and foot over foot (`Ladder.tsx`; the limbs follow the animated
-  height, one cycle per two rungs; folded knees and elbows point outwards).
-  One colour per player (10 colours), readable on light and dark pages. The
-  ladders share the width: 2 players get half each, 10 a tenth each. The race
-  page never scrolls: it is exactly the window's height and the ladders take
-  whatever is left under the formula. (Only "how to type" may scroll.) The view follows
-  the climber, so 12 only comes into sight near the top; a flag marks it.
+  is a flat pictogram seen from behind, everything in the player's colour
+  (10 distinct colours, `COLORS` in `Ladder.tsx`), with the initial on the
+  back. Each player picks an outfit in the lobby (`LOOKS`): **suit** (the
+  default – chalk-stripe suit in a deep shade of the colour, tie thrown over
+  the shoulder, briefcase for the winner), hoodie with headset, climber on a
+  top rope, turtleneck. Clothes colours that aren't the player's are CSS
+  variables (`--suit-tone`, `--gear` …) so both themes work. It climbs hand
+  over hand and foot over foot; the height follows progress with a
+  critically damped spring (`useGlide`): quick, eased, never a jump. The view
+  follows the climber; a flag marks 12. Reaching 12: the figure eases into a
+  raised-arms pose on the ladder, and the podium shows 2.4 s later
+  (`CELEBRATE_MS` in `Race.tsx`); the podium builds up from the floor.
+  Motion is quiet: ease-out, nothing bounces, respects reduced motion.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
   order), via `climbPosition()`. Reaching 12 takes `ladderTotal()` – about

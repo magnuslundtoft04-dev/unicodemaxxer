@@ -526,7 +526,7 @@ export function Race() {
 
   return (
     <div className="race">
-      {phase === 'countdown' && <div className="countdown mono">{count}</div>}
+      {phase === 'countdown' && <div className="countdown mono" key={count}>{count}</div>}
       {phase === 'running' && (
         <Run
           key={seed}

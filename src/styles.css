@@ -462,19 +462,20 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 /* the drawing fills the space it gets and keeps its shape (160 × 330),
    so the fewer players, the bigger – as far as the height allows */
 .ladder svg { display: block; flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; }
-.ladder .rail { stroke: var(--fg); stroke-width: 1.8; stroke-linecap: round; }
-.ladder .rung { stroke: var(--rule); stroke-width: 1.4; }
-.ladder .grade-rung { stroke: var(--fg); stroke-width: 1.8; }
+.ladder .rail { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
+.ladder .rung { stroke: var(--rule); stroke-width: 1.2; stroke-linecap: round; }
+.ladder .grade-rung { stroke: var(--fg); stroke-width: 1.6; }
 .ladder .ground { stroke: var(--rule); stroke-width: 1.5; }
 /* the initial on the figure's back, like a sports shirt */
 .ladder .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 12px; fill: #fff; stroke: rgba(0, 0, 0, 0.3); stroke-width: 2px; paint-order: stroke; }
-.ladder .grade-label { font-family: var(--serif); font-size: 14px; fill: var(--muted); }
+.ladder .grade-label { font-family: var(--serif); font-size: 14px; fill: var(--muted); font-variant-numeric: tabular-nums; transition: fill 0.3s; }
 .ladder .grade-label.here { font-weight: bold; font-size: 17px; }
 .ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 3.5px; }
 .ladder .who { font-weight: bold; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ladder.me .who { font-weight: bold; } /* your name: in your figure's colour, nothing that looks like a link */
-.ladder .grade { font-family: var(--serif); font-size: 18.5px; }
+.ladder .grade { font-family: var(--serif); font-size: 18.5px; font-variant-numeric: tabular-nums; }
 .ladder.gone { opacity: 0.35; }
+.ladder { transition: opacity 0.6s; }
 .ladders.many .who { font-size: 11px; }
 .ladders.many .grade { font-size: 14.5px; }
 
@@ -524,4 +525,25 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
   footer { margin-top: 24px; }
   .bests-row table.bests { margin: 6px 0 2px; font-size: 12px; }
   .bests-row table.bests td, .bests-row table.bests th { padding: 2px 7px; }
+}
+
+/* Motion in the race: quiet and quick, every move eases out (nothing bounces).
+   A player who joins slides in; the countdown ticks; the podium builds up
+   from the floor, then its figures step on, then the rest of the list. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes tick { from { opacity: 0; transform: scale(1.18); } to { opacity: 1; transform: none; } }
+.ladders .ladder { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.countdown { animation: tick 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.podium .block { transform-origin: bottom; animation: grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.podium .standing, .podium figcaption { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.podium .step:nth-child(2) .block { animation-delay: 0s; }
+.podium .step:nth-child(1) .block { animation-delay: 0.12s; }
+.podium .step:nth-child(3) .block { animation-delay: 0.24s; }
+.podium .step:nth-child(2) .standing, .podium .step:nth-child(2) figcaption { animation-delay: 0.3s; }
+.podium .step:nth-child(1) .standing, .podium .step:nth-child(1) figcaption { animation-delay: 0.42s; }
+.podium .step:nth-child(3) .standing, .podium .step:nth-child(3) figcaption { animation-delay: 0.54s; }
+.rest { animation: rise 0.5s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .ladders .ladder, .countdown, .podium .block, .podium .standing, .podium figcaption, .rest { animation: none; }
 }

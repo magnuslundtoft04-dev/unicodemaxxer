@@ -569,7 +569,7 @@ export function Ladders({ climbers }: { climbers: Climber[] }) {
 
 /** A standing figure for the podium, from behind; the winner raises its arms (once, softly). */
 function Standing({ color, up, letter, look }: { color: string; up: boolean; letter: string; look: Look }) {
-  const { k, t } = useWin(up, 350)
+  const { k, t } = useWin(up, 950)
   const hip: P = { x: 0, y: -27 }
   const chest: P = { x: 0, y: -55 }
   const sh = TORSO_W / 2 - 1
