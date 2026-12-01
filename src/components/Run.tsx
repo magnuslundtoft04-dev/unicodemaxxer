@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
 import { isDone, partialMatch, renderLive, renderWord } from '../umath/compare'
 import { applyInput, backspace, buildAll, deleteForward, extendSelection, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
-import { formatTime, formulaPoints, type RunResult } from '../lib/util'
+import { formatTime, formulaNotations, formulaPoints, type RunResult } from '../lib/util'
 import { hardestPart } from '../lib/hint'
 import { formulaName, useLang, useT } from '../lib/i18n'
 import { MathView } from './MathView'
@@ -42,7 +42,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [input, setInput] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(startNow ? Date.now() : null)
   const [now, setNow] = useState(Date.now())
-  const [result, setResult] = useState<RunResult>({ solved: 0, skipped: 0, points: 0, chars: 0, seconds: 0 })
+  const [result, setResult] = useState<RunResult>({ solved: 0, skipped: 0, points: 0, chars: 0, seconds: 0, notations: 0 })
   const [flash, setFlash] = useState(false)
   const [peeked, setPeeked] = useState(false) // answer was shown: no points for this formula
   const [showAnswer, setShowAnswer] = useState(false)
@@ -259,6 +259,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         solved: result.solved + 1,
         points: result.points + (peeked ? 0 : formulaPoints(formula)),
         chars: result.chars + value.length,
+        notations: (result.notations ?? 0) + (peeked ? 0 : formulaNotations(formula)),
       }
       setResult(r)
       onProgress?.(r)

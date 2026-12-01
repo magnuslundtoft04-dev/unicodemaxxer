@@ -1,4 +1,4 @@
-import { FORMULAS, LEVELS, SUBJECTS, type Formula, type Level, type Subject } from '../data/formulas'
+import { FORMULAS, LEVELS, SUBJECTS, typingScore, type Formula, type Level, type Subject } from '../data/formulas'
 
 // Small seeded RNG so everyone in a race gets the same formulas in the same order.
 export function rng(seed: number) {
@@ -130,6 +130,17 @@ export interface RunResult {
   points: number
   chars: number
   seconds: number
+  /** Word notations (fractions, scripts, roots, sums, accents, \greek …) in the solved formulas; older saved bests have none */
+  notations?: number
+}
+
+/** The notation count of a formula, as the bank counts its Word tricks. */
+export const formulaNotations = (f: Formula) => typingScore(f.src)
+
+/** Notations typed per minute, or null when the run was too short to say anything. */
+export function notationsPerMinute(r: RunResult): number | null {
+  if (!r.notations || r.seconds < 10) return null
+  return r.notations / (r.seconds / 60)
 }
 
 export interface Best extends RunResult {

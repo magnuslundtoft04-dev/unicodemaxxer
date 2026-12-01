@@ -49,7 +49,8 @@ const en = {
 
   // practice result
   newBest: 'new best',
-  resultLine: (solved: number, skipped: number) => `${solved} solved · ${skipped} skipped`,
+  resultLine: (solved: number, skipped: number, perMin: number | null) =>
+    `${solved} solved · ${skipped} skipped` + (perMin === null ? '' : ` · ${perMin.toFixed(1)} notations/min`),
   again: 'again',
 
   // how to type
@@ -135,7 +136,8 @@ const da: Strings = {
   stop: 'stop',
 
   newBest: 'ny rekord',
-  resultLine: (solved, skipped) => `${solved} løst · ${skipped} sprunget over`,
+  resultLine: (solved, skipped, perMin) =>
+    `${solved} løst · ${skipped} sprunget over` + (perMin === null ? '' : ` · ${perMin.toFixed(1).replace('.', ',')} notationer/min`),
   again: 'igen',
 
   helpTitle: 'sådan skriver du det i word',
