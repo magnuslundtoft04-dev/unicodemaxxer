@@ -11,8 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+# one queue per branch/PR, so pull requests don't cancel each other (or a
+# deploy); main still deploys one at a time
 concurrency:
-  group: pages
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,6 +29,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # browser smoke test: every page in both languages, three formulas typed key by key
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
