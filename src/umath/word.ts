@@ -16,8 +16,8 @@
 //     MU_x over MU_y)
 //   - a closing bracket builds only what is inside it: √(a^2-b^2) shows
 //     a², b² but the √ waits for the next space or operator
-//   - / _ ^ followed by a space builds at once with an empty box, and the
-//     caret goes into the box (1/ → 1 over ⬚)
+//   - / _ ^ √ followed by a space builds at once with an empty box, and the
+//     caret goes AFTER it (1/ → 1 over ⬚; ← steps into the box)
 //   - \alpha turns into α when you type a key that is not a letter. If that
 //     key is a space Word eats it and does NOT build up – that takes a
 //     second space (`x^\alpha  y`)
@@ -41,8 +41,8 @@ const TRIGGERS = new Set(['+', '-', '−', '=', '<', '>', '|', ...CLOSERS])
 const OPEN = '([{⟨⌈⌊' + SO
 const CLOSE = CLOSERS + SC
 const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', '¯', ...CLOSERS])
-// a space right after these builds at once, with an empty box and the caret in it
-// (1/ → 1 over ⬚, x_ → x with ⬚ below, √ → √⬚), like Word
+// a space right after these builds at once, with an empty box, the caret after
+// it (1/ → 1 over ⬚, x_ → x with ⬚ below, √ → √⬚), like Word
 const EAGER = new Set(['/', '_', '^', '√', '∛', '∜'])
 // Operators Word sets with space around them itself, so a typed space next to
 // one is dropped ("Office math … checks to see if the layout engine would
@@ -146,7 +146,8 @@ function serializeOne(n: Node): string {
 
 /**
  * Build up what Word would build at the caret. `eager`: also when it leaves an
- * empty box (a/ + space), and then put the caret in that box.
+ * empty box (a/ + space). The caret goes after what was built, not into the
+ * box – like Word (tested: 1/ + space, then q gives 1/⬚ followed by q).
  */
 function buildUp({ s, p }: Edit, eager = false): Edit | null {
   const st = regionStart(s, p)
@@ -157,12 +158,7 @@ function buildUp({ s, p }: Edit, eager = false): Edit | null {
   const emptyBefore = region.split(SO + SC).length - 1
   if (!eager && countBoxes(nodes) > emptyBefore) return null
   const built = serialize(nodes)
-  let np = st + built.length
-  if (eager) {
-    const k = built.lastIndexOf(SO + SC)
-    if (k >= 0) np = st + k + 1
-  }
-  return { s: s.slice(0, st) + built + s.slice(p), p: np }
+  return { s: s.slice(0, st) + built + s.slice(p), p: st + built.length }
 }
 
 // is s[k] (a quote) the closing one?
@@ -332,11 +328,11 @@ function matchingOpen(s: string, k: number): number {
 }
 
 /**
- * Up/down, like Word: between numerator and denominator, between the limits
- * of ∑, and in a script object from the base up into the superscript or down
- * into the subscript (the opposite arrow goes back toward the base; with both
- * scripts, ↑/↓ go between them). The innermost object that has somewhere to
- * go in that direction wins. Null if none.
+ * Up/down, like Word: between numerator and denominator (keeping the
+ * place), between the limits of ∑, and in a script object from the base up
+ * into the superscript or down into the subscript; ↑ from the subscript and ↓
+ * from the superscript go back to the end of the base (tested in Word, also
+ * in x_i^2). The innermost object that has somewhere to go wins. Null if none.
  */
 export function moveVertical(s: string, p: number, dir: 1 | -1): number | null {
   const spans = objectSpans(s)
@@ -364,8 +360,11 @@ export function moveVertical(s: string, p: number, dir: 1 | -1): number | null {
     const base = o.boxes.find((bx) => kind(bx) === 'base')
     let to: [number, number] | undefined
     if (k === 'base') to = dir === -1 ? sup : sub
-    else if (k === '_' && dir === -1) to = sup ?? base
-    else if (k === '^' && dir === 1) to = sub ?? base
+    // Word: ↑ from the subscript and ↓ from the superscript go back to the
+    // end of the base, even when there is a script on the other side
+    // (∑ has no base: there ↑/↓ go between the lower and upper limit)
+    else if (k === '_' && dir === -1) to = base ?? sup
+    else if (k === '^' && dir === 1) to = base ?? sub
     if (to === base && base) return base[1] // back to the end of the base
     const q = go(to, k !== 'base')
     if (q !== null) return q
