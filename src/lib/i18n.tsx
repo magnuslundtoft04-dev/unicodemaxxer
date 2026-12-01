@@ -15,6 +15,8 @@ const en = {
   tagline: 'get fast at typing equations in word',
   toDark: 'dark theme',
   toLight: 'light theme',
+  crashed: 'something went wrong on this page.',
+  reload: 'reload',
   nav: { practice: 'practice', race: 'race', help: 'how to type', bests: 'your bests' },
   // footer: "made by magnus & grzegorz between lectures", the names link to LinkedIn
   madeBy: 'made by',
@@ -103,6 +105,8 @@ const da: Strings = {
   tagline: 'bliv hurtig til at skrive ligninger i word',
   toDark: 'mørkt tema',
   toLight: 'lyst tema',
+  crashed: 'noget gik galt på siden.',
+  reload: 'genindlæs',
   nav: { practice: 'øv', race: 'kapløb', help: 'sådan skriver du', bests: 'dine rekorder' },
   madeBy: 'lavet af',
   betweenLectures: 'mellem forelæsningerne',

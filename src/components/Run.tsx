@@ -32,6 +32,9 @@ interface Props {
   allowStop?: boolean // without a clock, Esc / stop ends the round (not in a race: first to 12 ends it)
 }
 
+/** The answer field takes at most this many characters (the longest formula is ~110). */
+const MAX_INPUT = 400
+
 export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true }: Props) {
   const t = useT()
   const lang = useLang()
@@ -232,6 +235,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   // the browser changed the hidden input: redo it the Word way
   function onChange(el: HTMLInputElement) {
     if (flash || done.current) return
+    // no formula is anywhere near this long; a huge paste would only slow the
+    // page down (or, nested thousands deep, overflow the parser)
+    if (el.value.length > MAX_INPUT) return
     const caretAfter = el.selectionEnd ?? el.value.length
     const e = applyInput({ s: input, p: selStart }, el.value, caretAfter)
     const typed = e.s === el.value && e.s.length === input.length + 1 && selStart === selEnd && /[\p{L}\p{N}]/u.test(e.s[e.p - 1] ?? '')

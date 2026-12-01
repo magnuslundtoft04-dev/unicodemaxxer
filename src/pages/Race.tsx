@@ -75,6 +75,75 @@ function fresh(name: string, order: number, look?: Look): Player {
 /** Outfits are handed out at random as players join (the host always wears the suit). */
 const randomLook = (): Look => LOOKS[Math.floor(Math.random() * LOOKS.length)]
 
+// ---- incoming messages ------------------------------------------------------
+// Rooms are public topics on a public broker: anyone who knows (or guesses) a
+// room code can publish to it. Everything that arrives is checked and cleaned
+// first, so a made-up message can at worst be ignored – never crash the page or
+// put nonsense (NaN, a huge name, a bad subject) on screen.
+
+const num = (v: unknown, lo: number, hi: number, dflt = lo) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt)
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+
+function cleanPlayers(v: unknown): Record<string, Player> | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null
+  const out: Record<string, Player> = {}
+  for (const [id, raw] of Object.entries(v as Record<string, unknown>).slice(0, MAX_PLAYERS)) {
+    if (!raw || typeof raw !== 'object') continue
+    const pl = raw as Record<string, unknown>
+    const name = str(pl.name, 20).trim()
+    if (!name) continue
+    out[id.slice(0, 40)] = {
+      name,
+      order: Math.round(num(pl.order, 0, 1000)),
+      pos: num(pl.pos, 0, TOP),
+      hops: Math.round(num(pl.hops, 0, 10000)),
+      look: LOOKS.includes(pl.look as Look) ? (pl.look as Look) : undefined,
+      gone: pl.gone === true || undefined,
+    }
+  }
+  return out
+}
+
+function cleanSettings(v: unknown): Settings | null {
+  if (!v || typeof v !== 'object') return null
+  const st = v as Record<string, unknown>
+  return { subject: validSubject(st.subject), level: validLevel(st.level), duration: validTime(st.duration) }
+}
+
+function cleanMsg(raw: unknown): Msg | null {
+  if (!raw || typeof raw !== 'object') return null
+  const m = raw as Record<string, unknown>
+  switch (m.type) {
+    case 'full': case 'busy': case 'ping': case 'bye': case 'closed':
+      return { type: m.type }
+    case 'hello': {
+      const name = str(m.name, 20).trim()
+      return name ? { type: 'hello', name } : null
+    }
+    case 'progress':
+      return { type: 'progress', pos: num(m.pos, 0, TOP), hops: Math.round(num(m.hops, 0, 10000)) }
+    case 'lobby': case 'scores': {
+      const players = cleanPlayers(m.players)
+      if (!players) return null
+      if (m.type === 'scores') return { type: 'scores', players }
+      const settings = cleanSettings(m.settings)
+      return settings ? { type: 'lobby', players, settings } : null
+    }
+    case 'start': {
+      const players = cleanPlayers(m.players)
+      const settings = cleanSettings(m.settings)
+      return players && settings ? { type: 'start', players, settings, seed: Math.round(num(m.seed, 0, 2 ** 31)) } : null
+    }
+    case 'end': {
+      const players = cleanPlayers(m.players)
+      const e = m.end as Record<string, unknown> | undefined
+      if (!players || !e || (e.reason !== 'top' && e.reason !== 'time')) return null
+      return { type: 'end', players, end: { reason: e.reason, winner: str(e.winner, 40) } }
+    }
+  }
+  return null
+}
+
 export function Race() {
   const t = useT()
   const [name, setName] = useState<string>(() => { const n = store.get<unknown>('name', ''); return typeof n === 'string' ? n.slice(0, 20) : '' })
@@ -175,7 +244,7 @@ export function Race() {
     const c = newCode()
     let r: Room<Msg>
     try {
-      r = await (await loadRoom()).host<Msg>(c, onGuest)
+      r = await (await loadRoom()).host<Msg>(c, (from, raw) => { const m = cleanMsg(raw); if (m && typeof from === 'string') onGuest(from.slice(0, 40), m) })
     } catch {
       setError((t) => t.errServer)
       return go('menu')
@@ -237,7 +306,7 @@ export function Race() {
     go('connecting')
     let r: Room<Msg>
     try {
-      r = await (await loadRoom()).join<Msg>(c, onHost)
+      r = await (await loadRoom()).join<Msg>(c, (raw) => { const m = cleanMsg(raw); if (m) onHost(m) })
     } catch {
       setError((t) => t.errServer)
       return go('menu')
@@ -277,7 +346,10 @@ export function Race() {
       updatePlayers(msg.players)
       setSettings(msg.settings)
       if (phaseRef.current !== 'countdown' && phaseRef.current !== 'running') go('lobby')
+    } else if ((msg.type === 'start' || msg.type === 'scores' || msg.type === 'end') && !msg.players[myIdRef.current]) {
+      return // not about a room I'm in (or made up by someone else on the broker)
     } else if (msg.type === 'start') {
+      if (phaseRef.current !== 'lobby') return
       updatePlayers(msg.players)
       startCountdown(msg.seed, msg.settings)
     } else if (msg.type === 'scores') {

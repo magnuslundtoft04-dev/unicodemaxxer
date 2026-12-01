@@ -5,6 +5,7 @@ import { CheatSheet } from './pages/CheatSheet'
 import { Bests } from './pages/Bests'
 import { Flags } from './components/Flags'
 import { ThemeToggle } from './components/ThemeToggle'
+import { Guard } from './components/Guard'
 import { LangContext, LANGS, STRINGS, type Lang } from './lib/i18n'
 import { store } from './lib/util'
 
@@ -78,7 +79,11 @@ export default function App() {
           </nav>
         </header>
 
-        <main>{PAGES[page]}</main>
+        <main>
+          <Guard page={page} message={t.crashed} reload={t.reload}>
+            {PAGES[page]}
+          </Guard>
+        </main>
 
         <footer>
           {t.madeBy}{' '}
