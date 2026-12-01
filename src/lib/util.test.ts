@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { climbPosition, formulaSequence, gradeAt, hintDelay, ladderTotal, TOP, validLevel, validSubject, validTime } from './util'
+import { climbPosition, formulaNotations, formulaSequence, gradeAt, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
 import { FORMULAS } from '../data/formulas'
 
 describe('race ladder', () => {
@@ -45,5 +45,22 @@ describe('saved settings from an older version or a messed-up browser', () => {
   it('an empty pool never loops forever', () => {
     // @ts-expect-error: a subject that doesn't exist
     expect(formulaSequence('chemistry', 1, 1)).toEqual([])
+  })
+})
+
+describe('notations per minute (result screen)', () => {
+  const base = { solved: 3, skipped: 0, points: 100, chars: 40, seconds: 60 }
+  it('is notations divided by the minutes used', () => {
+    expect(notationsPerMinute({ ...base, notations: 12 })).toBe(12)
+    expect(notationsPerMinute({ ...base, notations: 12, seconds: 120 })).toBe(6)
+    expect(notationsPerMinute({ ...base, notations: 5, seconds: 30 })).toBe(10)
+  })
+  it('says nothing for a very short run, an old best without the count, or nothing solved', () => {
+    expect(notationsPerMinute({ ...base, notations: 4, seconds: 5 })).toBeNull()
+    expect(notationsPerMinute(base)).toBeNull()
+    expect(notationsPerMinute({ ...base, notations: 0 })).toBeNull()
+  })
+  it('counts every bank formula as at least two notations', () => {
+    for (const f of FORMULAS) expect(formulaNotations(f)).toBeGreaterThanOrEqual(2)
   })
 })
