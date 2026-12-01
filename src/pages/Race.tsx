@@ -61,6 +61,7 @@ const MAX_PLAYERS = 10
 const BEAT = 1000 // heartbeat
 const LOST = 6000 // silent this long = gone
 const ANSWER = 5000 // a room that doesn't answer a hello within this doesn't exist
+const FINAL_WAIT = 700 // time's up: the host waits this long for the guests' last moves
 
 function newCode() {
   // four digits: easy to read out loud and to type on a phone
@@ -105,6 +106,8 @@ export function Race() {
 
   // my own climb
   const solvedWeight = useRef(0)
+  const partialBest = useRef(0) // best match so far in the current formula
+  const partialOf = useRef<Formula | null>(null)
   const partialWeight = useRef(0)
   const lastSent = useRef(0)
 
@@ -138,6 +141,8 @@ export function Race() {
   function startCountdown(s: number, st: Settings) {
     solvedWeight.current = 0
     partialWeight.current = 0
+    partialBest.current = 0
+    partialOf.current = null
     setEnd(null)
     setSeed(s)
     setSettings(st)
@@ -374,21 +379,38 @@ export function Race() {
   }
 
   function onPartial(fraction: number, f: Formula) {
-    partialWeight.current = fraction * formulaWeight(f)
+    // within one formula the figure only goes up: half-typed commands
+    // (\su… before \sum) would otherwise make it twitch down and up again.
+    // Skipping to the next formula starts from 0 again.
+    if (f !== partialOf.current || fraction === 0) partialBest.current = 0
+    partialOf.current = f
+    partialBest.current = Math.max(partialBest.current, fraction)
+    // a little more height early on, so typing feels like climbing; a solved
+    // formula still fills its whole share
+    partialWeight.current = partialBest.current ** 0.75 * formulaWeight(f)
     climb()
   }
 
   function onSolved(f: Formula) {
     solvedWeight.current += formulaWeight(f)
     partialWeight.current = 0
+    partialBest.current = 0
+    partialOf.current = null
     const me = playersRef.current[myIdRef.current]
     if (me) playersRef.current = { ...playersRef.current, [myIdRef.current]: { ...me, hops: me.hops + 1 } }
     climb(true)
   }
 
   function timeUp() {
-    if (roleRef.current === 'host') finishRace('time')
-    else go('waiting')
+    if (roleRef.current === 'host') {
+      // give the guests' last moves a moment to arrive, so nobody's figure
+      // drops back to an older place at the end
+      go('waiting')
+      setTimeout(() => finishRace('time'), FINAL_WAIT)
+    } else {
+      climb(true) // send my final place right away
+      go('waiting')
+    }
   }
 
   // ---- countdown ----------------------------------------------------------
