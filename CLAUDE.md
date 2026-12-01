@@ -55,7 +55,7 @@ npm run build    # type-check + production build
 | path | what |
 |---|---|
 | `src/umath/parse.ts` | Word linear format → tree. Tolerant of half-typed input. |
-| `src/umath/render.ts` | tree → MathML. Roots are not `<msqrt>`: the sign is a stretched SVG background and the bar a border (`.rt` in styles.css), because the browser's own radical glitched with Cambria Math. |
+| `src/umath/render.ts` | tree → MathML. Roots are not `<msqrt>`: the sign is a stretched SVG background and the bar a border (`.rt` in styles.css), because the browser's own radical glitched with Cambria Math. An invisible zero-width `(` inside keeps √n as tall as a bracket, like Word's sign. |
 | `src/umath/word.ts` | replays typing key by key like Word (autobuildup) – what the field shows, and the final equation |
 | `src/umath/compare.ts` | canonical form + `matches()` – decides right/wrong |
 | `src/umath/controlWords.ts` | `\alpha` → α etc. Add control words here. |
@@ -103,6 +103,10 @@ emptied box shows ⬚, and ⬚ can't be deleted on its own – only with its
 object. `objectSpans()` in `word.ts` finds the objects. A selection that
 crosses an object's delimiter (Shift+arrows, dragging) grows to the whole
 object (`extendSelection()`); Shift+→ back takes it off again.
+↑/↓ (`moveVertical()`): numerator ↔ denominator, lower ↔ upper limit, and in
+a script from the base ↑ into the superscript / ↓ into the subscript (the
+opposite arrow goes back to the base). Typed empty brackets are an empty
+box: `\sqrt() `, `1/() ` build with ⬚.
 A third marker, `BB`, goes after a closing bracket once Word has built it, so
 only the first space after `)` is eaten. Spaces Word keeps are shown (thin
 space, like Word) and can be selected and deleted. Selection works with the

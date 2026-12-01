@@ -79,7 +79,7 @@ function countBoxes(nodes: Node[] | undefined): number {
   let n = 0
   for (const x of nodes ?? []) {
     switch (x.t) {
-      case 'ph': n++; break
+      case 'ph': if (!x.typed) n++; break // √() asks for the empty box: not half-typed
       case 'group': n += countBoxes(x.body); break
       case 'frac': n += countBoxes(x.num) + countBoxes(x.den); break
       case 'script': n += countBoxes([x.base]) + countBoxes(x.sub) + countBoxes(x.sup); break
@@ -166,6 +166,13 @@ function inQuotesBefore(s: string, k: number) {
 
 const insert = ({ s, p }: Edit, t: string): Edit => ({ s: s.slice(0, p) + t + s.slice(p), p: p + t.length })
 
+const FN_BEFORE = /(^|[^A-Za-z])(ln|log|exp|sin|cos|tan|max|min|lim|det|arg|mod|gcd|argmax|argmin)$/
+
+/** Is s[p-1] a single typed space Word would drop before an operator? (Not the space after ln.) */
+function droppableSpace(s: string, p: number) {
+  return s[p - 1] === ' ' && p >= 2 && !SPACED.has(s[p - 2]) && !OPEN.includes(s[p - 2]) && s[p - 2] !== ' ' && !FN_BEFORE.test(s.slice(0, p - 1))
+}
+
 /** Type one character at the caret, the way Word reacts to it. */
 export function typeChar(e: Edit, ch: string): Edit {
   let { s, p } = e
@@ -180,7 +187,7 @@ export function typeChar(e: Edit, ch: string): Edit {
     if (m && sym !== undefined) {
       let at = m.index
       // x \le y: the space before ≤ goes, as before a typed <
-      if (SPACED.has(sym) && s[at - 1] === ' ' && at >= 2 && !SPACED.has(s[at - 2]) && !OPEN.includes(s[at - 2]) && s[at - 2] !== ' ') at--
+      if (SPACED.has(sym) && droppableSpace(s, at)) at--
       s = s.slice(0, at) + sym + s.slice(p)
       p = at + sym.length
       if (ch === ' ') return { s, p } // Word eats this space
@@ -195,7 +202,7 @@ export function typeChar(e: Edit, ch: string): Edit {
   if (ch === ' ') {
     if (s[p - 1] === '"' && inQuotesBefore(s, p - 1)) return insert({ s, p }, ' ') // after "text"
     // after ln, sin, max … the space just separates the name from its argument
-    if (/(^|[^A-Za-z])(ln|log|exp|sin|cos|tan|max|min|lim|det|arg|mod|gcd|argmax|argmin)$/.test(s.slice(0, p))) return insert({ s, p }, ' ')
+    if (FN_BEFORE.test(s.slice(0, p))) return insert({ s, p }, ' ')
     const built = buildUp({ s, p })
     if (built) return built // the space is eaten
     if (EAGER.has(s[p - 1]) && !isBuilt(s, p - 1)) {
@@ -208,7 +215,7 @@ export function typeChar(e: Edit, ch: string): Edit {
   }
 
   // ... and before them ("a + b" ends up as a+b; a space after a sign stays)
-  if (SPACED.has(ch) && s[p - 1] === ' ' && p >= 2 && !SPACED.has(s[p - 2]) && !OPEN.includes(s[p - 2]) && s[p - 2] !== ' ') {
+  if (SPACED.has(ch) && droppableSpace(s, p)) {
     s = s.slice(0, p - 1) + s.slice(p)
     p--
   }
@@ -318,41 +325,44 @@ function matchingOpen(s: string, k: number): number {
   return 0
 }
 
-/** The box the caret is in: index of its SO, or -1. */
-function enclosingBox(s: string, p: number): number {
-  let depth = 0
-  for (let k = p - 1; k >= 0; k--) {
-    if (s[k] === SC) depth++
-    else if (s[k] === SO) {
-      if (depth === 0) return k
-      depth--
-    }
-  }
-  return -1
-}
-
-/** Up/down between numerator and denominator, or subscript and superscript. Null if neither. */
+/**
+ * Up/down, like Word: between numerator and denominator, between the limits
+ * of ∑, and in a script object from the base up into the superscript or down
+ * into the subscript (the opposite arrow goes back toward the base; with both
+ * scripts, ↑/↓ go between them). The innermost object that has somewhere to
+ * go in that direction wins. Null if none.
+ */
 export function moveVertical(s: string, p: number, dir: 1 | -1): number | null {
-  for (let k = enclosingBox(s, p); k >= 0; k = enclosingBox(s, k)) {
-    const end = matchingClose(s, k)
-    const offset = p - (k + 1)
-    // subscript ↔ superscript of the same thing (x_i^2)
-    if (dir === -1 && s[k - 1] === '_' && s[end + 1] === '^' && s[end + 2] === SO) {
-      return Math.min(end + 3 + Math.max(0, offset), matchingClose(s, end + 2))
+  const spans = objectSpans(s)
+    .filter((o) => o.boxes.some(([x, y]) => x <= p && p <= y))
+    .sort((u, v) => u.b - u.a - (v.b - v.a))
+  for (const o of spans) {
+    const kind = (bx: [number, number]) => (bx[0] === o.a ? 'base' : s[bx[0] - 2])
+    const here = o.boxes.find(([x, y]) => x <= p && p <= y && !(x === o.a && p === o.a))
+    if (!here) continue
+    const offset = p - here[0]
+    const go = (bx: [number, number] | undefined, keep = true) => (bx ? Math.min(bx[0] + (keep ? offset : 0), bx[1]) : null)
+    const k = kind(here)
+    const frac = o.boxes.length === 2 && o.boxes[0][0] === o.a + 1 && '/¦'.includes(s[o.boxes[1][0] - 2])
+    if (frac) {
+      // [numerator, denominator]
+      const to = here === o.boxes[0] ? (dir === 1 ? o.boxes[1] : undefined) : dir === -1 ? o.boxes[0] : undefined
+      const q = go(to)
+      if (q !== null) return q
+      continue
     }
-    if (dir === 1 && s[k - 1] === '^' && s[k - 2] === SC) {
-      const sub = matchingOpen(s, k - 2)
-      if (s[sub - 1] === '_') return Math.min(sub + 1 + Math.max(0, offset), k - 2)
-    }
-    if (dir === 1 && (s[end + 1] === '/' || s[end + 1] === '¦') && s[end + 2] === SO) {
-      const den = end + 2
-      return Math.min(den + 1 + Math.max(0, offset), matchingClose(s, den))
-    }
-    if (dir === -1 && (s[k - 1] === '/' || s[k - 1] === '¦') && s[k - 2] === SC) {
-      const num = matchingOpen(s, k - 2)
-      return Math.min(num + 1 + Math.max(0, offset), k - 2)
-    }
-    p = k
+    const script = o.boxes[0]?.[0] === o.a || NARY.has(s[o.a])
+    if (!script) continue
+    const sub = o.boxes.find((bx) => kind(bx) === '_')
+    const sup = o.boxes.find((bx) => kind(bx) === '^')
+    const base = o.boxes.find((bx) => kind(bx) === 'base')
+    let to: [number, number] | undefined
+    if (k === 'base') to = dir === -1 ? sup : sub
+    else if (k === '_' && dir === -1) to = sup ?? base
+    else if (k === '^' && dir === 1) to = sub ?? base
+    if (to === base && base) return base[1] // back to the end of the base
+    const q = go(to, k !== 'base')
+    if (q !== null) return q
   }
   return null
 }
