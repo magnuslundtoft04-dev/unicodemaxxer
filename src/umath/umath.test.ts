@@ -900,3 +900,18 @@ describe("Word test report: typing, deleting and moving like Word", () => {
     expect(renderLive(e.s)).toContain('<mspace') // the space is kept
   })
 })
+
+describe('epsilon and varepsilon are different symbols', () => {
+  it('needs the one that is shown, both ways', () => {
+    expect(matches(typeAll('\\varepsilon  '), '\\varepsilon')).toBe(true)
+    expect(matches(typeAll('\\epsilon  '), '\\epsilon')).toBe(true)
+    expect(matches(typeAll('\\epsilon  '), '\\varepsilon')).toBe(false)
+    expect(matches(typeAll('\\varepsilon  '), '\\epsilon')).toBe(false)
+    expect(isDone(typeAll('y=\\epsilon '), 'y=\\varepsilon')).toBe(false)
+    expect(isDone(typeAll('y=\\varepsilon '), 'y=\\varepsilon')).toBe(true)
+  })
+
+  it('still lets \\phi and \\varphi count as the same', () => {
+    expect(matches(typeAll('\\phi  '), '\\varphi')).toBe(true)
+  })
+})

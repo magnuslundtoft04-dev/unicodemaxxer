@@ -1,6 +1,9 @@
 # STATISTICS – HA Almen, CBS
 # Books: Newbold et al., Statistics for Business and Economics (1st sem.)
 #        Hanke & Wichern, Business Forecasting + Hair et al., Multivariate Data Analysis (2nd sem.)
+# Also: Magnus' "Formelsamling til 1. semester (midtvejsprøven)", which covers
+# the first semester up to and including multiple regression, Durbin-Watson,
+# Jarque-Bera and White's test.
 #
 # One formula per line:   name: formula
 # Write the formula exactly as you'd type it in a Word equation.
@@ -24,6 +27,14 @@ sample covariance: s_xy=1/(n-1) \sum_(i=1)^n (x_i-x\bar)(y_i-y\bar)
 sample correlation: r_xy=s_xy/(s_x s_y)
 least squares slope: b_1=s_xy/s_x^2
 least squares intercept: b_0=y\bar-b_1 x\bar
+weighted mean, shares: x\bar=w_1*x_1+w_2*x_2+\cdots+w_k*x_k
+rule of thumb for a linear relation: |r|\ge 2/\sqrt(n)
+skewness: Skewness=(1/n*\sum_(i=1)^n (x_i-x\bar)^3)/s^3
+real skewness: |Skewness|>2*\sqrt(6/n)
+empirical rule, 95 %: [\mu-2*\sigma;\mu+2*\sigma]
+chebyshev's share: (1-1/k^2)*100%
+chebyshev's interval: [x\bar-k*s;x\bar+k*s]
+chebyshev's k from a share: k=\sqrt(1/(1-p))
 
 # --- probability ---
 complement rule: P(A\bar)=1-P(A)
@@ -33,6 +44,11 @@ law of total probability: P(A)=\sum_(i=1)^K P(A|B_i)P(B_i)
 bayes' theorem: P(B_1|A)=(P(A|B_1)P(B_1))/(P(A|B_1)P(B_1)+P(A|B_2)P(B_2))
 combinations: C_k^n=n!/(k!(n-k)!)
 permutations: P_k^n=n!/(n-k)!
+multiplication rule: P(A_1\cap A_2)=P(A_2|A_1)*P(A_1)
+independence: P(A\cap B)=P(A)*P(B)\Leftrightarrow P(A|B)=P(A)
+disjoint events: A\cap B=\emptyset\Rightarrow P(A\cup B)=P(A)+P(B)
+total probability, written out: P(B)=P(B|A_1)*P(A_1)+P(B|A_2)*P(A_2)+\cdots
+bayes' theorem, short: P(A_1|B)=(P(B|A_1)*P(A_1))/P(B)
 
 # --- discrete random variables ---
 expected value: \mu=E(X)=\sum_x x P(x)
@@ -53,6 +69,10 @@ portfolio mean: E(W)=\mu_W=a\mu_X+b\mu_Y
 portfolio variance: \sigma_W^2=a^2 \sigma_X^2+b^2 \sigma_Y^2+2abCov(X,Y)
 variance of a weighted sum: Var(aX+bY)=a^2 Var(X)+b^2 Var(Y)+2abCov(X,Y)
 variance of a difference: \sigma_(X-Y)^2=\sigma_X^2+\sigma_Y^2-2Cov(X,Y)
+cumulative distribution function: F(x_0)=P(X\le x_0)
+at least x: P(X\ge x)=1-P(X\le x-1)
+binomial probability: P(X=x)=(n\atop x)*p^x*(1-p)^(n-x)
+binomial mean and variance: \mu=n*p; \sigma^2=n*p*(1-p)
 
 # --- continuous random variables ---
 uniform mean: \mu=(a+b)/2
@@ -62,6 +82,28 @@ normal density: f(x)=1/\sqrt(2\pi\sigma^2) e^(-(x-\mu)^2/(2\sigma^2))
 normal approximation to the binomial: Z=(X-nP)/\sqrt(nP(1-P))
 exponential distribution: F(t)=1-e^(-\lambda t)
 exponential mean: \mu=1/\lambda
+standard normal: Z=(X-\mu)/\sigma\sim N(0;1)
+probability of at most x: P(X\le x)=P(Z\le(x-\mu)/\sigma)
+probability between a and b: P(a<X\le b)=P(X\le b)-P(X\le a)
+fractile, upper tail: x=\mu+z_(\alpha)*\sigma
+fractile, lower tail: x=\mu-z_(\alpha)*\sigma
+sigma from two fractiles: \sigma=(x_2-x_1)/(z_2-z_1)
+mu from a fractile: \mu=x_1-z_1*\sigma
+
+# --- linear combinations and two groups ---
+standard deviation of a linear function: \sigma_Y=|b|*\sigma_X
+mean of a sum: E(X+Y)=\mu_X+\mu_Y
+mean of a difference: E(X-Y)=\mu_X-\mu_Y
+variance of a sum: Var(X+Y)=\sigma_X^2+\sigma_Y^2+2*Cov(X,Y)
+covariance from the correlation: Cov(X,Y)=\rho*\sigma_X*\sigma_Y
+correlation from the variance of a sum: \rho=(Var(X+Y)-\sigma_X^2-\sigma_Y^2)/(2*\sigma_X*\sigma_Y)
+mean of n times X: E(n*X)=n*\mu_X
+variance of n times X: Var(n*X)=n^2*\sigma_X^2
+mean of a sum of n variables: E(X_1+\cdots+X_n)=n*\mu_X
+variance of a sum of n independent variables: Var(X_1+\cdots+X_n)=n*\sigma_X^2
+two groups, mean: \mu=w_1*\mu_1+w_2*\mu_2
+two groups, variance: \sigma^2=w_1*(\sigma_1^2+(\mu_1-\mu)^2)+w_2*(\sigma_2^2+(\mu_2-\mu)^2)
+two groups, unknown share: \mu=w_1*\mu_1+(1-w_1)*\mu_2
 
 # --- sampling distributions ---
 standard error of the mean: \sigma_(x\bar)=\sigma/\sqrt(n)
@@ -70,6 +112,11 @@ z for a sample mean: Z=(x\bar-\mu)/(\sigma/\sqrt(n))
 standard error of a proportion: \sigma_(p\hat)=\sqrt(P(1-P)/n)
 z for a sample proportion: Z=(p\hat-P)/\sigma_(p\hat)
 chi-square for the sample variance: \chi_(n-1)^2=((n-1)s^2)/\sigma^2
+distribution of the sample mean: \mu\hat\sim N(\mu;\sigma/\sqrt(n))
+distribution of the sample proportion: p\hat\sim N(p;\sqrt(p*(1-p)/n))
+central limit theorem: X\bar\sim N(\mu;\sigma/\sqrt(n))
+standard error of the mean, σ unknown: \sigma_(\mu\hat)=s/\sqrt(n)
+standard error of a sample proportion: \sigma_(p\hat)=\sqrt(p\hat*(1-p\hat)/n)
 
 # --- confidence intervals ---
 confidence interval, σ known: x\bar\pm z_(\alpha/2) \sigma/\sqrt(n)
@@ -84,6 +131,17 @@ confidence interval, difference in means (σ known): (x\bar-y\bar)\pm z_(\alpha/
 pooled variance: s_p^2=((n_x-1)s_x^2+(n_y-1)s_y^2)/(n_x+n_y-2)
 confidence interval, pooled variance: (x\bar-y\bar)\pm t_(n_x+n_y-2,\alpha/2) \sqrt(s_p^2/n_x+s_p^2/n_y)
 confidence interval, difference in proportions: (p\hat_x-p\hat_y)\pm z_(\alpha/2) \sqrt((p\hat_x (1-p\hat_x))/n_x+(p\hat_y (1-p\hat_y))/n_y)
+interval for one observation: [\mu-z_(\alpha/2)*\sigma;\mu+z_(\alpha/2)*\sigma]
+interval for a new observation: [\mu\hat-t_(n-1;\alpha/2)*s*\sqrt(1/n+1);\mu\hat+t_(n-1;\alpha/2)*s*\sqrt(1/n+1)]
+standard error, two means (σ known): SE=\sqrt(\sigma_x^2/n_x+\sigma_y^2/n_y)
+standard error, two means (pooled): SE=\sqrt(s_p^2/n_x+s_p^2/n_y)
+standard error, two means (unequal variances): SE=\sqrt(s_x^2/n_x+s_y^2/n_y)
+degrees of freedom, welch: \nu=((s_x^2/n_x+s_y^2/n_y)^2)/((s_x^2/n_x)^2/(n_x-1)+(s_y^2/n_y)^2/(n_y-1))
+interval, two means (σ known): [(\mu\hat_x-\mu\hat_y)-z_(\alpha/2)*SE;(\mu\hat_x-\mu\hat_y)+z_(\alpha/2)*SE]
+interval, two means (pooled): [(\mu\hat_x-\mu\hat_y)-t_(n_x+n_y-2;\alpha/2)*SE;(\mu\hat_x-\mu\hat_y)+t_(n_x+n_y-2;\alpha/2)*SE]
+interval, two means (welch): [(\mu\hat_x-\mu\hat_y)-t_(\nu;\alpha/2)*SE;(\mu\hat_x-\mu\hat_y)+t_(\nu;\alpha/2)*SE]
+standard error, two proportions: SE=\sqrt(p\hat_x*(1-p\hat_x)/n_x+p\hat_y*(1-p\hat_y)/n_y)
+z from the margin of error: z_(\alpha/2)=ME/SE
 
 # --- hypothesis tests ---
 null and alternative hypothesis: H_0: \mu=\mu_0
@@ -98,6 +156,28 @@ t-test, two means (pooled): t=(x\bar-y\bar)/\sqrt(s_p^2/n_x+s_p^2/n_y)
 pooled proportion: p\hat_0=(n_x p\hat_x+n_y p\hat_y)/(n_x+n_y)
 z-test, two proportions: z=(p\hat_x-p\hat_y)/\sqrt((p\hat_0 (1-p\hat_0))/n_x+(p\hat_0 (1-p\hat_0))/n_y)
 F-test for two variances: F=s_x^2/s_y^2
+hypotheses, right-sided: H_0:\mu\le\mu_0; H_1:\mu>\mu_0
+hypotheses, left-sided: H_0:\mu\ge\mu_0; H_1:\mu<\mu_0
+hypotheses, two-sided: H_0:\mu=\mu_0; H_1:\mu\ne\mu_0
+hypotheses, two means: H_0:\mu_x-\mu_y=D_0; H_1:\mu_x-\mu_y\ne D_0
+hypotheses, two proportions: H_0:p_x=p_y; H_1:p_x\ne p_y
+hypotheses, two variances: H_0:\sigma_x^2=\sigma_y^2; H_1:\sigma_x^2\ne\sigma_y^2
+z-test for a mean, distribution: Z_(test)=(\mu\hat-\mu_0)/(\sigma/\sqrt(n))\sim N(0;1)
+t-test for a mean, distribution: t_(test)=(\mu\hat-\mu_0)/(s/\sqrt(n))\sim t_(n-1)
+z-test for a proportion, distribution: Z_(test)=(p\hat-p_0)/\sqrt(p_0*(1-p_0)/n)\sim N(0;1)
+chi-square test for a variance, distribution: \chi_(test)^2=((n-1)*s^2)/\sigma_0^2\sim\chi_(n-1)^2
+F-test for two variances, distribution: F_(test)=s_x^2/s_y^2\sim F_(n_x-1;n_y-1)
+z-test, two means, with D_0: Z_(test)=((\mu\hat_x-\mu\hat_y)-D_0)/\sqrt(\sigma_x^2/n_x+\sigma_y^2/n_y)
+t-test, two means (pooled), with D_0: t_(test)=((\mu\hat_x-\mu\hat_y)-D_0)/\sqrt(s_p^2/n_x+s_p^2/n_y)
+t-test, two means (welch), with D_0: t_(test)=((\mu\hat_x-\mu\hat_y)-D_0)/\sqrt(s_x^2/n_x+s_y^2/n_y)
+reject, two-sided z: |Z_(test)|>z_(\alpha/2)
+reject, right-sided z: Z_(test)>z_(\alpha)
+reject, left-sided z: Z_(test)<-z_(\alpha)
+reject, two-sided t: |t_(test)|>t_(n-1;\alpha/2)
+reject, right-sided t: t_(test)>t_(n-1;\alpha)
+reject, left-sided t: t_(test)<-t_(n-1;\alpha)
+reject, chi-square: \chi_(test)^2>\chi_(n-1;\alpha/2)^2
+reject, F: F_(test)>F_(n_x-1;n_y-1;\alpha/2)
 
 # --- simple regression ---
 population regression model: y_i=\beta_0+\beta_1 x_i+\varepsilon_i
@@ -115,8 +195,34 @@ confidence interval for the slope: b_1\pm t_(n-2,\alpha/2) s_(b_1)
 F-test in simple regression: F=SSR/(SSE/(n-2))
 test for zero correlation: t=(r\sqrt(n-2))/\sqrt(1-r^2)
 prediction interval: y\hat_(n+1)\pm t_(n-2,\alpha/2) \sqrt((1+1/n+(x_(n+1)-x\bar)^2/(\sum_(i=1)^n (x_i-x\bar)^2)) s_e^2)
+mean of the response: Y\bar=\beta\hat_0+\beta\hat_1*x\bar
+mean of the explanatory variable: X\bar=(y\bar-\beta\hat_0)/\beta\hat_1
+intercept estimator: \beta\hat_0=y\bar-\beta\hat_1*x\bar
+slope estimator: \beta\hat_1=s_(xy)/s_x^2=r_(xy)*s_y/s_x
+total sum of squares, split: SST=SSR+SSE=\sum_(i=1)^n (y_i-y\bar)^2
+total sum of squares, from the variance: SST=s_y^2*(n-1)=SSR/R^2
+regression sum of squares, from R²: SSR=R^2*SST=R^2*s_y^2*(n-1)
+regression sum of squares, from the slope: SSR=\beta\hat_1^2*(n-1)*s_x^2
+regression sum of squares, from the covariance: SSR=((n-1)*s_(xy)^2)/s_x^2
+error sum of squares, from R²: SSE=(1-R^2)*(n-1)*s_y^2
+error sum of squares, from the error variance: SSE=s_\varepsilon^2*(n-K-1)
+standard deviation of y: s_y=\sqrt(SST/(n-1))
+variance of y: s_y^2=SST/(n-1)
+covariance from the correlation (sample): s_(xy)=r_(xy)*s_x*s_y
+correlation from the slope: r_(xy)=\beta\hat_1*s_x/s_y=s_(xy)/(s_x*s_y)
+R² from the correlation: R^2=r_(xy)^2
+R² from the slope: R^2=\beta\hat_1^2*s_x^2/s_y^2
+variance of the error term: s_\varepsilon^2=SSE/(n-K-1)
+standard deviation of the error term: s_\varepsilon=\sqrt(SSE/(n-K-1))
+variance of the slope, notation: s_(\beta\hat_1)^2=s_\varepsilon^2/((n-1)*s_x^2)
+standard error of the slope: s_(\beta\hat_1)=s_\varepsilon/(s_x*\sqrt(n-1))
+standard error of the intercept: s_(\beta\hat_0)=\sqrt((1/n+x\bar^2/((n-1)*s_x^2))*s_\varepsilon^2)
+confidence interval for a coefficient: \beta\hat_j\pm t_(n-K-1,\alpha/2)*s_(\beta\hat_j)
+test for a coefficient: t_(test)=(\beta\hat_j-\beta_j^*)/s_(\beta\hat_j)
+confidence interval for the expected value: y\hat_(n+1)\pm t_(n-K-1,\alpha/2)*s_\varepsilon*\sqrt(1/n+(x_(n+1)-x\bar)^2/((n-1)*s_x^2))
+residual, with the coefficients: \varepsilon_i=y_i-(\beta\hat_0+\beta\hat_1*x_i)
+error term distribution: \varepsilon_i\sim N(0,\sigma^2)
 
-#! second semester: everything below is Hanke & Wichern / Hair, never basic
 
 # --- multiple regression ---
 multiple regression model: y_i=\beta_0+\beta_1 x_1i+\beta_2 x_2i+\cdots+\beta_K x_Ki+\varepsilon_i
@@ -129,6 +235,34 @@ variance inflation factor: VIF_j=1/(1-R_j^2)
 dummy variable model: y\hat=b_0+b_1 x_1+b_2 D
 multiplicative (log-log) model: y=\beta_0 x_1^(\beta_1) x_2^(\beta_2) \varepsilon
 log-transformed model: ln y=ln \beta_0+\beta_1 ln x_1+\beta_2 ln x_2+ln \varepsilon
+multiple regression model, capitals: Y_i=\beta_0+\beta_1*X_(i,1)+\beta_2*X_(i,2)+\cdots+\beta_K*X_(i,K)+\varepsilon_i
+no multicollinearity: c_1*X_(i,1)+c_2*X_(i,2)+\cdots+c_K*X_(i,K)=0
+predicted value: y\hat=\beta\hat_0+\beta\hat_1*x_1+\beta\hat_2*x_2+\cdots+\beta\hat_K*x_K
+quadratic term: y\hat=\beta\hat_0+\beta\hat_1*x+\beta\hat_2*x^2
+change in y: \Delta y\hat=c*\beta\hat_j
+change in x needed: \Delta x_j=\Delta y/\beta\hat_j
+interval for the change: [c*(\beta\hat_j-t_(n-K-1;\alpha/2)*s_(\beta\hat_j));c*(\beta\hat_j+t_(n-K-1;\alpha/2)*s_(\beta\hat_j))]
+difference between two levels: \beta\hat_A-\beta\hat_B
+slope for a level (interaction): \beta\hat_x+\beta\hat_(A*x)
+F-test for the whole model, MSR/MSE: F_(test)=(SSR/K)/(SSE/(n-K-1))=MSR/MSE
+hypotheses, whole model: H_0:\beta_1=\beta_2=\cdots=\beta_K=0
+hypotheses, subset of variables: H_0:\beta_(K+1)=\beta_(K+2)=\cdots=\beta_(K+R)=0
+F-test for a subset, with SSE_R: F_(test)=((SSE_R-SSE)/R)/(SSE/(n-K-R-1))
+critical value, t: KV=\pm t_(n-K-1,\alpha/2)
+critical value, F: KV=F_(K,n-K-1,\alpha)
+critical value, F for a subset: KV=F_(R,n-K-R-1,\alpha)
+F equals t squared (simple regression): F_(test)=t_(test)^2
+
+# --- regression: model checking ---
+durbin-watson hypotheses: H_0:\rho=0; H_1:\rho>0
+durbin-watson d: d=(\sum_(t=2)^n (e_t-e_(t-1))^2)/(\sum_(t=1)^n e_t^2)
+jarque-bera statistic: JB=n*(Skewness^2/6+(Kurtosis-3)^2/24)\sim\chi_2^2
+jarque-bera with the numbers from JMP: JB=n*(Skewness^2/6+Kurtosis^2/24)
+jarque-bera, rejection: JB>\chi_(2;\alpha)^2
+white's test statistic: \chi_(test)^2=n*R^2\sim\chi_1^2
+white's test, rejection: \chi_(test)^2>\chi_(1;\alpha)^2
+
+#! second semester: everything below is Hanke & Wichern / Hair (not in the 1st-semester formula sheet), never basic
 
 # --- chi-square and ANOVA ---
 chi-square goodness of fit: \chi^2=\sum_(i=1)^K (O_i-E_i)^2/E_i

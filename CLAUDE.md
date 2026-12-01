@@ -140,19 +140,21 @@ tests – if you change behaviour, check it against that, not against taste.
 The "Word test report" block is what Word itself did, key by key, on
 Gregers' PC (Microsoft 365, 2026-12-01; the report is `word-report.md` in
 his Documents) – it wins over everything else.
-Deliberately NOT like Word: \cdot / * / \times, \epsilon / \varepsilon
-and \phi / \varphi count as the same (Word stores different characters):
-a tiny difference in a glyph should not fail an answer.
+Deliberately NOT like Word: \cdot / * / \times and \phi / \varphi count as
+the same (Word stores different characters): a tiny difference in a glyph
+should not fail an answer. (\epsilon and \varepsilon do NOT count as the
+same – Magnus wants the one the formula shows.)
 
 **An answer counts only when it is done:** the field must look exactly like
 the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
 unfinished `\mu` or an empty box is not done. Space/operators build like in
 Word; **Enter** builds everything at once, like leaving the equation in Word.
-\epsilon/\varepsilon, \phi/\varphi, | and \mid count as the same (same
-symbol on the syllabus), and \cdot counts as *. Look-alikes count as the same
-too: ∆/Δ, µ/μ, a decimal comma and point (0,25 = 0.25), f^' and f',
-\overline x and x\bar (Word's \overline goes before the letter); `/=` is ≠
-like in Word. Spaces never matter for right/wrong.
+\phi/\varphi, | and \mid count as the same (same symbol on the syllabus), and
+\cdot counts as *. Look-alikes count as the same too: ∆/Δ, µ/μ, a decimal
+comma and point (0,25 = 0.25), f^' and f', \overline x and x\bar (Word's
+\overline goes before the letter); `/=` is ≠ like in Word. Spaces never matter
+for right/wrong. \epsilon (ϵ) and \varepsilon (ε) are **different**: you type
+the one the formula shows.
 
 `canonical()` takes the finished equation (as if you pressed Enter at the end)
 and turns it into a structure string (fractions, scripts, accents, roots,
@@ -237,6 +239,10 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   fractions inside fractions are never basic (`notBasic()`). In statistics
   two more rules: everything after the line `#! second semester` in
   `stats.txt` (Hanke & Wichern / Hair) and anything with `\lambda` start at mid.
+  The marker sits after multiple regression and the model checks (DW, Jarque-Bera,
+  White): they are on the 1st-semester formula sheet. Chi-square/ANOVA, the
+  forecasting chapters and logistic regression are treated as 2nd semester
+  because the sheet doesn't have them.
 - Every formula needs a Danish name in `src/data/bank/da.txt`. `npm test`
   fails if one is missing (or left over after a formula is removed).
 - Watch out for Word's build-up: a space after `)` is eaten, so
