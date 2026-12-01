@@ -111,19 +111,19 @@ describe('live view, like a Word equation while typing', () => {
     expect(live('(a+b)/')).toBe('(a+b)L/')
   })
 
-  it('builds a / _ ^ followed by a space at once, with an empty box', () => {
+  it('builds a / _ ^ followed by a space at once, with an empty box, the caret after it (Word A12)', () => {
     expect(live('a/ ')).toBe('F{a}{□}')
-    expect(live('a/ b')).toBe('F{a}{b}')
-    expect(live('1/ n ')).toBe('F{1}{n}')
     expect(live('x_ ')).toBe('S{x}{□}{}')
-    expect(matches(typeAll('1/ n'), '1/n')).toBe(true)
+    expect(live('x^ ')).toBe('S{x}{}{□}')
+    // Word: 1/ + space, then q → 1/⬚ followed by q (the caret is after the fraction)
+    expect(live('1/ q')).toBe('F{1}{□}q')
+    expect(matches(typeAll('1/ n'), '1/n')).toBe(false)
   })
 
   it('builds a root at once on a space after √ (\\sqrt + two spaces): an empty box under it', () => {
     expect(live('\\sqrt ')).toBe('L√') // the first space turns \\sqrt into √
-    expect(live('\\sqrt  ')).toBe('R√{□}') // the second builds √⬚
-    expect(live('\\sqrt  x ')).toBe('R√{x}') // typed into the box
-    expect(matches(typeAll('\\sqrt  x'), '\\sqrt(x)')).toBe(true)
+    expect(live('\\sqrt  ')).toBe('R√{□}') // the second builds √⬚, caret after it
+    expect(live('\\sqrt  x ')).toBe('R√{□}x')
     expect(live('\\cbrt  ')).toBe('R∛{□}')
     expect(live('\\sqrt(x) ')).toBe('R√{x}') // unchanged
   })
@@ -181,12 +181,13 @@ describe('live view, like a Word equation while typing', () => {
     expect(live('(a+b)/')).toBe('(a+b)L/')
   })
 
-  it('builds a / _ ^ followed by a space at once, with an empty box', () => {
+  it('builds a / _ ^ followed by a space at once, with an empty box, the caret after it (Word A12)', () => {
     expect(live('a/ ')).toBe('F{a}{□}')
-    expect(live('a/ b')).toBe('F{a}{b}')
-    expect(live('1/ n ')).toBe('F{1}{n}')
     expect(live('x_ ')).toBe('S{x}{□}{}')
-    expect(matches(typeAll('1/ n'), '1/n')).toBe(true)
+    expect(live('x^ ')).toBe('S{x}{}{□}')
+    // Word: 1/ + space, then q → 1/⬚ followed by q (the caret is after the fraction)
+    expect(live('1/ q')).toBe('F{1}{□}q')
+    expect(matches(typeAll('1/ n'), '1/n')).toBe(false)
   })
 
   it('handles the inflation formula step by step', () => {
@@ -205,7 +206,9 @@ describe('live view, like a Word equation while typing', () => {
 describe('spaces work like in Word', () => {
   it('a space that builds something up is eaten', () => {
     expect(matches(typeAll('MU_x /MU_y'), 'MU_x/MU_y')).toBe(true)
-    expect(matches(typeAll('MU_x / MU_y'), 'MU_x/MU_y')).toBe(true)
+    // but "/ " builds at once with an empty denominator and the caret after it,
+    // so MU_x / MU_y is not MU_x over MU_y in Word
+    expect(matches(typeAll('MU_x / MU_y'), 'MU_x/MU_y')).toBe(false)
     expect(matches(typeAll('z = (x-\\mu)/\\sigma'), 'z=(x-\\mu)/\\sigma')).toBe(true)
     expect(matches(typeAll('E(X) = \\mu'), 'E(X)=\\mu')).toBe(true)
   })
@@ -231,16 +234,18 @@ const show = (e: Edit) => live2(e.s)
 const live2 = (text: string) => canonicalText(text)
 
 describe('boxes, like in a Word equation', () => {
-  it('keeps typing inside a box: x_ + space, then t-1', () => {
-    const e = type({ s: '', p: 0 }, '\\pi_ t-1')
+  it('x_ + space: ← goes into the empty box, typing there stays in it, → leaves it', () => {
+    let e = type({ s: '', p: 0 }, '\\pi_ ')
+    e = { s: e.s, p: moveCaret(e.s, e.p, -1) } // into the ⬚
+    e = type(e, 't-1')
     expect(show(e)).toBe('S{π}{t−1}{}')
-    // and arrow right leaves the box
     const out = type({ s: e.s, p: moveCaret(e.s, e.p, 1) }, '=0')
     expect(show(out)).toBe('S{π}{t−1}{}=0')
   })
 
-  it('types into the denominator after 1/ + space', () => {
-    const e = type({ s: '', p: 0 }, '1/ n+1')
+  it('Word D5: 1/n, ← (end of the denominator), +1', () => {
+    let e = type({ s: '', p: 0 }, '1/n ')
+    e = type({ s: e.s, p: moveCaret(e.s, e.p, -1) }, '+1')
     expect(show(e)).toBe('F{1}{n+1}')
   })
 
@@ -298,7 +303,6 @@ describe('scripts in every combination Word allows', () => {
   it('builds Y_t_t on space, and keeps it while typing', () => {
     expect(live('Y_t_t')).toBe('YL_tL_t')
     expect(live('Y_t_t ')).toBe('S{Y}{S{t}{t}{}}{}')
-    expect(live('Y_ t_ t')).toBe('S{Y}{S{t}{t}{}}{}')
   })
 
   it('a second subscript after a built one does not leave an empty box', () => {
@@ -386,17 +390,15 @@ describe('quotes and spaces, like in Word', () => {
 })
 
 describe('moving like Word, part 2', () => {
-  it('up/down goes between subscript and superscript', () => {
-    let e = type({ s: '', p: 0 }, 'x_i^2 ')
-    // caret into the subscript: from the end, left until inside "i"
-    let p = e.s.indexOf('i') + 1
-    p = moveVertical(e.s, p, -1)! // up to the superscript
-    e = type({ s: e.s, p }, '3')
-    expect(show(e)).toBe('S{x}{i}{23}')
-    p = moveVertical(e.s, e.p, 1)! // and down again
-    e = type({ s: e.s, p }, 'j')
-    expect(show(e)).toBe('S{x}{ij}{23}')
+  it('Word D2: ↑ from the subscript and ↓ from the superscript go to the end of the base x', () => {
+    const s = typeAll('x_i^2 ')
+    const base = s.indexOf('x') + 1
+    expect(moveVertical(s, s.indexOf('i'), -1)).toBe(base) // ↑ from the start of the subscript
+    expect(moveVertical(s, s.indexOf('2'), 1)).toBe(base) // ↓ from the start of the superscript
+    expect(moveVertical(s, base, 1)).toBe(s.indexOf('i')) // ↓ from the base: back into the subscript
+    expect(moveVertical(s, base, -1)).toBe(s.indexOf('2')) // ↑ from the base: the superscript
   })
+
 
   it('double-click picks the word or number', () => {
     const s = typeAll('MU_x=12+ab')
@@ -685,17 +687,18 @@ describe('fractions in fractions, typed every way', () => {
     expect(canonical('p_1/p_2=(1+1/\\varepsilon_2)/(1+1/\\varepsilon_1)')).toBe('F{S{p}{1}{}}{S{p}{2}{}}=F{1+F{1}{S{ε}{2}{}}}{1+F{1}{S{ε}{1}{}}}')
   })
 
-  it('built up step by step through the boxes is the same', () => {
-    // 1/ space: empty denominator, caret in it; then 1+1/x there
+  it('Word E7: 1/ space, ← ← to the numerator, a, ↓ to the ⬚, 1/x space', () => {
     let e: Edit = { s: '', p: 0 }
-    for (const ch of '1/ 1+1/x ') e = typeChar(e, ch)
-    expect(canonicalText(e.s)).toBe(canonical('1/(1+1/x)'))
-    // (a/b)/(c/d) as a/b, then "/ " (empty denominator, caret in it) and c/d there;
-    // a/b /c/d without that is ((a/b)/c)/d, like Word
-    e = { s: '', p: 0 }
-    for (const ch of 'a/b / c/d ') e = typeChar(e, ch)
-    expect(canonicalText(e.s)).toBe(canonical('(a/b)/(c/d)'))
+    for (const ch of '1/ ') e = typeChar(e, ch)
+    expect(canonicalText(e.s)).toBe('F{1}{□}')
+    e = { s: e.s, p: moveCaret(e.s, e.p, -1) } // into the empty denominator
+    e = { s: e.s, p: moveCaret(e.s, e.p, -1) } // end of the numerator
+    e = typeChar(e, 'a')
+    e = { s: e.s, p: moveVertical(e.s, e.p, 1)! } // down into ⬚
+    for (const ch of '1/x ') e = typeChar(e, ch)
+    expect(canonicalText(e.s)).toBe('F{1a}{F{1}{x}}')
   })
+
 })
 
 describe('up and down like Word (Microsoft: "use the vertical arrow that corresponds to the script\'s position")', () => {
@@ -761,5 +764,139 @@ describe('things that look the same count as the same', () => {
 
   it('/= is ≠ (Word negates an operator after /)', () => {
     expect(typeAll('a/=b')).toBe(typeAll('a\\ne b'))
+  })
+})
+
+// Observed in Word for Windows (Microsoft 365, UnicodeMath), 2026-12-01 – the
+// test report from Gregers' PC. The case names (A2, B1 …) are the report's.
+describe("Word test report: typing, deleting and moving like Word", () => {
+  const typed = (t: string): Edit => {
+    let e: Edit = { s: '', p: 0 }
+    for (const ch of t) e = typeChar(e, ch)
+    return e
+  }
+  const left = (e: Edit, n = 1): Edit => {
+    for (let k = 0; k < n; k++) e = { s: e.s, p: moveCaret(e.s, e.p, -1) }
+    return e
+  }
+  // Backspace as the field does it: select an object, else delete a character / the selection
+  const bs = (e: Edit): Edit => {
+    if (e.a !== undefined && e.a !== e.p) return { ...applyInput({ s: e.s, p: Math.max(e.a, e.p) }, e.s.slice(0, Math.min(e.a, e.p)) + e.s.slice(Math.max(e.a, e.p)), Math.min(e.a, e.p)), a: undefined }
+    return backspace(e) ?? applyInput(e, e.s.slice(0, e.p - 1) + e.s.slice(e.p), e.p - 1)
+  }
+  const sel = (e: Edit) => e.a !== undefined && e.a !== e.p
+
+  it('A1–A4: 1/n stays text; a space builds it and is eaten; a second space stays; an operator is kept', () => {
+    expect(live('1/n')).toBe('1L/n')
+    expect(typed('1/n ').p).toBe(typed('1/n ').s.length)
+    expect(seqLive(typed('1/n ').s)).toBe('F{1}{n}')
+    expect(renderLive(typed('1/n  ').s)).toContain('<mspace')
+    expect(live('1/n+')).toBe('F{1}{n}+')
+  })
+
+  it('A5–A7: scripts, control words, accents need two spaces', () => {
+    expect(live('x_i')).toBe('xL_i')
+    expect(live('x_i^2 ')).toBe(live('x^2_i '))
+    expect(live('\\alpha ')).toBe('α')
+    expect(live('x\\bar ')).toBe('xL̅') // a loose bar, not an accent
+    expect(live('x\\bar  ')).toBe('C{x}{̅}')
+    expect(live('x\\bar=')).toBe('C{x}{̅}=')
+  })
+
+  it('A8, A9, A11, A13: accent with a script, roots, brackets Word keeps or drops', () => {
+    expect(live('\\beta\\hat_1 ')).toBe('S{C{β}{̂}}{1}{}')
+    expect(live('\\sqrt(x)')).toBe('L√(x)') // not built
+    expect(live('\\sqrt(x) ')).toBe('R√{x}')
+    expect(live('(a+b)/(c+d) ')).toBe('F{a+b}{c+d}')
+    expect(live('(a+b) c/d ')).toBe('F{(a+b)c}{d}')
+    expect(live('e^(-\\lambda x) ')).toBe('S{e}{}{−λx}')
+  })
+
+  it('B1–B5: emptying a box leaves ⬚ with the caret in it; then Backspace selects the object, then deletes it', () => {
+    for (const [t, lefts, empty] of [
+      ['1/n ', 1, 'F{1}{□}'],
+      ['1/n ', 3, 'F{□}{n}'],
+      ['x_i ', 1, 'S{x}{□}{}'],
+      ['x^2 ', 1, 'S{x}{}{□}'],
+      ['\\sqrt(x) ', 1, 'R√{□}'],
+    ] as const) {
+      let e = bs(left(typed(t), lefts))
+      expect(seqLive(e.s), t).toBe(empty)
+      expect(e.s[e.p - 1], t).toBe(SO) // the caret is in the box
+      e = bs(e)
+      expect(sel(e), t).toBe(true) // whole object selected, nothing deleted
+      expect(seqLive(e.s), t).toBe(empty)
+      e = bs(e)
+      expect(e.s, t).toBe('') // deleted, base included
+    }
+  })
+
+  it('B6: the letter under a bar: ⬚ under the bar, then select, then delete', () => {
+    let e = bs(left(typed('x\\bar  ')))
+    expect(seqLive(e.s)).toBe('C{□}{̅}')
+    e = bs(e)
+    expect(sel(e)).toBe(true)
+    expect(bs(e).s).toBe('')
+  })
+
+  it('B8: (a+b)/(c+d), Backspace in the denominator deletes d, +, c one by one, then selects', () => {
+    let e = left(typed('(a+b)/(c+d) '))
+    for (let k = 0; k < 3; k++) e = bs(e)
+    expect(seqLive(e.s)).toBe('F{a+b}{□}')
+    expect(sel(bs(e))).toBe(true)
+  })
+
+  it('C1–C4, C6: Backspace right after an object selects it (never unbuilds), the second deletes it', () => {
+    for (const t of ['1/n ', 'x_i ', 'x\\bar  ', '\\sqrt(x) ', '(a+b) ']) {
+      const e = bs(typed(t))
+      expect(sel(e), t).toBe(true)
+      expect(bs(e).s, t).toBe('')
+    }
+    // C1b: with something before it, only the fraction
+    const e = bs(typed('a+1/n '))
+    expect(seqLive(bs(e).s)).toBe('a+')
+  })
+
+  it('C7, C8: Delete before a fraction, Backspace at the start of its denominator: select, not merge', () => {
+    const s = typed('1/n ').s
+    const d = deleteForward({ s, p: 0 })!
+    expect([d.a, d.p]).toEqual([0, s.length])
+    const b = bs(left(typed('1/n '), 2)) // start of the denominator
+    expect(sel(b)).toBe(true)
+    expect(seqLive(b.s)).toBe('F{1}{n}')
+  })
+
+  it('D1: ← through a/b: end den, start den, end num, start num, before', () => {
+    const s = typed('a/b ').s
+    const stops: number[] = []
+    for (let p = s.length; p > 0; ) stops.push((p = moveCaret(s, p, -1)))
+    expect(stops.map((p) => s.slice(0, p).replace(/[-]/g, (c) => (c === SO ? '[' : c === SC ? ']' : '')))).toEqual(['[a]/[b', '[a]/[', '[a', '[', ''])
+  })
+
+  it('D3: ↓/↑ between numerator and denominator keep the place', () => {
+    const s = typed('(a+b)/(c+d) ').s
+    const p = s.indexOf('b') // between + and b
+    const q = moveVertical(s, p, 1)!
+    expect(s[q]).toBe('d')
+    expect(moveVertical(s, q, -1)).toBe(p)
+  })
+
+  it('E1–E6: fractions in fractions, any depth; a/b/c groups left', () => {
+    expect(live('(a/b)/(c/d) ')).toBe('F{F{a}{b}}{F{c}{d}}')
+    expect(live('1/(1+1/x) ')).toBe('F{1}{1+F{1}{x}}')
+    expect(live('a/b/c ')).toBe('F{F{a}{b}}{c}')
+    expect(live('(\\Delta Q/Q)/(\\Delta p/p) ')).toBe('F{F{ΔQ}{Q}}{F{Δp}{p}}')
+    expect(live('(1/(1+1/x))/(2/(3+1/y)) ')).toBe('F{F{1}{1+F{1}{x}}}{F{2}{3+F{1}{y}}}')
+  })
+
+  it('F2, F6, F7: spaces around operators go; a typo fixed; a deleted operator leaves the fraction built', () => {
+    expect(typeAll('a + b = c ')).toBe(typeAll('a+b=c '))
+    let e = bs(typed('x_j'))
+    for (const ch of 'i ') e = typeChar(e, ch)
+    expect(e.s).toBe(typed('x_i ').s)
+    e = bs(typed('1/n+'))
+    e = typeChar(e, ' ')
+    expect(seqLive(e.s)).toBe('F{1}{n}')
+    expect(renderLive(e.s)).toContain('<mspace') // the space is kept
   })
 })

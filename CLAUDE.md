@@ -111,10 +111,13 @@ emptied box shows ⬚, and ⬚ can't be deleted on its own – only with its
 object. `objectSpans()` in `word.ts` finds the objects. A selection that
 crosses an object's delimiter (Shift+arrows, dragging) grows to the whole
 object (`extendSelection()`); Shift+→ back takes it off again.
-↑/↓ (`moveVertical()`): numerator ↔ denominator, lower ↔ upper limit, and in
-a script from the base ↑ into the superscript / ↓ into the subscript (the
-opposite arrow goes back to the base). Typed empty brackets are an empty
-box: `\sqrt() `, `1/() ` build with ⬚.
+↑/↓ (`moveVertical()`): numerator ↔ denominator (keeping the place), lower ↔
+upper limit, and in a script from the base ↑ into the superscript / ↓ into
+the subscript; ↑ from the subscript and ↓ from the superscript go to the end
+of the base, also in x_i^2. `1/ `, `x_ `, `x^ `, `√ ` build at once with ⬚
+and the caret AFTER the object (← steps into the box), so `a / b` is not a
+over b in Word. Typed empty brackets are an empty box: `\sqrt() `, `1/() `
+build with ⬚.
 Right after a built object (x_1, a fraction …) the caret is drawn after all
 of it, as tall as the base – a normal caret on the line, not a small one in
 the subscript – and a click to the right of an object puts it there
@@ -133,6 +136,12 @@ Multiplication is written `*` in the formula bank (shown as ∗, like Word);
 (Murray Sargent's UnicodeMathML grammar and its reference tests). The
 "Word's own reference cases" block in `umath.test.ts` is taken from those
 tests – if you change behaviour, check it against that, not against taste.
+The "Word test report" block is what Word itself did, key by key, on
+Gregers' PC (Microsoft 365, 2026-12-01; the report is `word-report.md` in
+his Documents) – it wins over everything else.
+Deliberately NOT like Word: \cdot / * / \times, \epsilon / \varepsilon
+and \phi / \varphi count as the same (Word stores different characters):
+a tiny difference in a glyph should not fail an answer.
 
 **An answer counts only when it is done:** the field must look exactly like
 the target, all built up (`isDone()` in `compare.ts`). `1/n` still as text, an
