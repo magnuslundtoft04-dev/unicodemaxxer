@@ -13,7 +13,7 @@ import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
 import { COLORS, LOOKS, Ladders, Podium, type Climber, type Look } from '../components/Ladder'
-import { climbPosition, formulaSequence, formulaWeight, hintDelay, ladderTotal, randomSeed, store, TOP, validTime } from '../lib/util'
+import { climbPosition, formulaSequence, formulaWeight, hintDelay, ladderTotal, randomSeed, store, TOP, validLevel, validSubject, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
 import { levelOptions, subjectOptions, timeOptions } from './Practice'
 import type { Room } from '../lib/room'
@@ -77,7 +77,7 @@ const randomLook = (): Look => LOOKS[Math.floor(Math.random() * LOOKS.length)]
 
 export function Race() {
   const t = useT()
-  const [name, setName] = useState<string>(store.get('name', ''))
+  const [name, setName] = useState<string>(() => { const n = store.get<unknown>('name', ''); return typeof n === 'string' ? n.slice(0, 20) : '' })
   const [joinCode, setJoinCode] = useState('')
   const [phase, setPhase] = useState<Phase>('menu')
   const [role, setRole] = useState<'host' | 'guest' | null>(null)
@@ -86,7 +86,7 @@ export function Race() {
   const setError = (e: Err | null) => setErrorFn(() => e)
   const [myId, setMyId] = useState('')
   const [players, setPlayers] = useState<Record<string, Player>>({})
-  const [settings, setSettings] = useState<Settings>({ subject: store.get('subject', 'stats'), level: store.get('level', 1), duration: validTime(store.get('raceDuration', 60)) })
+  const [settings, setSettings] = useState<Settings>(() => ({ subject: validSubject(store.get('subject', 'stats')), level: validLevel(store.get('level', 1)), duration: validTime(store.get('raceDuration', 60)) }))
   const [seed, setSeed] = useState(0)
   const [count, setCount] = useState(COUNTDOWN)
   const [end, setEnd] = useState<End | null>(null)

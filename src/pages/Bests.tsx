@@ -1,12 +1,12 @@
 import { LEVELS, SUBJECTS } from '../data/formulas'
 import { useT } from '../lib/i18n'
-import { bestKey, store, type Best } from '../lib/util'
+import { bestKey, storedBests } from '../lib/util'
 
 const DURATIONS = [60, 120, 0]
 
 export function Bests() {
   const t = useT()
-  const bests = store.get<Record<string, Best>>('bests', {})
+  const bests = storedBests()
   const any = Object.keys(bests).length > 0
 
   return (
@@ -36,7 +36,7 @@ export function Bests() {
                       const b = bests[bestKey(s, l, d)]
                       return (
                         <td key={d} title={b ? t.bestTitle(b.solved, b.date) : ''}>
-                          {b ? b.points : '–'}
+                          {b && typeof b.points === 'number' ? b.points : '–'}
                         </td>
                       )
                     })}
