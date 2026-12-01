@@ -302,3 +302,131 @@ debt ratio: gældskvote
 change in the debt ratio: ændring i gældskvoten
 taylor rule: taylor-reglen
 neutral nominal rate: neutral nominel rente
+
+# --- statistics: from the 1st-semester formula sheet ---
+weighted mean, shares: vægtet gennemsnit med andele
+rule of thumb for a linear relation: tommelfingerregel for lineær sammenhæng
+skewness: skævhed
+real skewness: reel skævhed
+empirical rule, 95 %: den empiriske regel, 95 %
+chebyshev's share: chebyshevs andel inden for k standardafvigelser
+chebyshev's interval: chebyshevs interval
+chebyshev's k from a share: chebyshevs k ud fra en andel
+multiplication rule: multiplikationsreglen
+independence: uafhængighed
+disjoint events: disjunkte hændelser
+total probability, written out: total sandsynlighed, udskrevet
+bayes' theorem, short: bayes' sætning, kort
+cumulative distribution function: fordelingsfunktion
+at least x: mindst x
+binomial probability: binomialsandsynlighed
+binomial mean and variance: binomialfordelingens middelværdi og varians
+standard normal: standardnormalfordelingen
+probability of at most x: sandsynlighed for højst x
+probability between a and b: sandsynlighed mellem a og b
+fractile, upper tail: fraktil, øvre hale
+fractile, lower tail: fraktil, nedre hale
+sigma from two fractiles: σ ud fra to fraktiler
+mu from a fractile: μ ud fra en fraktil
+standard deviation of a linear function: standardafvigelse af en lineær funktion
+mean of a sum: middelværdi af en sum
+mean of a difference: middelværdi af en forskel
+variance of a sum: varians af en sum
+covariance from the correlation: kovarians ud fra korrelationen
+correlation from the variance of a sum: korrelation ud fra variansen af en sum
+mean of n times X: middelværdi af n gange X
+variance of n times X: varians af n gange X
+mean of a sum of n variables: middelværdi af en sum af n variable
+variance of a sum of n independent variables: varians af en sum af n uafhængige variable
+two groups, mean: to grupper, samlet middelværdi
+two groups, variance: to grupper, samlet varians
+two groups, unknown share: to grupper, ukendt andel
+distribution of the sample mean: stikprøvegennemsnittets fordeling
+distribution of the sample proportion: stikprøveandelens fordeling
+central limit theorem: den centrale grænseværdisætning
+standard error of the mean, σ unknown: gennemsnittets standardfejl, σ ukendt
+standard error of a sample proportion: standardfejl for en stikprøveandel
+interval for one observation: interval for én observation
+interval for a new observation: interval for en ny observation
+standard error, two means (σ known): standardfejl, to middelværdier (σ kendt)
+standard error, two means (pooled): standardfejl, to middelværdier (poolet)
+standard error, two means (unequal variances): standardfejl, to middelværdier (forskellige varianser)
+degrees of freedom, welch: frihedsgrader, welch
+interval, two means (σ known): interval, to middelværdier (σ kendt)
+interval, two means (pooled): interval, to middelværdier (poolet)
+interval, two means (welch): interval, to middelværdier (welch)
+standard error, two proportions: standardfejl, to andele
+z from the margin of error: z ud fra fejlmargin
+hypotheses, right-sided: hypoteser, højresidet
+hypotheses, left-sided: hypoteser, venstresidet
+hypotheses, two-sided: hypoteser, tosidet
+hypotheses, two means: hypoteser, to middelværdier
+hypotheses, two proportions: hypoteser, to andele
+hypotheses, two variances: hypoteser, to varianser
+z-test for a mean, distribution: z-test for en middelværdi, fordeling
+t-test for a mean, distribution: t-test for en middelværdi, fordeling
+z-test for a proportion, distribution: z-test for en andel, fordeling
+chi-square test for a variance, distribution: chi-i-anden-test for en varians, fordeling
+F-test for two variances, distribution: F-test for to varianser, fordeling
+z-test, two means, with D_0: z-test, to middelværdier, med D_0
+t-test, two means (pooled), with D_0: t-test, to middelværdier (poolet), med D_0
+t-test, two means (welch), with D_0: t-test, to middelværdier (welch), med D_0
+reject, two-sided z: forkast, tosidet z
+reject, right-sided z: forkast, højresidet z
+reject, left-sided z: forkast, venstresidet z
+reject, two-sided t: forkast, tosidet t
+reject, right-sided t: forkast, højresidet t
+reject, left-sided t: forkast, venstresidet t
+reject, chi-square: forkast, chi-i-anden
+reject, F: forkast, F
+mean of the response: responsvariablens middelværdi
+mean of the explanatory variable: den forklarende variabels middelværdi
+intercept estimator: estimator for skæringen
+slope estimator: estimator for hældningen
+total sum of squares, split: total kvadratsum, delt op
+total sum of squares, from the variance: total kvadratsum ud fra variansen
+regression sum of squares, from R²: forklaret kvadratsum ud fra R²
+regression sum of squares, from the slope: forklaret kvadratsum ud fra hældningen
+regression sum of squares, from the covariance: forklaret kvadratsum ud fra kovariansen
+error sum of squares, from R²: residualkvadratsum ud fra R²
+error sum of squares, from the error variance: residualkvadratsum ud fra fejlvariansen
+standard deviation of y: standardafvigelse for y
+variance of y: varians for y
+covariance from the correlation (sample): kovarians ud fra korrelationen (stikprøve)
+correlation from the slope: korrelation ud fra hældningen
+R² from the correlation: R² ud fra korrelationen
+R² from the slope: R² ud fra hældningen
+variance of the error term: fejlleddets varians
+standard deviation of the error term: fejlleddets standardafvigelse
+variance of the slope, notation: hældningens varians
+standard error of the slope: hældningens standardfejl
+standard error of the intercept: skæringens standardfejl
+confidence interval for a coefficient: konfidensinterval for en koefficient
+test for a coefficient: test for en koefficient
+confidence interval for the expected value: konfidensinterval for den forventede værdi
+residual, with the coefficients: fejlled ud fra koefficienterne
+error term distribution: fejlleddets fordeling
+multiple regression model, capitals: multipel regressionsmodel, store bogstaver
+no multicollinearity: ingen multikollinearitet
+predicted value: forventet værdi
+quadratic term: kvadratisk led
+change in y: ændring i y
+change in x needed: nødvendig ændring i x
+interval for the change: interval for ændringen
+difference between two levels: forskel mellem to niveauer
+slope for a level (interaction): hældning for et niveau (interaktion)
+F-test for the whole model, MSR/MSE: F-test for hele modellen, MSR/MSE
+hypotheses, whole model: hypoteser, hele modellen
+hypotheses, subset of variables: hypoteser, delmængde af variable
+F-test for a subset, with SSE_R: F-test for en delmængde, med SSE_R
+critical value, t: kritisk værdi, t
+critical value, F: kritisk værdi, F
+critical value, F for a subset: kritisk værdi, F for en delmængde
+F equals t squared (simple regression): F er t i anden (simpel regression)
+durbin-watson hypotheses: durbin-watson, hypoteser
+durbin-watson d: durbin-watson d
+jarque-bera statistic: jarque-bera-teststørrelse
+jarque-bera with the numbers from JMP: jarque-bera med tal fra JMP
+jarque-bera, rejection: jarque-bera, forkast
+white's test statistic: whites test, teststørrelse
+white's test, rejection: whites test, forkast

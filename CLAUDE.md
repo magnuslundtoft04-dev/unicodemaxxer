@@ -237,6 +237,10 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   fractions inside fractions are never basic (`notBasic()`). In statistics
   two more rules: everything after the line `#! second semester` in
   `stats.txt` (Hanke & Wichern / Hair) and anything with `\lambda` start at mid.
+  The marker sits after multiple regression and the model checks (DW, Jarque-Bera,
+  White): they are on the 1st-semester formula sheet. Chi-square/ANOVA, the
+  forecasting chapters and logistic regression are treated as 2nd semester
+  because the sheet doesn't have them.
 - Every formula needs a Danish name in `src/data/bank/da.txt`. `npm test`
   fails if one is missing (or left over after a formula is removed).
 - Watch out for Word's build-up: a space after `)` is eaten, so
