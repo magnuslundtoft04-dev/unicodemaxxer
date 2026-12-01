@@ -13,6 +13,17 @@
   --ok-bg: #eaf6ec;
   --bad: #b3261e;
   /* levels: basic green, mid yellow, maxx red */
+  /* the race figures' clothes (the player's colour does the rest) */
+  --suit-tone: 58%; /* how much of the player's colour is left in the dark suit cloth */
+  --gear: #26282c;
+  --denim: #2f3d58;
+  --pants: #5d636d;
+  --trouser: #262b33;
+  --chalk: rgba(255, 255, 255, 0.55);
+  --collar: #ffffff;
+  --shoe: #111111;
+  --shoe-edge: #111111;
+  --case: #4a3020;
   --lv1: #16a34a;
   --lv2: #ca8a04;
   --lv3: #dc2626;
@@ -32,6 +43,16 @@
   --ok: #6fd08a;
   --ok-bg: #18301e;
   --bad: #ff8a80;
+  --suit-tone: 70%;
+  --gear: #2b2d31;
+  --denim: #56698c;
+  --pants: #8a919c;
+  --trouser: #4a5263;
+  --chalk: rgba(255, 255, 255, 0.45);
+  --collar: #f2f2f2;
+  --shoe: #0d0d0d;
+  --shoe-edge: #777777;
+  --case: #6b4a2e;
   --lv1: #22c55e;
   --lv2: #eab308;
   --lv3: #ef4444;
@@ -446,7 +467,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .ladder .grade-rung { stroke: var(--fg); stroke-width: 1.8; }
 .ladder .ground { stroke: var(--rule); stroke-width: 1.5; }
 /* the initial on the figure's back, like a sports shirt */
-.ladder .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 13px; fill: var(--bg); stroke: none; }
+.ladder .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 12px; fill: #fff; stroke: rgba(0, 0, 0, 0.3); stroke-width: 2px; paint-order: stroke; }
 .ladder .grade-label { font-family: var(--serif); font-size: 14px; fill: var(--muted); }
 .ladder .grade-label.here { font-weight: bold; font-size: 17px; }
 .ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 3.5px; }

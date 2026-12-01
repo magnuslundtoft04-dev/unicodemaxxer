@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
-import { COLORS, Ladders, Podium, type Climber } from '../components/Ladder'
+import { COLORS, LOOKS, Ladders, Podium, type Climber, type Look } from '../components/Ladder'
 import { climbPosition, formulaSequence, formulaWeight, hintDelay, ladderTotal, randomSeed, store, TOP, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
 import { levelOptions, subjectOptions, timeOptions } from './Practice'
@@ -32,16 +32,21 @@ interface Player {
   order: number // join order: decides the colour
   pos: number // place on the ladder, 0 (−3) … TOP (12)
   hops: number // solved formulas
+  look?: Look // what their figure wears
   gone?: boolean
 }
 
 // errors are kept as "how to say it", so they follow the language switch
 type Err = (t: Strings) => string
 
+/** How long the winner's moment on the ladder lasts before the podium. */
+const CELEBRATE_MS = 2400
+
 type End = { reason: 'top' | 'time'; winner: string }
 
 type Msg =
-  | { type: 'hello'; name: string }
+  | { type: 'hello'; name: string; look?: Look }
+  | { type: 'look'; look: Look } // a guest changed outfit (lobby only)
   | { type: 'full' }
   | { type: 'busy' }
   | { type: 'lobby'; players: Record<string, Player>; settings: Settings }
@@ -66,13 +71,18 @@ function newCode() {
   return String(Math.floor(Math.random() * 10000)).padStart(4, '0')
 }
 
-function fresh(name: string, order: number): Player {
-  return { name, order, pos: 0, hops: 0 }
+function fresh(name: string, order: number, look?: Look): Player {
+  return { name, order, pos: 0, hops: 0, look }
 }
+
+/** Anything that isn't one of the looks (old saved value, odd message) is the suit. */
+const okLook = (l: unknown): Look => (LOOKS.includes(l as Look) ? (l as Look) : 'suit')
 
 export function Race() {
   const t = useT()
   const [name, setName] = useState<string>(store.get('name', ''))
+  // what your figure wears; the suit unless you picked something else
+  const [look, setLook] = useState<Look>(() => okLook(store.get('look', 'suit')))
   const [joinCode, setJoinCode] = useState('')
   const [phase, setPhase] = useState<Phase>('menu')
   const [role, setRole] = useState<'host' | 'guest' | null>(null)
@@ -85,6 +95,9 @@ export function Race() {
   const [seed, setSeed] = useState(0)
   const [count, setCount] = useState(COUNTDOWN)
   const [end, setEnd] = useState<End | null>(null)
+  // when someone reaches 12, everyone first sees them make it on the ladder,
+  // then the podium
+  const [podiumShown, setPodiumShown] = useState(false)
 
   const room = useRef<Room<Msg> | null>(null)
   const playersRef = useRef(players)
@@ -178,7 +191,7 @@ export function Race() {
     setCode(c)
     setMyId(r.myId)
     myIdRef.current = r.myId
-    updatePlayers({ [r.myId]: fresh(name.trim(), 0) })
+    updatePlayers({ [r.myId]: fresh(name.trim(), 0, look) })
     go('lobby')
   }
 
@@ -195,12 +208,16 @@ export function Race() {
         return room.current?.sendTo(from, refuse)
       }
       const order = Math.max(...Object.values(playersRef.current).map((x) => x.order)) + 1
-      updatePlayers({ ...playersRef.current, [from]: fresh(msg.name.slice(0, 20), order) })
+      updatePlayers({ ...playersRef.current, [from]: fresh(msg.name.slice(0, 20), order, okLook(msg.look)) })
       broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
     } else if (!playersRef.current[from]) {
       delete lastSeen.current[from] // not in the room (refused, or already dropped)
     } else if (msg.type === 'progress') {
       moved(from, msg.pos, msg.hops)
+    } else if (msg.type === 'look') {
+      if (phaseRef.current !== 'lobby') return
+      updatePlayers({ ...playersRef.current, [from]: { ...playersRef.current[from], look: okLook(msg.look) } })
+      broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
     } else if (msg.type === 'bye') {
       dropGuest(from)
     }
@@ -239,7 +256,7 @@ export function Race() {
     setRole('guest')
     roleRef.current = 'guest'
     setCode(c)
-    r.send({ type: 'hello', name: name.trim() })
+    r.send({ type: 'hello', name: name.trim(), look })
     // no answer: there is no such room
     setTimeout(() => {
       if (room.current === r && phaseRef.current === 'connecting') {
@@ -328,7 +345,7 @@ export function Race() {
   function start() {
     const s = randomSeed()
     const reset: Record<string, Player> = {}
-    for (const [id, pl] of Object.entries(playersRef.current)) if (!pl.gone) reset[id] = fresh(pl.name, pl.order)
+    for (const [id, pl] of Object.entries(playersRef.current)) if (!pl.gone) reset[id] = fresh(pl.name, pl.order, pl.look)
     updatePlayers(reset)
     broadcast({ type: 'start', seed: s, settings, players: reset })
     startCountdown(s, settings)
@@ -336,11 +353,21 @@ export function Race() {
 
   function newGame() {
     const reset: Record<string, Player> = {}
-    for (const [id, pl] of Object.entries(playersRef.current)) if (!pl.gone) reset[id] = fresh(pl.name, pl.order)
+    for (const [id, pl] of Object.entries(playersRef.current)) if (!pl.gone) reset[id] = fresh(pl.name, pl.order, pl.look)
     updatePlayers(reset)
     setEnd(null)
     go('lobby')
     broadcast({ type: 'lobby', players: reset, settings })
+  }
+
+  /** Pick an outfit in the lobby: shown to everyone at once. */
+  function changeLook(l: Look) {
+    setLook(l)
+    store.set('look', l)
+    const me = playersRef.current[myIdRef.current]
+    if (me) updatePlayers({ ...playersRef.current, [myIdRef.current]: { ...me, look: l } })
+    if (role === 'host') broadcast({ type: 'lobby', players: playersRef.current, settings: settingsRef.current })
+    else room.current?.send({ type: 'look', look: l })
   }
 
   function changeSettings(s: Settings) {
@@ -398,12 +425,19 @@ export function Race() {
     return () => clearTimeout(t)
   }, [phase, count])
 
+  useEffect(() => {
+    if (phase !== 'podium' || !end) return setPodiumShown(false)
+    if (end.reason !== 'top') return setPodiumShown(true)
+    const t = setTimeout(() => setPodiumShown(true), CELEBRATE_MS)
+    return () => clearTimeout(t)
+  }, [phase, end])
+
   // ---- view -------------------------------------------------------------------
 
   const climbers: Climber[] = Object.entries(players)
     .sort((a, b) => a[1].order - b[1].order)
     // colours in join order; with 10 colours for 10 places, nobody in the room shares one
-    .map(([id, pl], i) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, color: COLORS[i % COLORS.length], me: id === myId, gone: pl.gone }))
+    .map(([id, pl], i) => ({ id, name: pl.name, pos: pl.pos, hops: pl.hops, look: pl.look, color: COLORS[i % COLORS.length], me: id === myId, gone: pl.gone }))
   const hostName = Object.values(players).find((pl) => pl.order === 0)?.name ?? t.theHost
 
   if (phase === 'menu' || phase === 'connecting') {
@@ -453,6 +487,11 @@ export function Race() {
         <h3>
           {t.inTheRoom} <span className="hint mono">{n}/{MAX_PLAYERS}</span>
         </h3>
+        <div className="settings-wrap">
+          <div className="settings">
+            <Pick label={t.outfit} options={LOOKS.map((l) => ({ value: l, label: t.looks[l] }))} value={look} onChange={changeLook} />
+          </div>
+        </div>
         <Ladders climbers={climbers} />
         <p>
           {role === 'host' && n >= 2 ? (
@@ -469,7 +508,7 @@ export function Race() {
     )
   }
 
-  if (phase === 'podium' && end) {
+  if (phase === 'podium' && end && podiumShown) {
     const ranked = [...climbers].sort((a, b) => (b.id === end.winner ? 1 : 0) - (a.id === end.winner ? 1 : 0) || b.pos - a.pos)
     const winner = ranked[0]
     return (
