@@ -40,7 +40,7 @@ const CLOSERS = ')]}⟩⌉⌋'
 const TRIGGERS = new Set(['+', '-', '−', '=', '<', '>', '|', ...CLOSERS])
 const OPEN = '([{⟨⌈⌊' + SO
 const CLOSE = CLOSERS + SC
-const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', ...CLOSERS])
+const STRUCT = new Set(['_', '^', '/', '¦', '▒', '√', '∛', '∜', '¯', ...CLOSERS])
 // a space right after these builds at once, with an empty box and the caret in it
 // (1/ → 1 over ⬚, x_ → x with ⬚ below, √ → √⬚), like Word
 const EAGER = new Set(['/', '_', '^', '√', '∛', '∜'])
@@ -52,7 +52,11 @@ const SPACED = new Set([
   '+', '-', '−', '=', '<', '>', '≤', '≥', '≠', '≈', '≡', '±', '∓', '∼', '∝',
   '→', '←', '⇒', '⇐', '⇔', '↔', '∈', '∉', '⊂', '⊆', '∪', '∩', '×', '⋅', '·', '∗', '*', '÷',
 ])
-const AUTOCORRECT: Record<string, string> = { '<=': '≤', '>=': '≥', '+-': '±', '-+': '∓', '->': '→' }
+// Word's operator autocorrect; a / before an operator negates it (/= is ≠)
+const AUTOCORRECT: Record<string, string> = {
+  '<=': '≤', '>=': '≥', '+-': '±', '-+': '∓', '->': '→',
+  '/=': '≠', '/<': '≮', '/>': '≯', '/≤': '≰', '/≥': '≱', '/∈': '∉', '/≈': '≉', '/≡': '≢', '/∼': '≁',
+}
 
 /** Start of the part Word would build: right after the innermost open bracket or box. */
 function regionStart(s: string, p: number): number {
@@ -132,7 +136,7 @@ function serializeOne(n: Node): string {
     case 'acc':
       // the letter under the accent is a box, like in Word (delete it and ⬚ is
       // left under the bar); BB: the accent is built (over its letter)
-      return box([n.base]) + n.acc + BB
+      return (n.base.t === 'group' && n.base.open === SO ? box(n.base.body) : box([n.base])) + n.acc + BB
     case 'sqrt':
       return n.op + box(n.body)
     case 'nary':

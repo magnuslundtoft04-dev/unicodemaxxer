@@ -12,6 +12,8 @@ const CHAR_NORMALIZE: Record<string, string> = {
   '-': '−', '*': '∗', 'ϵ': 'ε', 'ϕ': 'φ', '∣': '|', "'": '′',
   // multiplication is officially * here; \cdot (⋅), · and \times (×) count as the same
   '⋅': '∗', '·': '∗', '×': '∗',
+  // characters that look exactly like the Greek letter
+  '∆': 'Δ', 'µ': 'μ', 'Ω': 'Ω',
 }
 
 function ch(s: string) {
@@ -24,8 +26,11 @@ function seq(nodes: Node[] | undefined): string {
 
 function key(n: Node): string {
   switch (n.t) {
-    case 'mi':
     case 'mn':
+      // 0,25 is 0.25 (a Danish Word writes the decimal comma); and 1,1 stays
+      // the same as 1, 1 – a space is only looks
+      return ch(n.v.replace(/\.(?=[0-9])/g, ','))
+    case 'mi':
     case 'mo':
       return ch(n.v)
     case 'fn':

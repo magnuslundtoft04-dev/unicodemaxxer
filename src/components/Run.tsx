@@ -131,7 +131,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       el.setSelectionRange(selStart, selEnd, anchor > caret ? 'backward' : 'forward')
     }
     const f = fieldRef.current
-    setCaretAt(f && input && selStart === selEnd ? caretBox(f, caret, input.length) : null)
+    setCaretAt(f && input && selStart === selEnd ? caretBox(f, caret, input) : null)
     setSelRects(f && selStart !== selEnd ? selectionRects(f, selStart, selEnd) : [])
   }, [live, caret, anchor, input, selStart, selEnd])
 
@@ -168,7 +168,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   }
 
   function pointAt(e: { clientX: number; clientY: number }) {
-    return snapCaret(input, posFromPoint(fieldRef.current!, e.clientX, e.clientY, input.length))
+    return snapCaret(input, posFromPoint(fieldRef.current!, e.clientX, e.clientY, input))
   }
 
   function onMouseDown(e: React.MouseEvent) {

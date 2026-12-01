@@ -31,7 +31,7 @@ export type Node =
   | ({ t: 'lit'; v: string } & Src) // typed but not built up yet, e.g. the "/" in "1/n" before a space
 
 type Tok = (
-  | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime' | 'lit'; v: string }
+  | { k: 'id' | 'num' | 'fn' | 'op' | 'ord' | 'text' | 'unk' | 'open' | 'close' | 'nary' | 'sqrt' | 'acc' | 'prime' | 'lit' | 'over'; v: string }
   | { k: 'sub' | 'sup' | 'atop' | 'of' | 'sp' }
   | { k: 'frac'; built: boolean }
   | { k: 'uscript'; slot: 'sub' | 'sup'; v: string } // x² or x₁ typed directly
@@ -75,13 +75,13 @@ const SUBS: Record<string, string> = {
 }
 
 // Characters that only mean something once Word builds the formula up.
-const BUILD_CHARS = new Set(['_', '^', '/', '¦', '▒', ...ROOTS, ...NARY])
+const BUILD_CHARS = new Set(['_', '^', '/', '¦', '▒', '¯', ...ROOTS, ...NARY])
 
 /** Is the structure character at s[i] built up (followed by its box)? */
 export function isBuilt(s: string, i: number): boolean {
   const ch = s[i]
   if (ch === '/' || ch === '¦') return s[i - 1] === SC && s[i + 1] === SO
-  if (ch === '_' || ch === '^' || ROOTS.has(ch)) return s[i + 1] === SO
+  if (ch === '_' || ch === '^' || ch === '¯' || ROOTS.has(ch)) return s[i + 1] === SO
   if (NARY.has(ch)) return (s[i + 1] === '_' || s[i + 1] === '^') && s[i + 2] === SO
   // an accent (x\bar) is built once Word has put it over its letter: marked by BB
   if (isCombining(ch)) return s[i + 1] === BB
@@ -111,6 +111,7 @@ function tokenize(s: string, literal = false): Tok[] {
     if (CLOSE.has(ch)) { one({ k: 'close', v: ch }); continue }
     if (NARY.has(ch)) { one({ k: 'nary', v: ch }); continue }
     if (ROOTS.has(ch)) { one({ k: 'sqrt', v: ch }); continue }
+    if (ch === '¯') { one({ k: 'over', v: ch }); continue } // \overline: a bar over what follows
     // x\bar + one space: the bar is there but not yet over the x (like Word) –
     // the second space (or an operator, a bracket, Enter) puts it over
     if (literal && isCombining(ch) && !isBuilt(s, i)) { one({ k: 'lit', v: ch }); continue }
@@ -272,6 +273,17 @@ class Parser {
         }
         return node
       }
+      case 'over': {
+        // ¯x, ¯(x+y): the same as x̄, (x+y)̄ – a bar over it
+        this.next()
+        const t = this.peek()
+        let base: Node = { t: 'ph' }
+        if (t && t.k === 'open') {
+          const body = dropParens(this.parseGroup())
+          base = body.length === 1 ? body[0] : { t: 'group', open: SO, close: SC, body }
+        } else if (t && startsElement(t)) base = this.parseElement()
+        return { t: 'acc', base, acc: '̅', a: tok.a, b: tok.b }
+      }
       case 'sqrt': {
         this.next()
         const t = this.peek()
@@ -319,6 +331,11 @@ class Parser {
     const t = this.peek()
     if (!t) return [{ t: 'ph' }]
     if (t.k === 'open') return dropParens(this.parseGroup())
+    if (t.k === 'prime') {
+      // f^' is f′
+      this.next()
+      return [{ t: 'mo', v: t.v, a: t.a, b: t.b }]
+    }
     const out: Node[] = []
     if (t.k === 'op') {
       this.next()
