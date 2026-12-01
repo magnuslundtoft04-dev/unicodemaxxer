@@ -37,7 +37,11 @@ messages in English.
 - Race messages go through a free public MQTT broker over a secure websocket
   (`src/lib/room.ts`, broker list with fallbacks). No backend of our own.
 - Hosted on GitHub Pages, deployed automatically on every push to `main`
-  (`.github/workflows/deploy.yml`).
+  (`.github/workflows/deploy.yml`). The site lives at **unicodemaxxer.com**
+  (`public/CNAME`; DNS A/AAAA records for the apex and a CNAME for `www` point
+  at GitHub Pages; the domain is also set under Settings → Pages). It still
+  answers on magnuslundtoft04-dev.github.io/unicodemaxxer until the domain is
+  connected – asset paths are relative (`base: './'`), so both work.
 
 ```
 npm install
