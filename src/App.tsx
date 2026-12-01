@@ -18,7 +18,8 @@ type PageId = keyof typeof PAGES
 
 function pageFromHash(): PageId {
   const h = location.hash.slice(1)
-  return h in PAGES ? (h as PageId) : 'practice'
+  // own keys only: #toString or #constructor must not count as a page
+  return Object.prototype.hasOwnProperty.call(PAGES, h) ? (h as PageId) : 'practice'
 }
 
 // Danish unless you picked English with the flag. Only a click on a flag is

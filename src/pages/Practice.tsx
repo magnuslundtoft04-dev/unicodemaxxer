@@ -3,7 +3,7 @@ import { LEVELS, SUBJECTS, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
 import { useT, type Strings } from '../lib/i18n'
-import { bestKey, formulaSequence, randomSeed, saveBest, store, TIMES, validTime, type RunResult } from '../lib/util'
+import { bestKey, formulaSequence, randomSeed, saveBest, store, TIMES, validLevel, validSubject, validTime, type RunResult } from '../lib/util'
 
 // The three settings, shared by practice and the race lobby.
 export const subjectOptions = (t: Strings) => SUBJECTS.map((s) => ({ value: s, label: t.subjectShort[s] }))
@@ -17,9 +17,9 @@ export const timeOptions = (t: Strings, untimed: string) => [
 
 export function Practice() {
   const t = useT()
-  const [subject, setSubject] = useState<Subject>(store.get('subject', 'stats'))
-  const [level, setLevel] = useState<Level>(store.get('level', 1))
-  const [duration, setDuration] = useState<number>(validTime(store.get('duration', 60)))
+  const [subject, setSubject] = useState<Subject>(() => validSubject(store.get('subject', 'stats')))
+  const [level, setLevel] = useState<Level>(() => validLevel(store.get('level', 1)))
+  const [duration, setDuration] = useState<number>(() => validTime(store.get('duration', 60)))
   const [seed, setSeed] = useState(randomSeed)
   const [result, setResult] = useState<{ r: RunResult; best: boolean } | null>(null)
 
