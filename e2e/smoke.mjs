@@ -33,6 +33,7 @@ try {
   for (const lang of ['da', 'en']) {
     const ctx = await browser.newContext()
     // Cloudflare's beacon would send test traffic from this origin, so stub it out
+    await ctx.route('https://gc.zgo.at/count.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
     await ctx.route('https://static.cloudflareinsights.com/beacon.min.js', (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
     await ctx.addInitScript((l) => localStorage.setItem('umx:language', JSON.stringify(l)), lang)
     const page = await ctx.newPage()
