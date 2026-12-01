@@ -110,7 +110,7 @@ function cleanSettings(v: unknown): Settings | null {
   return { subject: validSubject(st.subject), level: validLevel(st.level), duration: validTime(st.duration) }
 }
 
-function cleanMsg(raw: unknown): Msg | null {
+export function cleanMsg(raw: unknown): Msg | null {
   if (!raw || typeof raw !== 'object') return null
   const m = raw as Record<string, unknown>
   switch (m.type) {
@@ -241,10 +241,9 @@ export function Race() {
     if (!name.trim()) return setError((t) => t.errName)
     setError(null)
     go('connecting')
-    const c = newCode()
     let r: Room<Msg>
     try {
-      r = await (await loadRoom()).host<Msg>(c, (from, raw) => { const m = cleanMsg(raw); if (m && typeof from === 'string') onGuest(from.slice(0, 40), m) })
+      r = await (await loadRoom()).host<Msg>(newCode, (from, raw) => { const m = cleanMsg(raw); if (m && typeof from === 'string') onGuest(from.slice(0, 40), m) })
     } catch {
       setError((t) => t.errServer)
       return go('menu')
@@ -253,7 +252,7 @@ export function Race() {
     room.current = r
     setRole('host')
     roleRef.current = 'host'
-    setCode(c)
+    setCode(r.code)
     setMyId(r.myId)
     myIdRef.current = r.myId
     updatePlayers({ [r.myId]: fresh(name.trim(), 0, 'suit') })

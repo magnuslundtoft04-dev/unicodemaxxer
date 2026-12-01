@@ -24,6 +24,8 @@ export const BROKERS = [
 
 const ROOT = 'unicodemaxxer/v1/'
 const CONNECT_TIMEOUT = 6000
+// a running room's host sends something every second (BEAT in Race.tsx)
+const PROBE = 1300
 
 function topic(code: string, ...rest: string[]) {
   return ROOT + [code, ...rest].join('/')
@@ -74,20 +76,40 @@ export class Room<M> {
     this.myId = myId
   }
 
-  /** Host a room. `onMessage` gets every guest message with the guest's id. */
-  static async host<M>(code: string, onMessage: (from: string, msg: M) => void): Promise<Room<M>> {
-    const myId = newId()
-    const client = await connect({ topic: topic(code, 'all'), payload: JSON.stringify({ msg: { type: 'closed' } }) })
-    const room = new Room<M>(client, code, myId)
-    client.on('message', (t, buf) => {
-      if (room.closed || t !== topic(code, 'host')) return
-      try {
-        const { from, msg } = JSON.parse(buf.toString())
-        if (typeof from === 'string' && msg) onMessage(from, msg as M)
-      } catch { /* not ours */ }
-    })
-    await subscribe(client, topic(code, 'host'))
-    return room
+  /**
+   * Host a room. `pick` gives a room code; if a room with that code is already
+   * running (its host talks every second), another code is picked, so two
+   * rooms never share one. `onMessage` gets every guest message with the
+   * guest's id.
+   */
+  static async host<M>(pick: () => string, onMessage: (from: string, msg: M) => void): Promise<Room<M>> {
+    for (let tries = 0; ; tries++) {
+      const code = pick()
+      const myId = newId()
+      const client = await connect({ topic: topic(code, 'all'), payload: JSON.stringify({ msg: { type: 'closed' } }) })
+      // listen for a moment: is someone already hosting this code?
+      let taken = false
+      const sniff = (t: string) => { if (t === topic(code, 'all')) taken = true }
+      client.on('message', sniff)
+      await subscribe(client, topic(code, 'all'))
+      await new Promise((r) => setTimeout(r, PROBE))
+      client.off('message', sniff)
+      client.unsubscribe(topic(code, 'all'))
+      if (taken && tries < 5) {
+        client.end(true)
+        continue
+      }
+      const room = new Room<M>(client, code, myId)
+      client.on('message', (t, buf) => {
+        if (room.closed || t !== topic(code, 'host')) return
+        try {
+          const { from, msg } = JSON.parse(buf.toString())
+          if (typeof from === 'string' && msg) onMessage(from, msg as M)
+        } catch { /* not ours */ }
+      })
+      await subscribe(client, topic(code, 'host'))
+      return room
+    }
   }
 
   /** Join a room as a guest. `onMessage` gets the host's messages. */

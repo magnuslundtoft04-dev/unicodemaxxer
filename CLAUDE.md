@@ -52,6 +52,8 @@ npm install
 npm run dev      # local dev server
 npm test         # parser + formula bank tests – must pass before pushing
 npm run build    # type-check + production build
+npm run e2e      # browser smoke test on dist/ (every page, both languages,
+                 # three formulas typed) – CI runs it before every deploy
 ```
 
 ## Map
@@ -178,6 +180,9 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
 - Heartbeat every second both ways: a guest who goes quiet for 6 s is greyed
   out ("left") and doesn't block anything; guests are told if the host goes.
   Nobody can join a full room (10) or a race that's already running.
+- Many rooms run at once (one set of topics per code). Making a room listens
+  1.3 s on the code first; if a host is already talking there, another code
+  is picked (`Room.host` in `room.ts`), so two rooms never share a code.
 - Rooms are public topics on a public broker: only names and ladder places
   are sent. Anyone can publish to a room, so every incoming message goes
   through `cleanMsg()` in `Race.tsx` (types checked, numbers clamped, names cut
