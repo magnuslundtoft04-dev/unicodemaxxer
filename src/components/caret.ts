@@ -4,7 +4,7 @@
 // caret position in the text to a spot on screen, and from a click back to a
 // caret position.
 
-import { objectSpans, type Span } from '../umath/word'
+import { focusBox, objectSpans, type Span } from '../umath/word'
 
 export interface CaretBox {
   left: number
@@ -153,14 +153,42 @@ export interface SelRect {
   top: number
   width: number
   height: number
+  /**
+   * What Word shows: `text` a selection, `obj` a whole built object selected
+   * (Backspace after it, Delete before it), `focus` the box the caret is in,
+   * `empty` the empty box the caret is in.
+   */
+  kind: 'text' | 'obj' | 'focus' | 'empty'
 }
 
-/** Boxes to shade for a selection from text position `from` to `to`. */
-export function selectionRects(field: Element, from: number, to: number): SelRect[] {
+/** Boxes to shade for a selection from text position `from` to `to` (or, with no selection, the box the caret is in). */
+export function selectionRects(field: Element, from: number, to: number, text: string): SelRect[] {
   const math = field.querySelector('math')
   if (!math) return []
   const f = field.getBoundingClientRect()
-  return symbols(math)
-    .filter((s) => s.a >= from && s.b <= to && s.r.width > 0)
-    .map((s) => ({ left: s.r.left - f.left, top: s.r.top - f.top, width: s.r.width, height: s.r.height }))
+  const syms = symbols(math)
+  const rel = (r: DOMRect, kind: SelRect['kind'], pad = 0): SelRect => ({
+    left: r.left - f.left - pad,
+    top: r.top - f.top - pad,
+    width: r.width + 2 * pad,
+    height: r.height + 2 * pad,
+    kind,
+  })
+  if (from === to) {
+    const fb = focusBox(text, from)
+    if (!fb) return []
+    const inBox = syms.filter((s) => s.a >= fb[0] && s.b <= fb[1] && s.r.width > 0)
+    const empty = inBox.length === 1 && inBox[0].a === inBox[0].b
+    if (!inBox.length) return []
+    const l = Math.min(...inBox.map((x) => x.r.left))
+    const t = Math.min(...inBox.map((x) => x.r.top))
+    const r = Math.max(...inBox.map((x) => x.r.right))
+    const b = Math.max(...inBox.map((x) => x.r.bottom))
+    return [rel(new DOMRect(l, t, r - l, b - t), empty ? 'empty' : 'focus', 1)]
+  }
+  // exactly one built object: Word shows the object itself as selected
+  const obj = objectSpans(text).find((o) => o.a === from && o.b === to)
+  const objRect = obj && objectRect(obj, syms, text)
+  if (objRect) return [rel(objRect.all, 'obj', 2)]
+  return syms.filter((s) => s.a >= from && s.b <= to && s.r.width > 0).map((s) => rel(s.r, 'text'))
 }

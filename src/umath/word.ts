@@ -207,7 +207,9 @@ export function typeChar(e: Edit, ch: string): Edit {
     if (FN_BEFORE.test(s.slice(0, p))) return insert({ s, p }, ' ')
     const built = buildUp({ s, p })
     if (built) return built // the space is eaten
-    if (EAGER.has(s[p - 1]) && !isBuilt(s, p - 1)) {
+    // an accent with no letter before it (\bar + two spaces) builds too, with
+    // an empty box under it, like Word
+    if ((EAGER.has(s[p - 1]) || isCombining(s[p - 1] ?? '')) && !isBuilt(s, p - 1)) {
       const eager = buildUp({ s, p }, true)
       if (eager) return eager
     }
@@ -316,6 +318,17 @@ function matchingClose(s: string, k: number): number {
     else if (s[i] === SC && --depth === 0) return i
   }
   return s.length
+}
+
+/** The innermost box the caret is in, as [start, end] of its content – Word shades it lightly. */
+export function focusBox(s: string, p: number): [number, number] | null {
+  let best: [number, number] | null = null
+  for (let o = 0; o < p && o < s.length; o++) {
+    if (s[o] !== SO) continue
+    const c = matchingClose(s, o)
+    if (p <= c && (!best || o + 1 > best[0])) best = [o + 1, c]
+  }
+  return best
 }
 
 function matchingOpen(s: string, k: number): number {
