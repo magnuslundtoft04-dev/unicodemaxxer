@@ -60,13 +60,15 @@ function useGlide(target: number) {
     let last = performance.now()
     const W = 15 // spring stiffness: settles in about a quarter of a second
     const VMAX = 5 // grades a second at most
+    const VMAX_DOWN = 1.2
     const step = (now: number) => {
       const dt = Math.min(0.04, (now - last) / 1000)
       last = now
       const d = target - x.current
       // critically damped: speeds up smoothly, slows down without overshooting
       vel.current += (W * W * d - 2 * W * vel.current) * dt
-      vel.current = Math.max(-VMAX, Math.min(VMAX, vel.current))
+      // going down (a skipped formula) is a short slide, not a fall
+      vel.current = Math.max(-VMAX_DOWN, Math.min(VMAX, vel.current))
       const nx = x.current + vel.current * dt
       const done = Math.abs(d) < 1e-4 || (d > 0 ? nx >= target : nx <= target)
       x.current = done ? target : nx
