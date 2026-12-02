@@ -57,7 +57,7 @@ export const CHEATSHEET: CheatRow[] = [
   // accents and primes
   r('x\\bar', /\\bar/, 'two spaces after: the bar goes up, then over the x', 'to mellemrum efter: stregen kommer op og så over x'),
   r('\\beta\\hat', /\\hat/, 'estimate – two spaces after, like \\bar', 'estimat – to mellemrum efter, som \\bar'),
-  r('\\beta\\hat_1', /\\hat_/, 'accent, then subscript', 'accent, derefter indeks'),
+  r('\\beta\\hat_1', /\\hat_/, 'accent, then subscript (\\beta_1\\hat gives the same)', 'accent, derefter indeks (\\beta_1\\hat giver det samme)'),
   r('\\sigma_(x\\bar)', /_\([^)]*\\bar/, 'accent inside a subscript', 'accent i et indeks'),
   r('x^*', /\^\*/, 'optimum, steady state', 'optimum, steady state'),
   r("f'(x)", /'/, 'derivative', 'afledt'),

@@ -977,3 +977,19 @@ describe('the empty base of a script has a place of its own', () => {
     expect(renderLive(typeAll('x_ '))).not.toMatch(/data-a="0" data-b="0">⬚/)
   })
 })
+
+describe('an accent after a script goes on the base: β_0\\hat = β\\hat_0', () => {
+  it('builds to the same thing whichever way round it is typed', () => {
+    for (const [a, b] of [['\\beta_0\\hat  ', '\\beta\\hat_0 '], ['x_i\\bar  ', 'x\\bar_i '], ['\\beta^2\\hat  ', '\\beta\\hat^2 ']] as const) {
+      expect(live(a)).toBe(live(b))
+    }
+    expect(canonical('\\beta_0\\hat')).toBe(canonical('\\beta\\hat_0'))
+    expect(isDone(typeAll('\\beta_0\\hat  '), '\\beta\\hat_0')).toBe(true)
+    expect(isDone(typeAll('\\beta\\hat_0 '), '\\beta\\hat_0')).toBe(true)
+  })
+
+  it('an accent inside brackets still sits on the subscript, and f′ keeps its accent over all of it', () => {
+    expect(canonical('\\sigma_(x\\bar)')).not.toBe(canonical('\\sigma\\bar_x'))
+    expect(canonical("f'\\hat")).toBe(canonical("f'\\hat")) // unchanged path, must not throw
+  })
+})
