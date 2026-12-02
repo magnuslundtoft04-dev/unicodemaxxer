@@ -222,7 +222,11 @@ class Parser {
       if (!tok) break
       if (tok.k === 'acc') {
         this.next()
-        base = { t: 'acc', base: accentBase(base), acc: tok.v, a: tok.a, b: tok.b }
+        if (base.t === 'script' && !(base.sup?.every(isPrime) && !base.sub)) {
+          // β_0\hat: the accent goes on the base (β̂₀), the same as \beta\hat_0 –
+          // not on the subscript. (f′ is a base with a prime: the accent stays over all of it.)
+          base = { ...base, base: { t: 'acc', base: accentBase(base.base), acc: tok.v, a: tok.a, b: tok.b } }
+        } else base = { t: 'acc', base: accentBase(base), acc: tok.v, a: tok.a, b: tok.b }
         continue
       }
       if (tok.k === 'prime') {
@@ -349,10 +353,7 @@ class Parser {
         this.next()
         const at = { a: n.a, b: n.b }
         let atom: Node = n.k === 'num' ? { t: 'mn', v: n.v, ...at } : n.k === 'fn' ? { t: 'fn', v: n.v, ...at } : { t: 'mi', v: n.v, ...at }
-        while (this.peek()?.k === 'acc') {
-          const acc = this.next() as { v: string } & Src
-          atom = { t: 'acc', base: atom, acc: acc.v, a: acc.a, b: acc.b }
-        }
+        // (an accent after a script letter is not taken here: it goes on the base, see parseElement)
         // Word: a prime right after a script letter belongs to it (Y_t' is Y with subscript t′)
         while (this.peek()?.k === 'prime') {
           const pr = this.next() as { v: string } & Src
