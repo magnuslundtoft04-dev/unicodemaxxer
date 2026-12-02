@@ -69,7 +69,10 @@ export function caretBox(field: Element, pos: number, text: string): CaretBox | 
   }
   const objAfter = after && objectRect(after.o, syms, text)
   if (objAfter) return at(objAfter.all.right, objAfter.side)
-  const objBefore = before && objectRect(before.o, syms, text)
+  // a script with an empty base (_⟦⟧): the start of the object IS the empty base
+  // box, so there the caret belongs in the middle of that ⬚, not in front of it
+  const emptyBase = !!before && before.o.boxes[0]?.[0] === before.o.a && before.o.boxes[0][1] === before.o.a
+  const objBefore = !emptyBase && before && objectRect(before.o, syms, text)
   if (objBefore) return at(objBefore.all.left, objBefore.side)
 
   if (pos >= text.length) {
@@ -176,7 +179,12 @@ export function selectionRects(field: Element, from: number, to: number, text: s
   })
   if (from === to) {
     const fb = focusBox(text, from)
-    if (!fb) return []
+    if (!fb) {
+      // the empty base of a script has no box markers: shade its ⬚ like any empty box
+      const emptyBase = objectSpans(text).some((o) => o.a === from && o.boxes[0]?.[0] === o.a && o.boxes[0][1] === o.a)
+      const ph = emptyBase && syms.find((s) => s.a === from && s.b === from && s.r.width > 0)
+      return ph ? [rel(ph.r, 'empty', 1)] : []
+    }
     const inBox = syms.filter((s) => s.a >= fb[0] && s.b <= fb[1] && s.r.width > 0)
     const empty = inBox.length === 1 && inBox[0].a === inBox[0].b
     if (!inBox.length) return []
