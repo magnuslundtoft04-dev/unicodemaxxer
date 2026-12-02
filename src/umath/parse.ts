@@ -295,8 +295,9 @@ class Parser {
         return { t: 'sqrt', op: tok.v, body: [{ t: 'ph' }], a: tok.a, b: tok.b }
       }
       default:
-        // sub/sup/acc/prime without a base
-        return { t: 'ph' }
+        // _ or ^ without a base: the empty base box sits where the _ / ^ is typed
+        // (so the caret and the shading can find it); acc/prime without a base: nowhere
+        return tok.k === 'sub' || tok.k === 'sup' ? { t: 'ph', a: tok.a, b: tok.a } : { t: 'ph' }
     }
   }
 

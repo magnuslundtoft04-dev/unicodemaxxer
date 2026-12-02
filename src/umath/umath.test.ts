@@ -965,3 +965,15 @@ describe('Word parity: the empty operand after a n-ary operator', () => {
     expect(renderLive(typeAll('\\sum _(i=1)^n x_i '))).not.toContain('class="ph"')
   })
 })
+
+describe('the empty base of a script has a place of its own', () => {
+  it('draws the ⬚ of _ and ^ without a base with its text position, so the caret can sit in it', () => {
+    for (const typed of ['_ ', '^ ']) {
+      const html = renderLive(typeAll(typed))
+      expect(html).toMatch(/<mi class="ph" data-a="0" data-b="0">/) // the base, at the start of the object
+      expect(html).toMatch(/<mi class="ph" data-a="2" data-b="2">/) // the sub/superscript box
+    }
+    // a base that is there keeps working
+    expect(renderLive(typeAll('x_ '))).not.toMatch(/data-a="0" data-b="0">⬚/)
+  })
+})
