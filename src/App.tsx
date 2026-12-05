@@ -18,7 +18,8 @@ const PAGES = {
 type PageId = keyof typeof PAGES
 
 function pageFromHash(): PageId {
-  const h = location.hash.slice(1)
+  // #practice/makro: the part after the slash picks the subject (see Practice)
+  const h = location.hash.slice(1).split('/')[0]
   // own keys only: #toString or #constructor must not count as a page
   if (Object.prototype.hasOwnProperty.call(PAGES, h)) return h as PageId
   // /saadan-skriver-du/ (the address search engines know the help page by, see vite.config.ts)
