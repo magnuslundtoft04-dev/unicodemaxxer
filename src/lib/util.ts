@@ -24,6 +24,20 @@ export function validLevel(l: unknown): Level {
   return LEVELS.includes(l as Level) ? (l as Level) : 1
 }
 
+/**
+ * A subject named in the address, for links like unicodemaxxer.com/#practice/makro
+ * (Danish or English, either form). Null if the address names none.
+ */
+export function subjectFromHash(hash: string): Subject | null {
+  const word = decodeURIComponent(hash.replace(/^#/, '').split('/')[1] ?? '').toLowerCase()
+  const names: Record<string, Subject> = {
+    stat: 'stats', stats: 'stats', statistik: 'stats', statistics: 'stats',
+    mikro: 'micro', micro: 'micro', mikroøkonomi: 'micro', microeconomics: 'micro',
+    makro: 'macro', macro: 'macro', makroøkonomi: 'macro', macroeconomics: 'macro',
+  }
+  return Object.prototype.hasOwnProperty.call(names, word) ? names[word] : null
+}
+
 /** A long shuffled run of formulas for one subject + level. */
 export function formulaSequence(subject: Subject, level: Level, seed: number, length = 150): Formula[] {
   const pool = FORMULAS.filter((f) => f.subject === subject && f.level === level)

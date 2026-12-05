@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { climbPosition, formulaNotations, formulaSequence, gradeAt, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
+import { climbPosition, formulaNotations, formulaSequence, subjectFromHash, gradeAt, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
 import { FORMULAS } from '../data/formulas'
 
 describe('race ladder', () => {
@@ -62,5 +62,21 @@ describe('notations per minute (result screen)', () => {
   })
   it('counts every bank formula as at least two notations', () => {
     for (const f of FORMULAS) expect(formulaNotations(f)).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('a subject in the address (#practice/makro)', () => {
+  it('reads Danish and English names', () => {
+    expect(subjectFromHash('#practice/makro')).toBe('macro')
+    expect(subjectFromHash('#practice/Macro')).toBe('macro')
+    expect(subjectFromHash('#practice/mikro')).toBe('micro')
+    expect(subjectFromHash('#practice/stat')).toBe('stats')
+    expect(subjectFromHash('#practice/makro%C3%B8konomi')).toBe('macro')
+  })
+  it('ignores anything else', () => {
+    expect(subjectFromHash('#practice')).toBeNull()
+    expect(subjectFromHash('#practice/kemi')).toBeNull()
+    expect(subjectFromHash('#practice/toString')).toBeNull()
+    expect(subjectFromHash('')).toBeNull()
   })
 })
