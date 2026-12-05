@@ -15,9 +15,9 @@ unemployment rate: u=U/L=U/(N+U)
 
 # --- goods market ---
 consumption function: C=c_0+c_1 Y_D
-disposable income: Y_D\equiv Y-T\bar
-saving: S=-c_0+(1-c_1)(Y-T\bar)
-equilibrium output: Y=1/(1-c_1) [c_0+I\bar+G\bar-c_1 T\bar]
+disposable income: Y_D\equiv Y-T
+saving: S=-c_0+(1-c_1)(Y-T)
+equilibrium output: Y=1/(1-c_1) [c_0+I\bar+G\bar-c_1 T]
 the multiplier: m=1/(1-c_1)
 multiplier with a proportional tax: m=1/(1-c_1 (1-t))
 
@@ -25,7 +25,7 @@ multiplier with a proportional tax: m=1/(1-c_1 (1-t))
 bond price: $P_B=$100/(1+i)
 interest rate from the bond price: i=($100-$P_B)/$P_B
 investment function: I=b_0+b_1 Y-b_2 i
-IS curve, linear: Y=c_0+c_1 (Y-T\bar)+b_0+b_1 Y-b_2 i+G\bar
+IS curve, linear: Y=c_0+c_1 (Y-T)+b_0+b_1 Y-b_2 i+G\bar
 LM curve: i=i\bar
 real interest rate, exact: 1+r_t=(1+i_t) P_t/P_(t+1)^e
 real interest rate via inflation: 1+r_t=(1+i_t)/(1+\pi_(t+1)^e)
@@ -83,14 +83,14 @@ exchange rate from interest parity: E_t=(1+i_t)/(1+i_t^*) E_(t+1)^e
 demand for domestic goods: Z=C+I+G\bar-IM/\varepsilon+X
 net exports: NX\equiv X-IM/\varepsilon
 exports: X=X(Y^*,\varepsilon)
-goods market, open economy: Y=C(Y-T\bar)+I(Y,r)+G\bar+NX(Y,Y^*,\varepsilon)
+goods market, open economy: Y=C(Y-T)+I(Y,r)+G\bar+NX(Y,Y^*,\varepsilon)
 open-economy multiplier: m=1/(1-c_1-d_1+m_1)
-IS curve with interest parity: Y=C(Y-T\bar)+I(Y,r)+G\bar+NX(Y,Y^*,(1+i)/(1+i^*) E\bar^e)
+IS curve with interest parity: Y=C(Y-T)+I(Y,r)+G\bar+NX(Y,Y^*,(1+i)/(1+i^*) E\bar^e)
 
 # --- fiscal and monetary policy ---
-government budget constraint: B_t=(1+r)B_(t-1)+G\bar_t-T\bar_t
-change in debt: B_t-B_(t-1)=rB_(t-1)+G\bar_t-T\bar_t
-debt ratio: B_t/Y_t=(1+r-g) B_(t-1)/Y_(t-1)+(G\bar_t-T\bar_t)/Y_t
-change in the debt ratio: B_t/Y_t-B_(t-1)/Y_(t-1)=(r-g) B_(t-1)/Y_(t-1)+(G\bar_t-T\bar_t)/Y_t
+government budget constraint: B_t=(1+r)B_(t-1)+G\bar_t-T_t
+change in debt: B_t-B_(t-1)=rB_(t-1)+G\bar_t-T_t
+debt ratio: B_t/Y_t=(1+r-g) B_(t-1)/Y_(t-1)+(G\bar_t-T_t)/Y_t
+change in the debt ratio: B_t/Y_t-B_(t-1)/Y_(t-1)=(r-g) B_(t-1)/Y_(t-1)+(G\bar_t-T_t)/Y_t
 taylor rule: i_t=i\bar+a(\pi_t-\pi\bar)-b(u_t-u_n)
 neutral nominal rate: i\bar=r_n+\pi\bar
