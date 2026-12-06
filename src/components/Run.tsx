@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
 import { isDone, partialMatch, renderLive, renderWord } from '../umath/compare'
 import { applyInput, backspace, buildAll, deleteForward, extendSelection, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
-import { formatTime, formulaNotations, formulaPoints, type RunResult } from '../lib/util'
+import { formatTime, formulaNotations, formulaPoints, type RunResult, HINT_STUCK } from '../lib/util'
 import { hardestPart } from '../lib/hint'
 import { formulaName, useLang, useT } from '../lib/i18n'
 import { MathView } from './MathView'
@@ -63,6 +63,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const future = useRef<Snap[]>([])
   const lastWasTyping = useRef(false)
   const [shownAt, setShownAt] = useState(Date.now()) // when the current formula came up
+  const [movedAt, setMovedAt] = useState(Date.now()) // last time you got further in it (for the hint)
+  const bestPart = useRef(0) // the furthest you've been in the current formula, 0…1
 
   const formula = formulas[idx % formulas.length]
   const target = useMemo(() => renderWord(formula.src), [formula])
@@ -226,6 +228,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     setPeeked(false)
     setShowAnswer(false)
     setShownAt(Date.now())
+    setMovedAt(Date.now())
+    bestPart.current = 0
     onPartial?.(0, formulas[(idx + 1) % formulas.length])
     if (skip) {
       onSkip?.(formula)
@@ -257,7 +261,12 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     setInput(value)
     select(p, p)
     const solved = isDone(value, formula.src)
-    onPartial?.(solved ? 1 : partialMatch(value, formula.src), formula)
+    const part = solved ? 1 : partialMatch(value, formula.src)
+    if (part > bestPart.current) {
+      bestPart.current = part
+      setMovedAt(Date.now())
+    }
+    onPartial?.(part, formula)
     if (solved) {
       if (!peeked) onSolved?.(formula)
       const r = {
@@ -353,7 +362,9 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     inputRef.current?.focus()
   }
 
-  const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter(formula) * 1000
+  // the hint is for being stuck, not for being slow: enough time on the formula
+  // AND no step forward for HINT_STUCK seconds
+  const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter(formula) * 1000 && now - movedAt > HINT_STUCK * 1000
 
   return (
     <div className="run">
