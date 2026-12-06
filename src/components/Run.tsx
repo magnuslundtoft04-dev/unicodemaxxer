@@ -30,12 +30,14 @@ interface Props {
   showPoints?: boolean // practice scores points; the race scores grades
   untimedLabel?: string // without a clock: what to call it (default flow-state); a race shows the time spent too
   allowStop?: boolean // without a clock, Esc / stop ends the round (not in a race: first to 12 ends it)
+  onStart?: () => void // the clock started (first key, or at once in a race)
+  onSkip?: (f: Formula) => void // a formula was skipped
 }
 
 /** The answer field takes at most this many characters (the longest formula is ~110). */
 const MAX_INPUT = 400
 
-export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true }: Props) {
+export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true, onStart, onSkip }: Props) {
   const t = useT()
   const lang = useLang()
   const [idx, setIdx] = useState(0)
@@ -226,6 +228,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     setShownAt(Date.now())
     onPartial?.(0, formulas[(idx + 1) % formulas.length])
     if (skip) {
+      onSkip?.(formula)
       const r = { ...result, skipped: result.skipped + 1 }
       setResult(r)
       onProgress?.(r)
@@ -247,7 +250,10 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
   function change(value: string, p: number) {
     if (flash || done.current) return
-    if (!startedAt && value) setStartedAt(Date.now())
+    if (!startedAt && value) {
+      setStartedAt(Date.now())
+      onStart?.()
+    }
     setInput(value)
     select(p, p)
     const solved = isDone(value, formula.src)

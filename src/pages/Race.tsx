@@ -8,6 +8,7 @@
 // first to reach 12 wins and the race stops for everyone; otherwise the
 // highest on the ladder when time runs out wins.
 
+import { track, trackReturn, trackSkip } from '../lib/track'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
@@ -256,6 +257,7 @@ export function Race() {
     setMyId(r.myId)
     myIdRef.current = r.myId
     updatePlayers({ [r.myId]: fresh(name.trim(), 0, 'suit') })
+    track('race-create')
     go('lobby')
   }
 
@@ -311,6 +313,7 @@ export function Race() {
       return go('menu')
     }
     if (phaseRef.current !== 'connecting') return r.close()
+    track('race-join')
     room.current = r
     setMyId(r.myId)
     myIdRef.current = r.myId
@@ -412,6 +415,7 @@ export function Race() {
     for (const [id, pl] of Object.entries(playersRef.current)) if (!pl.gone) reset[id] = fresh(pl.name, pl.order, pl.look)
     updatePlayers(reset)
     broadcast({ type: 'start', seed: s, settings, players: reset })
+    track(`race-start/${settings.subject}/${settings.level}`)
     startCountdown(s, settings)
   }
 
@@ -600,6 +604,8 @@ export function Race() {
           hintAfter={hintDelay}
           onPartial={onPartial}
           onSolved={onSolved}
+          onSkip={trackSkip}
+          onStart={() => trackReturn()}
           onFinish={timeUp}
         />
       )}
