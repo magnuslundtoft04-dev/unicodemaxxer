@@ -71,6 +71,7 @@ npm run e2e      # browser smoke test on dist/ (every page, both languages,
 | `src/data/cheatsheet.ts` | the "how to type" table: what you type, a note (en/da) and `when`, a pattern that finds it in the bank. The page shows a subject's notations under basic / mid / maxx, at the first level a formula needs them. A test rejects rows no formula uses. |
 | `src/lib/i18n.tsx` | **every text on the site**, in English and Danish. Add new text here, never inline. |
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
+| `src/lib/track.ts` | anonymous usage events to GoatCounter (round start/finish per subject/level/time, skipped formulas, race create/join/start, returning players). No cookies, no IDs; only `umx:lastPlayed` (a date) stays in the browser. Dashboard: magnuslundtoft.goatcounter.com → events. |
 | `src/components/Ladder.tsx` | race view: ladders −3 → 12 with stick figures, and the podium |
 | `src/pages/*` | practice, race, how-to-type, your bests |
 | `index.html` head, `public/robots.txt`, `public/og.png` | search engines and link previews: Danish description, canonical, Open Graph, JSON-LD. Nothing on the page itself. |

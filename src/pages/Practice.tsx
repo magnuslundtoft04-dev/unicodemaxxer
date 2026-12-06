@@ -1,3 +1,4 @@
+import { roundKey, track, trackReturn, trackSkip } from '../lib/track'
 import { useEffect, useMemo, useState } from 'react'
 import { LEVELS, SUBJECTS, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
@@ -99,7 +100,13 @@ export function Practice() {
           formulas={formulas}
           duration={duration}
           onRestart={restart}
+          onStart={() => {
+            track(`round-start/${roundKey(subject, level, duration)}`)
+            trackReturn()
+          }}
+          onSkip={trackSkip}
           onFinish={(r) => {
+            track(`round-finish/${roundKey(subject, level, duration)}`, `${r.solved} solved`)
             const best = r.solved > 0 && saveBest(bestKey(subject, level, duration), r)
             setResult({ r, best })
           }}
