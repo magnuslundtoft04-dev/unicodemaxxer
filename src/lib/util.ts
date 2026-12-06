@@ -108,10 +108,18 @@ export function gradeAt(position: number) {
   return GRADES[Math.max(0, Math.min(TOP - 1, Math.round(position)))]
 }
 
-/** Seconds before the race hint shows: 10 s for short formulas, more for long ones. */
+/**
+ * Seconds before the race hint may show: 20 s for short formulas, +0.8 s per
+ * character over 15 – enough to type the whole thing slowly. On top of that
+ * the hint only comes when you are stuck (see HINT_STUCK): being slow is not
+ * being stuck.
+ */
 export function hintDelay(f: Formula) {
-  return 10 + Math.max(0, formulaWeight(f) - 15) * 0.4
+  return 20 + Math.max(0, formulaWeight(f) - 15) * 0.8
 }
+
+/** Seconds without getting any further in the formula before the hint may show. */
+export const HINT_STUCK = 8
 
 export const LEVEL_MULTIPLIER: Record<Level, number> = { 1: 1, 2: 1.5, 3: 2 }
 

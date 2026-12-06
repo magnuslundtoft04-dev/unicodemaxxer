@@ -201,7 +201,9 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   time runs out (grade = nearest rung, but never 12 unless reached). Then a
   podium and "new game".
 - The hint shows the hardest part of the formula as typed (`src/lib/hint.ts`)
-  after `hintDelay()`: 10 s for short formulas, +0.4 s per character over 15.
+  after `hintDelay()` (20 s for short formulas, +0.8 s per character over 15)
+  **and** only if you haven't got any further in the formula for `HINT_STUCK`
+  (8 s): the hint is for being stuck on a notation, not for typing slowly.
   No "show answer" in a race.
 - Heartbeat every second both ways: a guest who goes quiet for 6 s is greyed
   out ("left") and doesn't block anything; guests are told if the host goes.

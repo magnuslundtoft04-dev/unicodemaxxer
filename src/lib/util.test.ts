@@ -26,8 +26,8 @@ describe('race ladder', () => {
   it('gives long formulas more time before the hint', () => {
     const short = FORMULAS.find((f) => f.src.length < 14)!
     const long = FORMULAS.reduce((a, f) => (f.src.length > a.src.length ? f : a))
-    expect(hintDelay(short)).toBe(10)
-    expect(hintDelay(long)).toBeGreaterThan(40)
+    expect(hintDelay(short)).toBe(20)
+    expect(hintDelay(long)).toBeGreaterThan(80)
   })
 })
 
