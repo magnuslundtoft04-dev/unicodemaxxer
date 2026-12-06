@@ -108,6 +108,8 @@ header h1 {
 }
 header h1 a { color: var(--fg); text-decoration: none; }
 .tagline { margin: 8.5px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
+.phone-notice { display: none; margin: 14px auto 0; max-width: 30em; font-size: 13.5px; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg); padding: 7px 0; }
+@media (pointer: coarse) and (max-width: 820px) { .phone-notice { display: block; } }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 25.5px; margin-top: clamp(20.5px, 3vh, 37.5px); font-size: 14.5px; }
 nav a { text-decoration: none; color: var(--muted); }
 nav a:hover { color: var(--fg); }

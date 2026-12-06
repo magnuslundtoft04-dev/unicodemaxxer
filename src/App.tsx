@@ -69,6 +69,8 @@ export default function App() {
             <a href="#practice">unicodemaxxer</a>
           </h1>
           <p className="tagline">{t.tagline}</p>
+          {/* phones: Word's equation editor is a pc thing, so say so (shown by CSS on touch screens only) */}
+          <p className="phone-notice">{t.phoneNotice}</p>
           <nav>
             {(Object.keys(PAGES) as PageId[]).map((id) =>
               id === page ? (
