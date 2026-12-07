@@ -210,7 +210,10 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   part of the current one that's right (`partialMatch`, symbols in reading
   order) via `climbPosition()` – every right symbol moves you a little, but
   only up to 55 % of the formula's weight (`partialWeight()`); finishing it
-  gives the rest as one clear leap. Reaching 12 takes `ladderTotal()` – about
+  gives the rest as one clear leap. Typing alone never takes you over the
+  next rung (just short of it, `RUNG_GAP`): a new grade is only reached by
+  finishing a formula, so it always comes with the leap and the pop-up.
+  Reaching 12 takes `ladderTotal()` – about
   4 / 3 / 2.5 average formulas (basic / mid / maxx) ÷ 0.7 in 60 s, ×1.75 in
   120 s. From 10 upwards the climb slows, and **12 is only reached by
   finishing a formula** – half a formula never wins.

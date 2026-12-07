@@ -97,19 +97,36 @@ const SLOW_FROM = TOP - 1 // the 10 rung
 // up to this share of its weight; finishing it gives the rest in one go – the
 // leap you can see on the ruler.
 const PARTIAL_SHARE = 0.55
+const RUNG_GAP = 0.05 // how close to the next rung typing alone can take you
 
 /** The weight a half-typed formula is worth: `fraction` is partialMatch (0 … 0.9, 1 = done). */
 export function partialWeight(fraction: number, f: Formula) {
   return PARTIAL_SHARE * formulaWeight(f) * Math.min(1, fraction / 0.9)
 }
 
-/** Ladder position 0 (−3) … TOP (12) for solved weight + the part of the current formula that's right. */
-export function climbPosition(solved: number, partial: number, total: number) {
+/** Ladder position 0 (−3) … TOP (12) for solved weight alone. */
+function solvedPosition(solved: number, total: number) {
   if (solved >= total) return TOP
-  const raw = Math.max(0, ((solved + partial) / total) * TOP)
+  const raw = Math.max(0, (solved / total) * TOP)
   if (raw <= SLOW_FROM) return raw
   // ease in towards 12 without reaching it
   return SLOW_FROM + 0.92 * (1 - Math.exp(-(raw - SLOW_FROM) * 1.6))
+}
+
+/**
+ * Ladder position 0 (−3) … TOP (12) for solved weight + the part of the current
+ * formula that's right. The part you are typing moves you along, but never over
+ * the next rung: that step is only taken by finishing the formula, so a new
+ * grade always comes together with the leap and its pop-up – never half-way
+ * through typing.
+ */
+export function climbPosition(solved: number, partial: number, total: number) {
+  const base = solvedPosition(solved, total)
+  if (partial <= 0 || base >= TOP) return base
+  const raw = Math.max(0, ((solved + partial) / total) * TOP)
+  const eased = raw <= SLOW_FROM ? raw : SLOW_FROM + 0.92 * (1 - Math.exp(-(raw - SLOW_FROM) * 1.6))
+  const gate = Math.min(TOP, Math.floor(base + 1e-6) + 1) - RUNG_GAP // just short of the next rung
+  return Math.max(base, Math.min(eased, gate))
 }
 
 /** Index into GRADES for a place: the last rung you have reached (standing between 02 and 4 is still 02). */
