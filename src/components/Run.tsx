@@ -296,7 +296,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       setTimeout(() => {
         setFlash(false)
         next(false)
-      }, 300)
+      }, 340)
     }
   }
 
