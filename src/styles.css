@@ -31,6 +31,8 @@
   --mathfont: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math;
   --mono: Consolas, 'Lucida Console', Menlo, monospace;
 }
+.answer.ok { background: var(--ok-bg); border-bottom-color: var(--ok); }
+.target.ok { color: var(--ok); }
 
 /* dark: only when picked with the moon (data-theme on <html>); the system
    setting is not followed – the site always starts light */
@@ -253,7 +255,9 @@ footer a { color: var(--muted); }
    look like a double line), and a heavier down stroke. */
 .math .rt { padding: 0.16em 0 0 0.78em; background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23111111'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%23111111'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat left bottom / 0.78em calc(100% - 0.16em); }
 .math .rt-in { border-top: 1.5px solid currentColor; padding: 0.1em 0.04em 0.08em 0.06em; }
+.target.ok .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23157a2b'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%23157a2b'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
 :root[data-theme='dark'] .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23e8e8e8'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%23e8e8e8'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
+:root[data-theme='dark'] .target.ok .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%236fd08a'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%236fd08a'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
 
 .target {
   margin: clamp(37.5px, 9.5vh, 119px) 0 10px;
@@ -502,7 +506,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 /* The reward: the formula settles (a small nudge), an ink line is drawn under
    it, and – in practice – the points float up; in a race it is the new grade
    that floats up, and only when you move up one. Quick: the next formula is
-   already there while it fades. */
+   already there while it fades. The old green flash (colour, answer line) stays with it. */
 @keyframes settle { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
 @keyframes ink { from { width: 0; } to { width: 100%; } }
 @keyframes pop { 0% { opacity: 0; transform: translateY(8px); } 16% { opacity: 1; transform: none; } 58% { opacity: 1; transform: translateY(-12px); } 100% { opacity: 0; transform: translateY(-22px); } }
