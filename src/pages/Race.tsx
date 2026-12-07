@@ -15,7 +15,7 @@ import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
 import { COLORS, LOOKS, Podium, type Climber, type Look } from '../components/Ladder'
 import { Ruler } from '../components/Ruler'
-import { GRADES, climbPosition, formulaSequence, formulaWeight, gradeIndex, hintDelay, ladderTotal, randomSeed, store, TOP, validLevel, validSubject, validTime } from '../lib/util'
+import { GRADES, climbPosition, formulaSequence, formulaWeight, gradeIndex, hintDelay, ladderTotal, partialWeight as partialWeightOf, randomSeed, store, TOP, validLevel, validSubject, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
 import { levelOptions, subjectOptions, timeOptions } from './Practice'
 import type { Room } from '../lib/room'
@@ -465,9 +465,9 @@ export function Race() {
     if (f !== partialOf.current || fraction === 0) partialBest.current = 0
     partialOf.current = f
     partialBest.current = Math.max(partialBest.current, fraction)
-    // a little more height early on, so typing feels like climbing; a solved
-    // formula still fills its whole share
-    partialWeight.current = partialBest.current ** 0.75 * formulaWeight(f)
+    // every right symbol moves you a little, up to just over half of the
+    // formula's share; finishing it gives the rest as one clear step
+    partialWeight.current = partialWeightOf(partialBest.current, f)
     climb()
   }
 

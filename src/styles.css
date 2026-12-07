@@ -514,7 +514,7 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .target-in { position: relative; display: inline-block; max-width: 100%; }
 .target.ok .target-in { animation: settle 0.36s ease-out; }
 .target-in .ink { position: absolute; left: 0; bottom: -3px; height: 3px; background: var(--fg); animation: ink 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-.pop { position: absolute; right: 7%; top: 2px; white-space: nowrap; font-family: var(--mono); font-weight: bold; font-size: 20px; pointer-events: none; animation: pop 0.95s ease-out forwards; z-index: 3; }
+.pop { position: absolute; left: 70%; top: 2px; white-space: nowrap; font-family: var(--mono); font-weight: bold; font-size: 20px; pointer-events: none; animation: pop 0.95s ease-out forwards; z-index: 3; }
 .pop.big { font-size: 26px; animation-duration: 1.4s; }
 @media (prefers-reduced-motion: reduce) { .target.ok .target-in, .target-in .ink { animation: none; } .target-in .ink { width: 100%; } .pop { animation-duration: 0.01s; } }
 

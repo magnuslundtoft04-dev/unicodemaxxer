@@ -286,10 +286,19 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
         const pts = formulaPoints(formula)
         const text = reward ? reward(formula, pts) : showPoints ? '+' + pts : null
         if (text) {
-          // float up from the right end of the formula that was just solved
-          const box = targetRef.current?.querySelector('.target-in')?.getBoundingClientRect()
+          // float up to the right of the formula that was just solved, never over it
+          const box = (targetRef.current?.querySelector('math') ?? targetRef.current?.querySelector('.target-in'))?.getBoundingClientRect()
           const run = runRef.current?.getBoundingClientRect()
-          setPop({ text, key: r.solved, x: box && run ? box.right - run.left + 18 : 0, y: box && run ? box.top - run.top : 0 })
+          let x = 0
+          let y = 0
+          if (box && run) {
+            const room = run.right - box.right
+            x = box.right - run.left + 28
+            y = box.top - run.top + box.height / 2 - 16
+            // no room beside a wide formula: above its right end instead
+            if (room < 140) { x = run.right - run.left - 140; y = box.top - run.top - 36 }
+          }
+          setPop({ text, key: r.solved, x, y })
         }
       }
       setFlash(true)

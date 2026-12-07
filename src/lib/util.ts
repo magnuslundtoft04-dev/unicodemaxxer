@@ -93,6 +93,16 @@ export function ladderTotal(subject: Subject, level: Level, duration: number) {
 // finishing a formula: half a formula can take you close, never over the top.
 const SLOW_FROM = TOP - 1 // the 10 rung
 
+// Typing a formula moves you a little with every symbol that is right, but only
+// up to this share of its weight; finishing it gives the rest in one go – the
+// leap you can see on the ruler.
+const PARTIAL_SHARE = 0.55
+
+/** The weight a half-typed formula is worth: `fraction` is partialMatch (0 … 0.9, 1 = done). */
+export function partialWeight(fraction: number, f: Formula) {
+  return PARTIAL_SHARE * formulaWeight(f) * Math.min(1, fraction / 0.9)
+}
+
 /** Ladder position 0 (−3) … TOP (12) for solved weight + the part of the current formula that's right. */
 export function climbPosition(solved: number, partial: number, total: number) {
   if (solved >= total) return TOP
@@ -102,13 +112,13 @@ export function climbPosition(solved: number, partial: number, total: number) {
   return SLOW_FROM + 0.92 * (1 - Math.exp(-(raw - SLOW_FROM) * 1.6))
 }
 
-/** Index into GRADES for a place: the nearest rung – but 12 only once you've reached it. */
+/** Index into GRADES for a place: the last rung you have reached (standing between 02 and 4 is still 02). */
 export function gradeIndex(position: number) {
   if (position >= TOP) return TOP
-  return Math.max(0, Math.min(TOP - 1, Math.round(position)))
+  return Math.max(0, Math.min(TOP - 1, Math.floor(position + 1e-6)))
 }
 
-/** The grade you end on: the nearest rung – but 12 only once you've reached it. */
+/** The grade you are on: the last rung you have reached, so it always matches where the figure stands. */
 export function gradeAt(position: number) {
   return GRADES[gradeIndex(position)]
 }

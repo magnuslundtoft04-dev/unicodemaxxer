@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { climbPosition, formulaNotations, formulaSequence, subjectFromHash, gradeAt, gradeIndex, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
+import { climbPosition, formulaWeight, partialWeight, formulaNotations, formulaSequence, subjectFromHash, gradeAt, gradeIndex, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
 import { FORMULAS } from '../data/formulas'
 
 describe('race ladder', () => {
@@ -82,12 +82,23 @@ describe('a subject in the address (#practice/makro)', () => {
 })
 
 describe('gradeIndex', () => {
-  it('is the nearest rung, and 12 only once reached', () => {
+  it('is the last rung you have reached, and 12 only once reached', () => {
     expect(gradeIndex(0)).toBe(0)
     expect(gradeIndex(1.4)).toBe(1)
-    expect(gradeIndex(1.6)).toBe(2)
+    expect(gradeIndex(1.99)).toBe(1)
+    expect(gradeIndex(2)).toBe(2)
     expect(gradeIndex(TOP - 0.01)).toBe(TOP - 1)
     expect(gradeIndex(TOP)).toBe(TOP)
     expect(gradeAt(TOP - 0.01)).toBe(gradeAt(TOP - 1))
+  })
+})
+
+describe('partialWeight', () => {
+  const f = FORMULAS[0]
+  it('grows with the right symbols but stays well under the whole formula', () => {
+    expect(partialWeight(0, f)).toBe(0)
+    expect(partialWeight(0.45, f)).toBeCloseTo(partialWeight(0.9, f) / 2)
+    expect(partialWeight(0.9, f)).toBeLessThan(0.6 * formulaWeight(f))
+    expect(partialWeight(1, f)).toBe(partialWeight(0.9, f))
   })
 })

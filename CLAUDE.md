@@ -208,12 +208,14 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   answer line turn green for 0.34 s) comes with it, on every solve.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
-  order), via `climbPosition()`. Reaching 12 takes `ladderTotal()` – about
+  order) via `climbPosition()` – every right symbol moves you a little, but
+  only up to 55 % of the formula's weight (`partialWeight()`); finishing it
+  gives the rest as one clear leap. Reaching 12 takes `ladderTotal()` – about
   4 / 3 / 2.5 average formulas (basic / mid / maxx) ÷ 0.7 in 60 s, ×1.75 in
   120 s. From 10 upwards the climb slows, and **12 is only reached by
   finishing a formula** – half a formula never wins.
 - First to 12 wins and the race stops for everyone; otherwise the highest when
-  time runs out (grade = nearest rung, but never 12 unless reached). Then a
+  time runs out (grade = the last rung reached – standing between 02 and 4 is 02 – and never 12 unless reached). Then a
   podium and "new game".
 - The hint shows the hardest part of the formula as typed (`src/lib/hint.ts`)
   after `hintDelay()` (20 s for short formulas, +0.8 s per character over 15)
