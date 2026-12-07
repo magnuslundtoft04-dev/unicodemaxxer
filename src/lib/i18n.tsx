@@ -33,6 +33,7 @@ const en = {
   seconds: (s: number) => `${s}s`,
   zen: 'flow-state',
   firstTo12: 'first to 12', // the untimed race
+  gradeUp: (g: string) => `up to ${g}`, // floats up in a race when you reach a higher grade
 
   // one round
   left: 'left',
@@ -123,6 +124,7 @@ const da: Strings = {
   seconds: (s: number) => `${s}s`,
   zen: 'flow-state',
   firstTo12: 'først til 12',
+  gradeUp: (g: string) => `op til ${g}`,
 
   left: 'tilbage',
   solved: 'løst',

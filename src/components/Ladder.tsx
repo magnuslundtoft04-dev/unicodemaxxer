@@ -1,15 +1,9 @@
-// The race view: one ladder per player with a stick figure, seen from behind,
-// climbing it hand over hand and foot over foot. The view follows the
-// climber, so you see the grades come up as you go: −3, 00, 02, 4, 7, 10, 12.
-//
-// Everyone wears a navy chalk-stripe suit; the player's colour is the head,
-// hands and tie. The figure's limbs come from its (smoothly animated) height on the ladder:
-// every two rungs is one climbing cycle – right hand, left foot, left hand,
-// right foot – so any progress, even a bit of a formula, shows as a move.
+// The race figures, seen from behind: flat pictograms in the player's colour
+// with the initial on the back (they stand on the ruler, see Ruler.tsx, and on
+// the podium). Everyone picks a look; the suit is the classic.
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { GRADES, TOP, gradeAt } from '../lib/util'
-import { useT } from '../lib/i18n'
+import { gradeAt } from '../lib/util'
 
 // One clear colour per player (up to 10), readable on light and dark pages and
 // still telling apart when darkened into suit cloth (no purple – see CLAUDE.md).
@@ -37,21 +31,14 @@ export interface Climber {
   look?: Look // what the figure wears (default: the suit)
 }
 
-const RUNGS_PER_GRADE = 4
-const R = 22 // px between rungs
-const VW = 160 // view box
-const VH = 330
-const CX = VW / 2
-const RAIL = 26 // half the ladder's width
-const TOP_RUNG = TOP * RUNGS_PER_GRADE // where 12 is
-const EXTRA = 6 // the ladder goes on a bit above 12 (for the hands)
+const CX = 80 // the middle of a figure's drawing (a climber's rope hangs from here)
 
 /**
- * Follow the climber's place with a spring: progress shows at once as a quick,
+ * Follow a place with a spring: progress shows at once as a quick,
  * eager climb that eases in and settles softly – fast enough to feel the rush,
  * never a jump (the limbs pass through every phase of the climb).
  */
-function useGlide(target: number) {
+export function useGlide(target: number, maxDown = 1.2) {
   const [v, setV] = useState(target)
   const x = useRef(target)
   const vel = useRef(0)
@@ -60,7 +47,6 @@ function useGlide(target: number) {
     let last = performance.now()
     const W = 15 // spring stiffness: settles in about a quarter of a second
     const VMAX = 5 // grades a second at most
-    const VMAX_DOWN = 1.2
     const step = (now: number) => {
       const dt = Math.min(0.04, (now - last) / 1000)
       last = now
@@ -68,7 +54,7 @@ function useGlide(target: number) {
       // critically damped: speeds up smoothly, slows down without overshooting
       vel.current += (W * W * d - 2 * W * vel.current) * dt
       // going down (a skipped formula) is a short slide, not a fall
-      vel.current = Math.max(-VMAX_DOWN, Math.min(VMAX, vel.current))
+      vel.current = Math.max(-maxDown, Math.min(VMAX, vel.current))
       const nx = x.current + vel.current * dt
       const done = Math.abs(d) < 1e-4 || (d > 0 ? nx >= target : nx <= target)
       x.current = done ? target : nx
@@ -78,27 +64,8 @@ function useGlide(target: number) {
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [target])
+  }, [target, maxDown])
   return v
-}
-
-/** A small, soft bounce every time `hops` goes up (a formula solved). */
-function useHop(hops: number) {
-  const [t, setT] = useState(1)
-  const first = useRef(true)
-  useEffect(() => {
-    if (first.current) { first.current = false; return }
-    let raf = 0
-    const start = performance.now()
-    const step = (now: number) => {
-      const k = Math.min(1, (now - start) / 240)
-      setT(k)
-      if (k < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(raf)
-  }, [hops])
-  return t < 1 ? Math.sin(Math.PI * t) * 7 : 0
 }
 
 /**
@@ -133,17 +100,6 @@ const lerpBody = (a: Body, b: Body, k: number): Body => ({
   legs: a.legs.map((c, i) => c.map((p, j) => lerpP(p, b.legs[i][j], k))) as [Curve, Curve],
 })
 
-const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
-
-// Where a limb is (in rungs) when the figure's feet are at c. Each limb moves
-// up two rungs during its quarter of the two-rung cycle; `lift` (0…1) is how
-// far through that move it is, for the little outward swing.
-function limb(c: number, offset: number, base: number): { rung: number; lift: number } {
-  const x = c - offset
-  const cycle = Math.floor(x / 2)
-  const f = Math.max(0, Math.min(1, (x - cycle * 2) / 0.5))
-  return { rung: base + cycle * 2 + 2 * ease(f), lift: f > 0 && f < 1 ? Math.sin(Math.PI * f) : 0 }
-}
 
 type P = { x: number; y: number }
 type Curve = [P, P, P] // a quadratic curve: start, control, end
@@ -452,125 +408,13 @@ export function Person({ look, ropeTo, ...d }: Dress & { look: Look; ropeTo?: nu
   )
 }
 
-/** The climber from behind, feet at rung c. y grows downwards; rung r is at -r*R. */
-export function bodyAt(c: number, top: boolean): Body {
-  const y = (r: number) => -r * R
-  let rh = limb(c, 0, 5), lf = limb(c, 0.5, 1), lh = limb(c, 1, 6), rf = limb(c, 1.5, 0)
-  // a trailing foot lifts a little early instead of stretching the leg; never below the ground
-  const ground = (l: { rung: number; lift: number }) => {
-    const rung = Math.max(0, Math.max(l.rung, c - 0.4))
-    return { rung, lift: rung > l.rung ? Math.max(l.lift, 0.35) : l.lift }
-  }
-  rf = ground(rf)
-  lf = ground(lf)
-  // at the very start: both feet on the ground, ready to go; the first step
-  // lifts the left foot onto the bottom rung
-  if (c < 0.5) {
-    rf = { rung: 0, lift: 0 }
-    lf = { rung: ease(c / 0.5) * 1, lift: c > 0 ? Math.sin(Math.PI * (c / 0.5)) : 0 }
-  }
-  if (top) {
-    // made it: standing on the 12 rung, both arms up
-    rf = lf = { rung: c, lift: 0 }
-    rh = lh = { rung: c + 6.6, lift: 0 }
-  }
-  // the body leans a little towards the higher foot, so the climb looks weighted
-  const sway = top ? 0 : Math.max(-2.5, Math.min(2.5, (rf.rung - lf.rung) * 1.6))
-  const hip: P = { x: CX + sway, y: y(c + 2.3) }
-  const chest: P = { x: CX + sway * 0.4, y: y(c + 3.95) }
-  const headY = chest.y - 7 - HEAD
-  // shoulders sit on the outer edge of the torso, so the arms come out from the sides
-  const shR: P = { x: chest.x + TORSO_W / 2 - 1, y: chest.y + 2 }, shL: P = { x: chest.x - TORSO_W / 2 + 1, y: chest.y + 2 }
-  const hpR: P = { x: hip.x + 4.5, y: hip.y }, hpL: P = { x: hip.x - 4.5, y: hip.y }
-  // hands grip the rails, feet stand on the rungs near them
-  const handX = top ? 16 : RAIL - 4
-  const hR: P = { x: CX + handX + rh.lift * 3, y: y(rh.rung) }, hL: P = { x: CX - handX - lh.lift * 3, y: y(lh.rung) }
-  const fR: P = { x: CX + 11 + rf.lift * 3, y: y(rf.rung) - 4 }, fL: P = { x: CX - 11 - lf.lift * 3, y: y(lf.rung) - 4 }
-  const body: Body = {
-    hip, chest, head: { x: chest.x, y: headY },
-    arms: [bend(shR, hR, top ? 3 : 6, 3 * R), bend(shL, hL, top ? -3 : -6, 3 * R)],
-    legs: [bend(hpR, fR, 5, 2.4 * R), bend(hpL, fL, -5, 2.4 * R)],
-  }
-  return body
-}
-
-/** The climber, feet at rung c; `win` blends into the winner's pose on the 12 rung. */
-function Figure({ c, color, win, letter, look }: { c: number; color: string; win: boolean; letter: string; look: Look }) {
-  const { k, t } = useWin(win)
-  const b = k > 0 ? lerpBody(bodyAt(c, false), bodyAt(c, true), k) : bodyAt(c, false)
-  // the tie swings with every move, and flutters a little once at the top
-  const flap = lerp(Math.sin(c * Math.PI) * 2.5, Math.sin(t * 9) * 2 * Math.min(1, t * 2), k)
-  return <Person look={look} b={b} color={color} letter={letter} flap={flap} win={k} ropeTo={-(TOP_RUNG + EXTRA) * R} />
-}
-
 /** The letter on the back of the shirt. */
-function initial(name: string) {
+export function initial(name: string) {
   return (Array.from(name.trim())[0] ?? '?').toUpperCase()
 }
 
-function LadderView({ c: climber }: { c: Climber }) {
-  const t = useT()
-  const pos = useGlide(climber.pos)
-  const hop = useHop(climber.hops)
-  const c = pos * RUNGS_PER_GRADE // in rungs
-  const top = climber.pos >= TOP && pos > TOP - 0.02
-  // the camera: keep the climber a bit below the middle; never below the ground
-  const ty = Math.max(VH - 26, VH * 0.6 + (c + 3.4) * R)
-  const firstRung = Math.max(0, Math.floor(c - (VH - (VH * 0.62)) / R) - 2)
-  const lastRung = Math.min(TOP_RUNG + EXTRA, Math.ceil(c + VH / R) + 2)
-  const rungs: number[] = []
-  for (let r = firstRung; r <= lastRung; r++) rungs.push(r)
-  const near = Math.round(pos)
-  return (
-    <figure className={'ladder' + (climber.me ? ' me' : '') + (climber.gone ? ' gone' : '')}>
-      <svg viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label={`${climber.name}: ${gradeAt(pos)}`}>
-        <g transform={`translate(0 ${ty.toFixed(1)})`}>
-          <line x1={CX - RAIL - 26} y1={0} x2={CX + RAIL + 26} y2={0} className="ground" />
-          {/* the finish: a small flag in the player's colour on the 12 rung */}
-          <path d={`M${CX + RAIL} ${-TOP_RUNG * R} l17 -6.5 l-17 -6.5 z`} fill={climber.color} />
-          {rungs.map((r) => {
-            const grade = r % RUNGS_PER_GRADE === 0 && r <= TOP_RUNG ? r / RUNGS_PER_GRADE : -1
-            const here = grade === near
-            return (
-              <g key={r}>
-                <line x1={CX - RAIL} y1={-r * R} x2={CX + RAIL} y2={-r * R} className={grade >= 0 ? 'rung grade-rung' : 'rung'} />
-                {grade >= 0 && (
-                  <text x={CX - RAIL - 10} y={-r * R + 5} textAnchor="end" className={'grade-label' + (here ? ' here' : '')} style={here ? { fill: climber.color } : undefined}>
-                    {GRADES[grade]}
-                  </text>
-                )}
-              </g>
-            )
-          })}
-          <line x1={CX - RAIL} y1={0} x2={CX - RAIL} y2={-(TOP_RUNG + EXTRA) * R} className="rail" />
-          <line x1={CX + RAIL} y1={0} x2={CX + RAIL} y2={-(TOP_RUNG + EXTRA) * R} className="rail" />
-          <g transform={`translate(0 ${-hop})`}>
-            <Figure c={c} color={climber.color} win={top} letter={initial(climber.name)} look={climber.look ?? 'suit'} />
-          </g>
-        </g>
-      </svg>
-      <figcaption>
-        <span className="who" style={{ color: climber.color }}>{climber.name}</span>
-        <span className="grade">{climber.gone ? t.gone : gradeAt(pos)}</span>
-      </figcaption>
-    </figure>
-  )
-}
-
-export function Ladders({ climbers }: { climbers: Climber[] }) {
-  return (
-    // the ladders share the width: two players get half each, ten a tenth each
-    // (styles.css works it out from --n)
-    <div className={'ladders' + (climbers.length > 5 ? ' many' : '')} style={{ '--n': Math.max(1, climbers.length) } as React.CSSProperties}>
-      {climbers.map((c) => (
-        <LadderView key={c.id} c={c} />
-      ))}
-    </div>
-  )
-}
-
 /** A standing figure for the podium, from behind; the winner raises its arms (once, softly). */
-function Standing({ color, up, letter, look }: { color: string; up: boolean; letter: string; look: Look }) {
+export function Standing({ color, up, letter, look, className = 'standing' }: { color: string; up: boolean; letter: string; look: Look; className?: string }) {
   const { k, t } = useWin(up, 200)
   const hip: P = { x: 0, y: -27 }
   const chest: P = { x: 0, y: -55 }
@@ -585,7 +429,7 @@ function Standing({ color, up, letter, look }: { color: string; up: boolean; let
   })
   const b = up ? lerpBody(pose(false), pose(true), k) : pose(false)
   return (
-    <svg viewBox="-34 -104 68 106" className="standing" aria-hidden>
+    <svg viewBox="-34 -104 68 106" className={className} aria-hidden>
       <Person look={look} b={b} color={color} letter={letter} flap={up ? Math.sin(t * 9) * 2 * k : 0} win={up ? k : 0} />
     </svg>
   )

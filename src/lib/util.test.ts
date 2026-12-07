@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { climbPosition, formulaNotations, formulaSequence, subjectFromHash, gradeAt, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
+import { climbPosition, formulaNotations, formulaSequence, subjectFromHash, gradeAt, gradeIndex, hintDelay, ladderTotal, notationsPerMinute, TOP, validLevel, validSubject, validTime } from './util'
 import { FORMULAS } from '../data/formulas'
 
 describe('race ladder', () => {
@@ -78,5 +78,16 @@ describe('a subject in the address (#practice/makro)', () => {
     expect(subjectFromHash('#practice/kemi')).toBeNull()
     expect(subjectFromHash('#practice/toString')).toBeNull()
     expect(subjectFromHash('')).toBeNull()
+  })
+})
+
+describe('gradeIndex', () => {
+  it('is the nearest rung, and 12 only once reached', () => {
+    expect(gradeIndex(0)).toBe(0)
+    expect(gradeIndex(1.4)).toBe(1)
+    expect(gradeIndex(1.6)).toBe(2)
+    expect(gradeIndex(TOP - 0.01)).toBe(TOP - 1)
+    expect(gradeIndex(TOP)).toBe(TOP)
+    expect(gradeAt(TOP - 0.01)).toBe(gradeAt(TOP - 1))
   })
 })

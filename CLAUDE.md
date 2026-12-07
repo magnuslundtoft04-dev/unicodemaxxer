@@ -72,7 +72,8 @@ npm run e2e      # browser smoke test on dist/ (every page, both languages,
 | `src/lib/i18n.tsx` | **every text on the site**, in English and Danish. Add new text here, never inline. |
 | `src/components/Run.tsx` | one round of typing (used by practice and race) |
 | `src/lib/track.ts` | anonymous usage events to GoatCounter (round start/finish per subject/level/time, skipped formulas, race create/join/start, returning players). No cookies, no IDs; only `umx:lastPlayed` (a date) stays in the browser. Dashboard: magnuslundtoft.goatcounter.com → events. |
-| `src/components/Ladder.tsx` | race view: ladders −3 → 12 with stick figures, and the podium |
+| `src/components/Ruler.tsx` | race view: the Word ruler −3 → 12 with a figure per player |
+| `src/components/Ladder.tsx` | the figures (`Person`, `Standing`, outfits), the spring (`useGlide`) and the podium |
 | `src/pages/*` | practice, race, how-to-type, your bests |
 | `index.html` head, `public/robots.txt`, `public/og.png` | search engines and link previews: Danish description, canonical, Open Graph, JSON-LD. Nothing on the page itself. |
 | `vite.config.ts` (`extraPages`) | the how-to-type page also at `/saadan-skriver-du/` (its own title and description), because search engines ignore `#help`. Same app, opens on that page. |
@@ -178,19 +179,33 @@ everyone's place, ends the race and relays scores. Settings: subject, level,
 reaches 12; duration 0, the same value as flow-state in practice). Times everywhere are 60 s, 120 s and (practice
 only) flow-state (untimed, called zen in the code) – 30 s is gone.
 
-- Each player climbs a ladder of grades −3, 00, 02, 4, 7, 10, 12. The figure
-  is a flat pictogram seen from behind, everything in the player's colour
-  (10 distinct colours, `COLORS` in `Ladder.tsx`), with the initial on the
-  back. Outfits (`LOOKS`) are handed out at random as players join; the host
-  always wears the **suit** (the classic – chalk-stripe suit in a deep shade of the colour, tie thrown over
-  the shoulder, briefcase for the winner), hoodie with headset, climber on a
-  top rope, turtleneck. Clothes colours that aren't the player's are CSS
-  variables (`--suit-tone`, `--gear` …) so both themes work. It climbs hand
-  over hand and foot over foot; the height follows progress with a
-  critically damped spring (`useGlide`): quick, eased, never a jump. The view
-  follows the climber; a flag marks 12. Reaching 12: the podium shows at once, builds up
-  from the floor, and the winner throws its arms up.
+- The race is a **ruler** like the one above a Word page (`Ruler.tsx`): the
+  grades −3 · 00 · 02 · 4 · 7 · 10 · 12 with a dot between each, above the
+  formula. Each player is a small figure standing on it, so a figure's place
+  is its grade. The figure is a flat pictogram seen from behind, everything in
+  the player's colour (10 distinct colours, `COLORS` in `Ladder.tsx`), with the
+  initial on the back. Outfits (`LOOKS`) are handed out at random as players
+  join; the host always wears the **suit** (the classic – chalk-stripe suit in
+  a deep shade of the colour, tie thrown over the shoulder, briefcase for the
+  winner), hoodie with headset, climber, turtleneck. Clothes colours that
+  aren't the player's are CSS variables (`--suit-tone`, `--gear` …) so both
+  themes work. The figure slides right with a critically damped spring
+  (`useGlide`): quick, eased, never a jump. **A solved formula is a leap**
+  (`useLeap`, `hops` goes up); a leap that lands on a grade higher than any
+  before is bigger. Your own stretch is drawn as ink in your colour; names sit
+  on up to three rows under the ruler. On the start line everyone is fanned out
+  a little so no figure hides another; in the lobby they wait spread along the
+  ruler and line up at −3 when the race starts. Reaching 12: the podium shows
+  at once, builds up from the floor, and the winner throws its arms up.
   Motion is quick and punchy (heartbeat, not slow motion): ease-out, respects reduced motion.
+- **The reward** (`Run.tsx`, `.target-in`/`.ink`/`.pop` in styles.css): a
+  solved formula settles (a small nudge), an ink line is drawn under it and a
+  text floats up from its right end – `+points` in practice. In a race every
+  solve gets the nudge and the line, but the pop is **`op til 7`, only when
+  the formula took you to a higher grade than you were ever celebrated for**
+  (`celebrated`/`gradeUp` in `Race.tsx`; the figure's big leap on the ruler
+  uses the same rule). No green flash: the only colour on the site is link
+  blue and the levels.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
   order), via `climbPosition()`. Reaching 12 takes `ladderTotal()` – about

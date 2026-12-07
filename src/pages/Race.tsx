@@ -13,8 +13,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Formula, type Level, type Subject } from '../data/formulas'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
-import { COLORS, LOOKS, Ladders, Podium, type Climber, type Look } from '../components/Ladder'
-import { climbPosition, formulaSequence, formulaWeight, hintDelay, ladderTotal, randomSeed, store, TOP, validLevel, validSubject, validTime } from '../lib/util'
+import { COLORS, LOOKS, Podium, type Climber, type Look } from '../components/Ladder'
+import { Ruler } from '../components/Ruler'
+import { GRADES, climbPosition, formulaSequence, formulaWeight, gradeIndex, hintDelay, ladderTotal, randomSeed, store, TOP, validLevel, validSubject, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
 import { levelOptions, subjectOptions, timeOptions } from './Practice'
 import type { Room } from '../lib/room'
@@ -180,6 +181,8 @@ export function Race() {
   const partialOf = useRef<Formula | null>(null)
   const partialWeight = useRef(0)
   const lastSent = useRef(0)
+  const celebrated = useRef(0) // the highest grade I have been celebrated for
+  const gradeUp = useRef<string | null>(null) // set when the formula just solved took me up a grade
 
   useEffect(() => () => closeRoom(), [])
   useEffect(() => store.set('name', name), [name])
@@ -210,6 +213,8 @@ export function Race() {
 
   function startCountdown(s: number, st: Settings) {
     solvedWeight.current = 0
+    celebrated.current = 0
+    gradeUp.current = null
     partialWeight.current = 0
     partialBest.current = 0
     partialOf.current = null
@@ -471,6 +476,10 @@ export function Race() {
     partialWeight.current = 0
     partialBest.current = 0
     partialOf.current = null
+    // done with the formula AND on a higher grade than ever before: that is the moment
+    const g = gradeIndex(climbPosition(solvedWeight.current, 0, total))
+    gradeUp.current = g > celebrated.current ? GRADES[g] : null
+    celebrated.current = Math.max(celebrated.current, g)
     const me = playersRef.current[myIdRef.current]
     if (me) playersRef.current = { ...playersRef.current, [myIdRef.current]: { ...me, hops: me.hops + 1 } }
     climb(true)
@@ -555,7 +564,7 @@ export function Race() {
         <h3>
           {t.inTheRoom} <span className="hint mono">{n}/{MAX_PLAYERS}</span>
         </h3>
-        <Ladders climbers={climbers} />
+        <Ruler climbers={climbers} lobby />
         <p>
           {role === 'host' && n >= 2 ? (
             <button onClick={start}>{t.start}</button>
@@ -589,6 +598,7 @@ export function Race() {
 
   return (
     <div className="race">
+      <Ruler climbers={climbers} />
       {phase === 'countdown' && <div className="countdown mono" key={count}>{count}</div>}
       {phase === 'running' && (
         <Run
@@ -604,13 +614,17 @@ export function Race() {
           hintAfter={hintDelay}
           onPartial={onPartial}
           onSolved={onSolved}
+          reward={() => {
+            const g = gradeUp.current
+            gradeUp.current = null
+            return g ? t.gradeUp(g) : null
+          }}
           onSkip={trackSkip}
           onStart={() => trackReturn()}
           onFinish={timeUp}
         />
       )}
       {phase === 'waiting' && <p className="page hint">{t.waitingResult}</p>}
-      <Ladders climbers={climbers} />
     </div>
   )
 }

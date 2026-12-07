@@ -155,11 +155,11 @@ button.flag:focus-visible { outline: 2px solid var(--link); outline-offset: 1px;
 main { flex: 1; }
 
 /* The race never scrolls: the page is exactly the window's height, the
-   formula and answer keep their size, and the ladders get what is left. */
+   formula and answer keep their size. */
 .wrap:has(.race) { height: 100vh; height: 100dvh; min-height: 0; }
 .wrap:has(.race) main { display: flex; flex-direction: column; min-height: 0; }
 .race { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-/* while racing (not the start page, lobby or podium) the ladders matter more
+/* while racing (not the start page, lobby or podium) the ruler matters more
    than air: tighter spacing around the formula */
 .wrap:has(.race:not(.page)) { padding-top: 20px; }
 .wrap:has(.race:not(.page)) .corner { top: 18px; }
@@ -169,7 +169,6 @@ main { flex: 1; }
 .race .target { margin: 6px 0 4px; min-height: 0; }
 .race .formula-name { margin-bottom: 12px; }
 .race .controls { margin-top: 10px; }
-.race .ladders { margin-top: 10px; }
 
 footer {
   margin-top: 41px;
@@ -254,9 +253,7 @@ footer a { color: var(--muted); }
    look like a double line), and a heavier down stroke. */
 .math .rt { padding: 0.16em 0 0 0.78em; background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23111111'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%23111111'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat left bottom / 0.78em calc(100% - 0.16em); }
 .math .rt-in { border-top: 1.5px solid currentColor; padding: 0.1em 0.04em 0.08em 0.06em; }
-.target.ok .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23157a2b'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%23157a2b'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
 :root[data-theme='dark'] .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%23e8e8e8'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%23e8e8e8'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
-:root[data-theme='dark'] .target.ok .rt { background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cpolyline%20points='4,62%2020,54%2042,100%2098,0'%20fill='none'%20stroke='%236fd08a'%20stroke-width='1.4'%20vector-effect='non-scaling-stroke'%20stroke-linejoin='miter'%20stroke-linecap='butt'/%3E%3Cline%20x1='20'%20y1='54'%20x2='42'%20y2='100'%20stroke='%236fd08a'%20stroke-width='2.1'%20vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
 
 .target {
   margin: clamp(37.5px, 9.5vh, 119px) 0 10px;
@@ -265,9 +262,7 @@ footer a { color: var(--muted); }
   align-items: center;
   justify-content: center;
   font-size: 30.5px;
-  transition: color 0.12s;
 }
-.target.ok { color: var(--ok); }
 
 .formula-name {
   text-align: center;
@@ -289,7 +284,6 @@ footer a { color: var(--muted); }
   cursor: text;
   transition: background 0.12s;
 }
-.answer.ok { background: var(--ok-bg); border-bottom-color: var(--ok); }
 /* the real text box: invisible, but on top so clicks and phone keyboards work */
 .answer input {
   position: absolute;
@@ -408,7 +402,6 @@ table.bests th.lv3 { color: var(--lv3); }
 .race-actions input.code { margin: 0; }
 /* "leave" is a quiet black link, not link blue */
 a.leave { color: var(--fg); margin-left: 10px; }
-.page.race .ladders { text-align: left; }
 table.bests td, table.bests th { border-bottom: 1px solid var(--rule); min-width: 51px; }
 table.bests thead th { color: var(--muted); font-weight: normal; }
 
@@ -450,48 +443,39 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
   margin: 17px 0 8.5px;
 }
 
-/* the ladders: one per player, side by side, sharing the width – the fewer
-   players, the bigger each ladder. The height is capped by the window, so two
-   ladders don't run off the screen. --n (number of ladders) is set inline. */
-.ladders {
-  flex: 1 1 0;
-  min-height: 110px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px;
-  margin: 18.5px 0 7px;
-  border-top: 1px solid var(--rule);
-  padding-top: 8.5px;
+/* the ruler: a Word ruler with the grades on it, one small figure per player
+   standing on it. Figure, bar and names share the same horizontal track, so a
+   figure's place is its grade. */
+.ruler {
+  --pad: 30px; /* the grey ends of the ruler */
+  --inset: 22px; /* from the white part's edge to the −3 and the 12 */
+  --fig: 54px;
+  --bar: 24px;
+  --names: 48px;
+  position: relative;
+  flex: none;
+  height: calc(var(--fig) + var(--bar) + var(--names));
+  margin: 2px 0 8px;
 }
-.ladder {
-  margin: 0;
-  flex: 0 1 calc((100% - (var(--n) - 1) * 7px) / var(--n));
-  min-width: 44px; /* below that they wrap onto a second row (10 players on a phone: 2 × 5) */
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-}
-/* the drawing fills the space it gets and keeps its shape (160 × 330),
-   so the fewer players, the bigger – as far as the height allows */
-.ladder svg { display: block; flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; }
-.ladder .rail { stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; }
-.ladder .rung { stroke: var(--rule); stroke-width: 1.2; stroke-linecap: round; }
-.ladder .grade-rung { stroke: var(--fg); stroke-width: 1.6; }
-.ladder .ground { stroke: var(--rule); stroke-width: 1.5; }
-/* the initial on the figure's back, like a sports shirt */
-.ladder .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 12px; fill: #fff; stroke: rgba(0, 0, 0, 0.3); stroke-width: 2px; paint-order: stroke; }
-.ladder .grade-label { font-family: var(--serif); font-size: 14px; fill: var(--muted); font-variant-numeric: tabular-nums; transition: fill 0.3s; }
-.ladder .grade-label.here { font-weight: bold; font-size: 17px; }
-.ladder figcaption { display: flex; flex-direction: column; line-height: 1.25; padding-top: 3.5px; }
-.ladder .who { font-weight: bold; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ladder.me .who { font-weight: bold; } /* your name: in your figure's colour, nothing that looks like a link */
-.ladder .grade { font-family: var(--serif); font-size: 18.5px; font-variant-numeric: tabular-nums; }
-.ladder.gone { opacity: 0.35; }
-.ladder { transition: opacity 0.6s; }
-.ladders.many .who { font-size: 11px; }
-.ladders.many .grade { font-size: 14.5px; }
+.ruler-bar { position: absolute; left: 0; right: 0; top: var(--fig); height: var(--bar); box-sizing: border-box; background: var(--rule); border-top: 1px solid var(--muted); border-bottom: 1px solid var(--muted); }
+.ruler-band { position: absolute; left: var(--pad); right: var(--pad); top: 0; bottom: 0; background: var(--bg); border-left: 1px solid var(--muted); border-right: 1px solid var(--muted); }
+.ruler-track { position: absolute; left: var(--inset); right: var(--inset); top: 0; bottom: 0; }
+.ruler .mark { position: absolute; top: 50%; transform: translate(-50%, -50%); font-family: var(--serif); font-size: 13px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; transition: color 0.3s; }
+.ruler .mark.dot { font-size: 15px; }
+.ruler .mark.here { font-weight: bold; font-size: 15px; }
+/* the ink: your own stretch of the ruler, in your colour */
+.ruler-ink { position: absolute; left: 0; bottom: -1px; height: 3px; }
+.ruler-field { position: absolute; left: calc(var(--pad) + var(--inset)); right: calc(var(--pad) + var(--inset)); top: 0; bottom: 0; pointer-events: none; }
+.runner { position: absolute; bottom: calc(var(--bar) + var(--names)); width: 34px; margin-left: -17px; z-index: 1; animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transition: opacity 0.6s; }
+.runner.me { z-index: 2; }
+.runner-fig { display: block; width: 100%; }
+.runner .shirt, .podium .shirt { font-family: var(--serif); font-weight: bold; font-size: 12px; fill: #fff; stroke: rgba(0, 0, 0, 0.3); stroke-width: 2px; paint-order: stroke; }
+.runner-name { position: absolute; top: calc(var(--fig) + var(--bar) + 3px); transform: translateX(-50%); max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; font-size: 13px; line-height: 15px; transition: opacity 0.6s; }
+.runner-name.row2 { top: calc(var(--fig) + var(--bar) + 18px); }
+.runner-name.row3 { top: calc(var(--fig) + var(--bar) + 33px); }
+.runner.gone, .runner-name.gone { opacity: 0.35; }
+.ruler.many .runner-name { font-size: 11px; max-width: 70px; }
+.ruler .runner .shirt { stroke-width: 2px; }
 
 /* the hint after 10 s without solving */
 .hint-pop {
@@ -514,6 +498,21 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .podium .grade { font-family: var(--serif); font-size: 17px; }
 .rest { columns: 2; column-gap: 34px; margin: 10px auto 0; width: fit-content; color: var(--muted); }
 .rest .me { color: var(--fg); font-weight: bold; }
+
+/* The reward: the formula settles (a small nudge), an ink line is drawn under
+   it, and – in practice – the points float up; in a race it is the new grade
+   that floats up, and only when you move up one. Quick: the next formula is
+   already there while it fades. */
+@keyframes settle { 0% { transform: scale(1); } 35% { transform: scale(1.045); } 100% { transform: scale(1); } }
+@keyframes ink { from { width: 0; } to { width: 100%; } }
+@keyframes pop { 0% { opacity: 0; transform: translateY(8px); } 16% { opacity: 1; transform: none; } 58% { opacity: 1; transform: translateY(-12px); } 100% { opacity: 0; transform: translateY(-22px); } }
+.run { position: relative; }
+.target-in { position: relative; display: inline-block; max-width: 100%; }
+.target.ok .target-in { animation: settle 0.3s ease-out; }
+.target-in .ink { position: absolute; left: 0; bottom: -3px; height: 3px; background: var(--fg); animation: ink 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.pop { position: absolute; right: 7%; top: 2px; white-space: nowrap; font-family: var(--mono); font-weight: bold; font-size: 20px; pointer-events: none; animation: pop 0.95s ease-out forwards; z-index: 3; }
+.pop.big { font-size: 26px; animation-duration: 1.4s; }
+@media (prefers-reduced-motion: reduce) { .target.ok .target-in, .target-in .ink { animation: none; } .target-in .ink { width: 100%; } .pop { animation-duration: 0.01s; } }
 
 /* a formula too wide for the screen is scaled down to fit */
 .math.fit { display: inline-block; transform-origin: center; }
@@ -547,7 +546,6 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes tick { from { opacity: 0; transform: scale(1.18); } to { opacity: 1; transform: none; } }
-.ladders .ladder { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .countdown { animation: tick 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .podium .block { transform-origin: bottom; animation: grow 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .podium .standing, .podium figcaption { animation: rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
@@ -559,5 +557,5 @@ input.code { width: 5em; text-align: center; letter-spacing: 2.5px; margin: 0 5p
 .podium .step:nth-child(3) .standing, .podium .step:nth-child(3) figcaption { animation-delay: 0.28s; }
 .rest { animation: rise 0.28s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @media (prefers-reduced-motion: reduce) {
-  .ladders .ladder, .countdown, .podium .block, .podium .standing, .podium figcaption, .rest { animation: none; }
+  .runner, .countdown, .podium .block, .podium .standing, .podium figcaption, .rest { animation: none; }
 }
