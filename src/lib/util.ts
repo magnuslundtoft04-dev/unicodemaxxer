@@ -102,10 +102,15 @@ export function climbPosition(solved: number, partial: number, total: number) {
   return SLOW_FROM + 0.92 * (1 - Math.exp(-(raw - SLOW_FROM) * 1.6))
 }
 
+/** Index into GRADES for a place: the nearest rung – but 12 only once you've reached it. */
+export function gradeIndex(position: number) {
+  if (position >= TOP) return TOP
+  return Math.max(0, Math.min(TOP - 1, Math.round(position)))
+}
+
 /** The grade you end on: the nearest rung – but 12 only once you've reached it. */
 export function gradeAt(position: number) {
-  if (position >= TOP) return GRADES[TOP]
-  return GRADES[Math.max(0, Math.min(TOP - 1, Math.round(position)))]
+  return GRADES[gradeIndex(position)]
 }
 
 /**

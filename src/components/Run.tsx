@@ -32,12 +32,14 @@ interface Props {
   allowStop?: boolean // without a clock, Esc / stop ends the round (not in a race: first to 12 ends it)
   onStart?: () => void // the clock started (first key, or at once in a race)
   onSkip?: (f: Formula) => void // a formula was skipped
+  // what floats up when a formula is solved (points in practice); null = nothing. A race passes its own: the new grade, only on moving up.
+  reward?: (f: Formula, points: number) => string | null
 }
 
 /** The answer field takes at most this many characters (the longest formula is ~110). */
 const MAX_INPUT = 400
 
-export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true, onStart, onSkip }: Props) {
+export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true, onStart, onSkip, reward }: Props) {
   const t = useT()
   const lang = useLang()
   const [idx, setIdx] = useState(0)
@@ -46,12 +48,14 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [now, setNow] = useState(Date.now())
   const [result, setResult] = useState<RunResult>({ solved: 0, skipped: 0, points: 0, chars: 0, seconds: 0, notations: 0 })
   const [flash, setFlash] = useState(false)
+  const [pop, setPop] = useState<{ text: string; key: number; x: number; y: number } | null>(null)
   const [peeked, setPeeked] = useState(false) // answer was shown: no points for this formula
   const [showAnswer, setShowAnswer] = useState(false)
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const fieldRef = useRef<HTMLLabelElement>(null)
   const targetRef = useRef<HTMLDivElement>(null)
+  const runRef = useRef<HTMLDivElement>(null)
   const [caret, setCaret] = useState(0) // position in the field's text
   const [anchor, setAnchor] = useState(0) // other end of a selection (= caret if none)
   const [caretAt, setCaretAt] = useState<CaretBox | null>(null)
@@ -278,11 +282,21 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       }
       setResult(r)
       onProgress?.(r)
+      if (!peeked) {
+        const pts = formulaPoints(formula)
+        const text = reward ? reward(formula, pts) : showPoints ? '+' + pts : null
+        if (text) {
+          // float up from the right end of the formula that was just solved
+          const box = targetRef.current?.querySelector('.target-in')?.getBoundingClientRect()
+          const run = runRef.current?.getBoundingClientRect()
+          setPop({ text, key: r.solved, x: box && run ? box.right - run.left + 18 : 0, y: box && run ? box.top - run.top : 0 })
+        }
+      }
       setFlash(true)
       setTimeout(() => {
         setFlash(false)
         next(false)
-      }, 260)
+      }, 300)
     }
   }
 
@@ -367,10 +381,18 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter(formula) * 1000 && now - movedAt > HINT_STUCK * 1000
 
   return (
-    <div className="run">
+    <div ref={runRef} className="run">
       <div ref={targetRef} className={'target' + (flash ? ' ok' : '')}>
-        <MathView mathml={target} />
+        <span className="target-in">
+          <MathView mathml={target} />
+          {flash && <span className="ink" />}
+        </span>
       </div>
+      {pop && (
+        <span key={pop.key} className={'pop' + (reward ? ' big' : '')} style={pop.x ? { left: pop.x, top: pop.y } : undefined} onAnimationEnd={() => setPop(null)}>
+          {pop.text}
+        </span>
+      )}
       <div className="formula-name">{formulaName(formula, lang)}</div>
 
       {/* right above the answer, where your eyes already are */}
