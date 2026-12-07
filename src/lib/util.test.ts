@@ -102,3 +102,19 @@ describe('partialWeight', () => {
     expect(partialWeight(1, f)).toBe(partialWeight(0.9, f))
   })
 })
+
+describe('the rung gate', () => {
+  const total = ladderTotal('stats', 1, 60)
+  it('typing alone never takes you over the next rung', () => {
+    for (let solved = 0; solved < total; solved += total / 37) {
+      const base = climbPosition(solved, 0, total)
+      const typing = climbPosition(solved, total, total) // as if far more than a formula had been typed
+      expect(Math.floor(typing + 1e-6)).toBe(Math.floor(base + 1e-6))
+      expect(typing).toBeGreaterThanOrEqual(base)
+    }
+  })
+  it('finishing the formula is what takes you over', () => {
+    expect(gradeIndex(climbPosition(0.99 * total / 6, total, total))).toBe(0)
+    expect(gradeIndex(climbPosition(1.01 * total / 6, 0, total))).toBe(1)
+  })
+})
