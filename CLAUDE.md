@@ -204,8 +204,8 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
   solve gets the nudge and the line, but the pop is **`op til 7`, only when
   the formula took you to a higher grade than you were ever celebrated for**
   (`celebrated`/`gradeUp` in `Race.tsx`; the figure's big leap on the ruler
-  uses the same rule). No green flash: the only colour on the site is link
-  blue and the levels.
+  uses the same rule). The short green flash (`.ok`: formula, root sign and
+  answer line turn green for 0.3 s) comes with it, on every solve.
 - Progress = weight of solved formulas (`formulaWeight` = typed length) + the
   part of the current one that's right (`partialMatch`, symbols in reading
   order), via `climbPosition()`. Reaching 12 takes `ladderTotal()` – about
