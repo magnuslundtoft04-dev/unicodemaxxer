@@ -77,7 +77,7 @@ npm run e2e      # browser smoke test on dist/ (every page, both languages,
 | `src/pages/*` | practice, race, how-to-type, your bests |
 | `index.html` head, `public/robots.txt`, `public/og.png` | search engines and link previews: Danish description, canonical, Open Graph, JSON-LD. Nothing on the page itself. |
 | `vite.config.ts` (`extraPages`) | the how-to-type page also at `/saadan-skriver-du/` (its own title and description), because search engines ignore `#help`. Same app, opens on that page. |
-| `src/seo/pages.ts` + `scripts/seo-pages.mjs` | after `vite build`: a static Danish page per formula (`/formler/<navn>/`) and per subject (`/statistik/` …) for search engines – the formula as Word builds it and what you type, in the site's own head, header and footer – and `sitemap.xml`. New bank formulas get a page automatically. |
+| `src/seo/pages.ts` + `scripts/seo-pages.mjs` | after `vite build`: a static Danish page per formula (`/formler/<navn>/`) and per subject (`/statistik/` …) for search engines – the formula as Word builds it and what you type, in the site's own head, header and footer (site name is a link, the page's own title is its one `<h1>`) – and `sitemap.xml` with `lastmod` from git (so the deploy checks out the whole history). The home page and `/saadan-skriver-du/` also get plain HTML content inside `#root` (`homeStatic()`, `howtoStatic()`), which the app replaces when it loads. New bank formulas get a page automatically. `public/llms.txt` describes the site for AI search. |
 
 ## How matching works
 

@@ -2,7 +2,7 @@
 // subject, each with its own address, title and the formula in it.
 import { describe, expect, it } from 'vitest'
 import { FORMULAS } from '../data/formulas'
-import { formulaPaths, pageHtml, seoPages, sitemap, slug } from './pages'
+import { formulaPaths, homeStatic, howtoStatic, pageHtml, seoPages, sitemap, slug } from './pages'
 
 const TEMPLATE = `<!doctype html><html lang="da"><head>
 <meta name="description" content="x" /><link rel="canonical" href="https://unicodemaxxer.com/" />
@@ -44,5 +44,35 @@ describe('search-engine pages', () => {
     const xml = sitemap(pages)
     expect(xml.match(/<url>/g)?.length).toBe(pages.length + 2)
     expect(xml).toContain('<loc>https://unicodemaxxer.com/saadan-skriver-du/</loc>')
+  })
+
+  it('every page has exactly one <h1>, and it is not the same on two pages', () => {
+    const pages = seoPages()
+    const h1s = pages.map((p) => {
+      const found = pageHtml(TEMPLATE, p).match(/<h1[^>]*>.*?<\/h1>/g) ?? []
+      expect(found.length).toBe(1)
+      return found[0]
+    })
+    expect(new Set(h1s).size).toBe(pages.length)
+  })
+
+  it('the sitemap has a lastmod only where there is a date', () => {
+    const pages = seoPages()
+    const xml = sitemap(pages, { home: '2026-12-01', subject: { stats: '2026-12-02' } })
+    expect(xml).toContain('<loc>https://unicodemaxxer.com/</loc><lastmod>2026-12-01</lastmod>')
+    expect(xml).toContain('<loc>https://unicodemaxxer.com/statistik/</loc><lastmod>2026-12-02</lastmod>')
+    expect(xml).toMatch(/<loc>https:\/\/unicodemaxxer\.com\/mikrooekonomi\/<\/loc><\/url>/) // no date for micro
+    expect(sitemap(pages)).not.toContain('lastmod')
+  })
+
+  it('the home and how-to pages carry real content for search engines', () => {
+    const home = homeStatic()
+    expect(home.match(/<h1/g)?.length).toBe(1)
+    for (const dir of ['statistik', 'mikrooekonomi', 'makrooekonomi', 'saadan-skriver-du']) expect(home).toContain(`href="${dir}/"`)
+    expect(home).not.toContain('<main><main') // one main
+    const howto = howtoStatic('../')
+    expect(howto.match(/<h1/g)?.length).toBe(1)
+    expect(howto).toContain('<math')
+    expect(howto).toContain('href="../statistik/"')
   })
 })
