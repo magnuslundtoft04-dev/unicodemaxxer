@@ -60,6 +60,7 @@ export interface Page {
   description: string
   body: string // what goes in <main>
   crumbs: [string, string][] // [name, path] for the breadcrumb data
+  subject?: Subject // which bank file the page comes from (for the sitemap's lastmod)
 }
 
 const level = (l: number) => t.levels[l as 1 | 2 | 3]
@@ -77,7 +78,7 @@ function formulaPage(f: Formula, path: string, paths: Map<Formula, string>): Pag
   const body = `
       <div class="page help">
         <p class="hint"><a href="${up}${SUBJECT_DIR[f.subject]}/">${esc(subj)}</a> · ${esc(level(f.level))}</p>
-        <h2>${esc(pageName(f))}</h2>
+        <h1>${esc(pageName(f))}</h1>
         <div class="target"><span class="math">${renderWord(f.src)}</span></div>
         <h3>sådan skriver du den i word</h3>
         <p><code>${esc(f.src)}</code></p>
@@ -104,6 +105,7 @@ function formulaPage(f: Formula, path: string, paths: Map<Formula, string>): Pag
     description: `Sådan skriver du ${f.da.toLowerCase()} som ligning i Word: ${f.src} – formel fra ${subj}, med Words genveje forklaret. Øv dig i at skrive den hurtigt.`,
     body,
     crumbs: [['unicodemaxxer', ''], [subj, `${SUBJECT_DIR[f.subject]}/`], [pageName(f), path]],
+    subject: f.subject,
   }
 }
 
@@ -131,7 +133,7 @@ function subjectPage(s: Subject, paths: Map<Formula, string>): Page {
   const others = SUBJECTS.filter((x) => x !== s).map((x) => `<a href="${up}${SUBJECT_DIR[x]}/">${esc(t.subjectLong[x])}</a>`).join(' · ')
   const body = `
       <div class="page help">
-        <h2>formler i ${esc(subj)}</h2>
+        <h1>formler i ${esc(subj)}</h1>
         <p class="hint">Alle formlerne fra ${esc(subj)} på HA, og hvad du skriver for hver af dem i en Word-ligning. ${esc(t.helpLead)}</p>
         <p class="hint">Se også ${others} · <a href="${up}saadan-skriver-du/">${esc(t.nav.help)}</a></p>
         ${levels}
@@ -142,6 +144,7 @@ function subjectPage(s: Subject, paths: Map<Formula, string>): Page {
     description: `Alle formler i ${subj} til HA (CBS), vist som i Word og med præcis det, du skriver i Words ligningseditor (UnicodeMath) – fra basic til maxx.`,
     body,
     crumbs: [['unicodemaxxer', ''], [subj, path]],
+    subject: s,
   }
 }
 
@@ -149,6 +152,80 @@ function subjectPage(s: Subject, paths: Map<Formula, string>): Page {
 export function seoPages(): Page[] {
   const paths = formulaPaths()
   return [...SUBJECTS.map((s) => subjectPage(s, paths)), ...FORMULAS.map((f) => formulaPage(f, paths.get(f)!, paths))]
+}
+
+/**
+ * The site's header and footer around some content, written out as plain HTML
+ * (no React). `up` is the way back to the site's root: '' on the home page,
+ * '../' one folder down. The page's own title is the <h1> in `body`; the site
+ * name in the header is only a link, so every page has one unique <h1>.
+ */
+function shellHtml(body: string, up: string): string {
+  const nav = (['practice', 'race', 'bests'] as const)
+    .map((id) => `<a href="${up || './'}#${id}">${esc(t.nav[id])}</a>`)
+    .concat(`<a href="${up}saadan-skriver-du/">${esc(t.nav.help)}</a>`)
+    .join('\n          ')
+  return `<div class="wrap">
+      <header>
+        <p class="site"><a href="${up || './'}">unicodemaxxer</a></p>
+        <p class="tagline">${esc(t.tagline)}</p>
+        <nav>
+          ${nav}
+        </nav>
+      </header>
+      <main>${body}
+      </main>
+      <footer>
+        ${esc(t.madeBy)} <a href="https://www.linkedin.com/in/magnus-lundtoft-jensen/" target="_blank" rel="noopener noreferrer">magnus</a> &amp; <a href="https://www.linkedin.com/in/grzegorz-robaczyk/" target="_blank" rel="noopener noreferrer">grzegorz</a> ${esc(t.betweenLectures)}
+      </footer>
+    </div>`
+}
+
+/**
+ * Plain HTML for the home page, put inside <div id="root"> after the build:
+ * what search engines, link previews and anyone without JavaScript see. The
+ * app replaces it the moment it loads.
+ */
+export function homeStatic(): string {
+  const count = (s: Subject) => FORMULAS.filter((f) => f.subject === s).length
+  const subjects = SUBJECTS.map(
+    (s) => `<li><a href="${SUBJECT_DIR[s]}/">${esc(t.subjectLong[s])}</a> – ${count(s)} formler, fra basic til maxx</li>`,
+  ).join('')
+  return shellHtml(
+    `
+      <div class="page help">
+        <h1>Øv dig i at skrive ligninger i Word</h1>
+        <p>unicodemaxxer er et gratis øveværktøj til Words ligningseditor. Du ser en formel fra statistik, mikroøkonomi eller makroøkonomi, skriver den med Words egne genveje (lineært format, UnicodeMath), og siden tjekker, om den bygger op rigtigt, og går videre til den næste. Der er intet login. Lavet til HA-studerende på CBS, men det virker for alle, der skal skrive formler i Word.</p>
+        <h2>Formler du kan øve</h2>
+        <ul>${subjects}</ul>
+        <h2>Tre niveauer</h2>
+        <p>Niveauerne er basic, mid og maxx: fra de formler, der er nemmest at skrive, til dem med summer, rødder og brøker i brøker.</p>
+        <h2>Sådan skriver du ligninger i Word</h2>
+        <p>${esc(t.helpLead)} Genvejene til brøker, sænket og hævet skrift, kvadratrødder, summer og accenter står samlet på siden <a href="saadan-skriver-du/">sådan skriver du</a>.</p>
+        <h2>Kapløb</h2>
+        <p>Dyst mod op til ni venner: alle får de samme formler, og først til 12 vinder.</p>
+        <p><a href="./#practice">Start med at øve</a></p>
+      </div>`,
+    '',
+  )
+}
+
+/** The how-to-type page for search engines: every notation, what you type and how Word shows it. */
+export function howtoStatic(up: string): string {
+  const rows = CHEATSHEET.map(
+    (r) => `<tr><td class="mono src">${esc(r.src)}</td><td class="res"><span class="math">${renderWord(r.src)}</span></td><td class="hint">${esc(r.da)}</td></tr>`,
+  ).join('')
+  const subjects = SUBJECTS.map((s) => `<a href="${up}${SUBJECT_DIR[s]}/">${esc(t.subjectLong[s])}</a>`).join(' · ')
+  return shellHtml(
+    `
+      <div class="page help">
+        <h1>Sådan skriver du ligninger i Word</h1>
+        <p class="hint">${esc(t.helpLead)}</p>
+        <section class="help-level"><table class="cheat"><tbody>${rows}</tbody></table></section>
+        <p class="hint">Formlerne, hvor du bruger dem: ${subjects}</p>
+      </div>`,
+    up,
+  )
 }
 
 /**
@@ -165,24 +242,7 @@ export function pageHtml(template: string, p: Page): string {
     '@type': 'BreadcrumbList',
     itemListElement: p.crumbs.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
   }
-  const nav = (['practice', 'race', 'bests'] as const)
-    .map((id) => `<a href="${up}#${id}">${esc(t.nav[id])}</a>`)
-    .concat(`<a href="${up}saadan-skriver-du/">${esc(t.nav.help)}</a>`)
-    .join('\n          ')
-  const shell = `<div class="wrap">
-      <header>
-        <h1><a href="${up}">unicodemaxxer</a></h1>
-        <p class="tagline">${esc(t.tagline)}</p>
-        <nav>
-          ${nav}
-        </nav>
-      </header>
-      <main>${p.body}
-      </main>
-      <footer>
-        ${esc(t.madeBy)} <a href="https://www.linkedin.com/in/magnus-lundtoft-jensen/" target="_blank" rel="noopener noreferrer">magnus</a> &amp; <a href="https://www.linkedin.com/in/grzegorz-robaczyk/" target="_blank" rel="noopener noreferrer">grzegorz</a> ${esc(t.betweenLectures)}
-      </footer>
-    </div>`
+  const shell = shellHtml(p.body, up)
   const out = template
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(p.title)}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*"/, `$1${esc(p.description)}"`)
@@ -203,12 +263,23 @@ export function pageHtml(template: string, p: Page): string {
   return out
 }
 
+/** Dates (YYYY-MM-DD) of the last real change, from git; any may be missing. */
+export interface SitemapDates {
+  home?: string
+  howto?: string
+  subject?: Partial<Record<Subject, string>>
+}
+
 /** sitemap.xml with the home page, the how-to-type page and every page here. */
-export function sitemap(pages: Page[]): string {
-  const urls = ['', 'saadan-skriver-du/', ...pages.map((p) => p.path)]
+export function sitemap(pages: Page[], dates: SitemapDates = {}): string {
+  const urls: [string, string | undefined][] = [
+    ['', dates.home],
+    ['saadan-skriver-du/', dates.howto],
+    ...pages.map((p): [string, string | undefined] => [p.path, p.subject ? dates.subject?.[p.subject] : undefined]),
+  ]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}
+${urls.map(([u, d]) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `
 }

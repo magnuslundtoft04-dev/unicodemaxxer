@@ -1,0 +1,18 @@
+# unicodemaxxer
+
+> A free, Danish-language practice site for typing equations in Microsoft Word's equation editor (the linear format / UnicodeMath). Built for HA students at CBS, free to use, no login.
+
+You see a formula from statistics, microeconomics or macroeconomics, type it the way you would in a Word equation (for example x\bar=1/n \sum_(i=1)^n x_i), and the site checks that it builds up correctly. Three levels: basic, mid and maxx. There is also a race mode for up to ten players.
+
+## Pages
+
+- [Home / practice](https://unicodemaxxer.com/): the practice tool
+- [How to type equations in Word](https://unicodemaxxer.com/saadan-skriver-du/): shortcuts for fractions, scripts, roots, sums, accents and Greek letters
+- [Statistics formulas](https://unicodemaxxer.com/statistik/): every formula and what to type for it
+- [Microeconomics formulas](https://unicodemaxxer.com/mikrooekonomi/)
+- [Macroeconomics formulas](https://unicodemaxxer.com/makrooekonomi/)
+- [Sitemap](https://unicodemaxxer.com/sitemap.xml): one page per formula under /formler/
+
+## Source
+
+https://github.com/magnuslundtoft04-dev/unicodemaxxer
