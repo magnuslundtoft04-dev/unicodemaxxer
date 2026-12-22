@@ -4,6 +4,7 @@
 //
 //   round-start/<subject>/<level>/<time>    someone started typing in practice
 //   round-finish/<subject>/<level>/<time>   …and played the round to the end
+//                                           (/latex at the end of any of these: typed as LaTeX)
 //   skip/<subject>/<formula name>           a formula was skipped (too hard or wrong?)
 //   race-create, race-join                  a race room was made / joined
 //   race-start/<subject>/<level>            the host started a race
@@ -12,6 +13,7 @@
 // GoatCounter ignores localhost, so nothing is counted while developing.
 
 import type { Formula, Level, Subject } from '../data/formulas'
+import type { Format } from './format'
 import { store } from './util'
 
 declare global {
@@ -30,12 +32,14 @@ export function track(path: string, title = '') {
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9æøå]+/g, '-').replace(/^-|-$/g, '')
 
-export function roundKey(subject: Subject, level: Level, duration: number) {
-  return `${subject}/${level}/${duration || 'zen'}`
+const suffix = (format: Format) => (format === 'latex' ? '/latex' : '')
+
+export function roundKey(subject: Subject, level: Level, duration: number, format: Format = 'word') {
+  return `${subject}/${level}/${duration || 'zen'}` + suffix(format)
 }
 
-export function trackSkip(f: Formula) {
-  track(`skip/${f.subject}/${slug(f.name)}`, `${f.name}: ${f.src}`)
+export function trackSkip(f: Formula, format: Format = 'word') {
+  track(`skip/${f.subject}/${slug(f.name)}${suffix(format)}`, `${f.name}: ${f.src}`)
 }
 
 /**

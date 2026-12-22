@@ -27,7 +27,7 @@ function src(n: Src): string {
   return n.a === undefined || n.b === undefined ? '' : ` data-a="${n.a}" data-b="${n.b}"`
 }
 
-function isTall(nodes: Node[]): boolean {
+export function isTall(nodes: Node[]): boolean {
   return nodes.some((n) =>
     n.t === 'frac' || n.t === 'nary' ||
     (n.t === 'group' && isTall(n.body)) ||
@@ -68,6 +68,7 @@ function node(n: Node): string {
       return `<mi${src(n)}>${esc(n.v)}</mi><mo>&#x2061;</mo>`
     case 'mo': {
       const v = n.v === '-' ? '−' : n.v === '*' ? '∗' : n.v
+      if (n.tight) return `<mo lspace="0" rspace="0" stretchy="false"${src(n)}>${esc(v)}</mo>`
       const attr = v === '|' || v === '∣' ? ' stretchy="false"' : ''
       return `<mo${attr}${src(n)}>${esc(v)}</mo>`
     }
@@ -78,7 +79,7 @@ function node(n: Node): string {
     case 'ph':
       return `<mi class="ph"${src(n)}>⬚</mi>`
     case 'sp':
-      return `<mspace width="0.1667em" height="0.7em" depth="0.2em"${src(n)}/>`
+      return `<mspace width="${n.w ?? 0.1667}em" height="0.7em" depth="0.2em"${src(n)}/>`
     case 'lit':
       // not built up yet: show the character exactly as typed
       if (Array.from(n.v).length > 1) return `<mtext${src(n)}>${esc(n.v)}</mtext>`
@@ -86,18 +87,23 @@ function node(n: Node): string {
     case 'group':
       {
       if (n.open === SO) return n.body.length ? seq(n.body) : node({ t: 'ph', a: (n.oa ?? -1) + 1, b: (n.oa ?? -1) + 1 })
-      const tall = isTall(n.body)
+      const tall = n.tall ?? isTall(n.body)
       return `<mrow>${fence(n.open, tall, n.oa)}${seq(n.body)}${n.close ? fence(n.close, tall, n.ca) : ''}</mrow>`
     }
     case 'frac':
       return `<mfrac${n.atop ? ' linethickness="0"' : ''}>${row(n.num)}${row(n.den)}</mfrac>`
     case 'script': {
       const b = node(n.base)
+      if (n.over) {
+        const base = `<mrow>${b}</mrow>`
+        return n.sub && n.sup ? `<munderover>${base}${row(n.sub)}${row(n.sup)}</munderover>` : n.sub ? `<munder>${base}${row(n.sub)}</munder>` : `<mover>${base}${row(n.sup!)}</mover>`
+      }
       if (n.sub && n.sup) return `<msubsup><mrow>${b}</mrow>${row(n.sub)}${row(n.sup)}</msubsup>`
       if (n.sub) return `<msub><mrow>${b}</mrow>${row(n.sub)}</msub>`
       return `<msup><mrow>${b}</mrow>${row(n.sup!)}</msup>`
     }
     case 'acc':
+      if (n.acc === '̲') return `<munder><mrow>${node(n.base)}</mrow><mo>_</mo></munder>`
       // Not accent="true": Chrome then puts a bar or hat right on top of tall
       // letters (R̄ looked like a struck-out R). As a normal over-script it gets
       // a gap from the font, like in Word; the "acc" class keeps it full size.
@@ -110,7 +116,7 @@ function node(n: Node): string {
       // The invisible zero-width "(" is a strut: like Word's √, the sign is never
       // lower than a bracket, so √n and √x are as tall as √h and reach below the line.
       if (n.op === '√') return `<mrow class="rt"><mrow class="rt-in">${STRUT}${seq(n.body)}</mrow></mrow>`
-      return `<mroot>${row(n.body)}<mn>${n.op === '∛' ? 3 : 4}</mn></mroot>`
+      return `<mroot>${row(n.body)}${n.deg ? row(n.deg) : `<mn>${n.op === '∛' ? 3 : 4}</mn>`}</mroot>`
     case 'nary': {
       const op = `<mo${src(n)}>${n.op}</mo>`
       let head: string

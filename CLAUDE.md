@@ -7,7 +7,8 @@ Code. This file is how your two Claudes stay on the same page.
 
 A typing-practice site for **Word's equation format** (UnicodeMath / "linear
 format"): you see a rendered formula, you type it the way you'd type it in Word
-(`x\bar=1/n \sum_(i=1)^n x_i`), it checks the result and moves on.
+(`x\bar=1/n \sum_(i=1)^n x_i`), it checks the result and moves on. Word's format
+("unicode") is the default; the last setting, format, switches to **LaTeX**.
 Built for HA students at CBS: only formulas from **statistics, microeconomics
 and macroeconomics**, each in three levels (basic / mid / maxx).
 
@@ -52,6 +53,7 @@ npm install
 npm run dev      # local dev server
 npm test         # parser + formula bank tests – must pass before pushing
 npm run build    # type-check + production build
+npm run images   # a picture of every formula in dist/billeder/ (CI runs it before every deploy)
 npm run e2e      # browser smoke test on dist/ (every page, both languages,
                  # three formulas typed) – CI runs it before every deploy
 ```
@@ -64,6 +66,11 @@ npm run e2e      # browser smoke test on dist/ (every page, both languages,
 | `src/umath/render.ts` | tree → MathML. Roots are not `<msqrt>`: the sign is a stretched SVG background and the bar a border (`.rt` in styles.css), because the browser's own radical glitched with Cambria Math. An invisible zero-width `(` inside keeps √n as tall as a bracket, like Word's sign. |
 | `src/umath/word.ts` | replays typing key by key like Word (autobuildup) – what the field shows, and the final equation |
 | `src/umath/compare.ts` | canonical form + `matches()` – decides right/wrong |
+| `src/umath/latex.ts` | LaTeX source → the same tree (`parseLatex`), what LaTeX would complain about, and tree → LaTeX (`toLatex`) |
+| `src/umath/texRender.ts` | tree → MathML set the way TeX sets it (its spacing table, Latin Modern Math) |
+| `src/umath/convert.ts` | tree → Word's format, and LaTeX ↔ Word for the converter page |
+| `src/lib/format.ts` | `Format = 'word' \| 'latex'`, and which text, target and check go with it |
+| `src/components/TexField.tsx` | the answer field for LaTeX: a plain text box with the result under it |
 | `src/umath/controlWords.ts` | `\alpha` → α etc. Add control words here. |
 | `src/data/bank/*.txt` | **the formula bank** – one text file per subject, `name: formula` per line. Add formulas here. |
 | `src/data/bank/da.txt` | Danish name for every formula (`english name: dansk navn`) |
@@ -76,8 +83,12 @@ npm run e2e      # browser smoke test on dist/ (every page, both languages,
 | `src/components/Ladder.tsx` | the figures (`Person`, `Standing`, outfits), the spring (`useGlide`) and the podium |
 | `src/pages/*` | practice, race, how-to-type, your bests |
 | `index.html` head, `public/robots.txt`, `public/og.png` | search engines and link previews: Danish description, canonical, Open Graph, JSON-LD. Nothing on the page itself. |
-| `vite.config.ts` (`extraPages`) | the how-to-type page also at `/saadan-skriver-du/` (its own title and description), because search engines ignore `#help`. Same app, opens on that page. |
-| `src/seo/pages.ts` + `scripts/seo-pages.mjs` | after `vite build`: a static Danish page per formula (`/formler/<navn>/`) and per subject (`/statistik/` …) for search engines – the formula as Word builds it and what you type, in the site's own head, header and footer (site name is a link, the page's own title is its one `<h1>`) – and `sitemap.xml` with `lastmod` from git (so the deploy checks out the whole history). The home page and `/saadan-skriver-du/` also get plain HTML content inside `#root` (`homeStatic()`, `howtoStatic()`), which the app replaces when it loads. New bank formulas get a page automatically. `public/llms.txt` describes the site for AI search. |
+| `src/lib/site.ts` | **every address of the site**, da at the root and en under `/en/`, and the links `#practice/<subject or formula>/<format>` |
+| `src/data/symbols.ts`, `src/data/legend.ts` | the symbols with their own page (x-bar, sigma …), and what the letters in a formula stand for |
+| `src/seo/pages.ts` + `src/seo/text.ts` + `scripts/seo-pages.mjs` | after `vite build`: static pages for search engines, in Danish and English – one per formula, subject and symbol, with what you type in Word and LaTeX and copy buttons – and `sitemap.xml` with `lastmod` from git (so the deploy checks out the whole history). The app's own addresses (`/`, `/saadan-skriver-du/`, `/latex/`, `/latex-til-word/` and the same under `/en/`) get plain HTML inside `#root`, hidden while the app loads and replaced by it. New bank formulas get pages and a picture automatically; a test checks that every link leads somewhere. `public/llms.txt` describes the site for AI search. |
+| `src/pages/Convert.tsx` | LaTeX ↔ Word converter, at `/latex-til-word/`; not in the menu, only in the footer |
+| `scripts/formula-images.mjs` | the picture of each formula that link previews show |
+| `scripts/indexnow.mjs` | after a deploy: tells Bing and the others in IndexNow which pages changed (key file in `public/`) |
 
 ## How matching works
 
@@ -167,6 +178,24 @@ the bank several ways (extra spaces, a wrong letter or operator fixed with
 Backspace at every position, every box emptied and retyped, arrows through
 every box, Backspace/Delete at every caret stop).
 
+## LaTeX
+
+The bank is written once, in Word's format; the LaTeX is made from it
+(`latexOf()` in `compare.ts`). In LaTeX mode the field is plain source, as in
+any editor: nothing builds up, no key is special (Enter does nothing). **LaTeX
+is the reference:** an answer counts when real LaTeX (amsmath, amssymb) would
+compile it *and* it comes out as the target – `isDoneLatex()`. So `x_10` is not
+`x_{10}`, `\frac12` is ½, a missing `}` or an unknown command is not done, and
+`\bar x`, `\overline{x}`, `\left(`, `\dfrac`, `\,` and `{…}` in odd places are
+all fine. `src/umath/testdata/pdflatex.txt` holds what pdflatex said about 860
+formulas, right and wrong; `latex.test.ts` checks us against it (and against
+KaTeX, which is only a dev dependency). If you change the parser and disagree
+with that file, the file is right.
+
+Bests and usage events for LaTeX are kept apart (`-latex`, `/latex`). In a race
+the host picks the format for everyone; progress is still measured in Word's
+length (`ladderTotal`), so −3 to 12 is about the same amount of typing.
+
 ## The race
 
 2–10 players. Messages go through a public MQTT broker (`src/lib/room.ts`),
@@ -231,6 +260,8 @@ only) flow-state (untimed, called zen in the code) – 30 s is gone.
 - Many rooms run at once (one set of topics per code). Making a room listens
   1.3 s on the code first; if a host is already talking there, another code
   is picked (`Room.host` in `room.ts`), so two rooms never share a code.
+- The lobby has "copy a link": `#race/1234` opens the race page with the code
+  filled in.
 - Rooms are public topics on a public broker: only names and ladder places
   are sent. Anyone can publish to a room, so every incoming message goes
   through `cleanMsg()` in `Race.tsx` (types checked, numbers clamped, names cut

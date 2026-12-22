@@ -1,0 +1,862 @@
+# What real LaTeX says (pdflatex with amsmath and amssymb): does it compile inside \[ \]?
+# yes / no, then the source. Not written by hand: do not edit to make a test pass.
+yes x_ij
+yes x^10
+yes x_{10}
+yes \frac12
+yes \frac ab
+yes \frac1{2}
+yes \frac\alpha\beta
+no  \frac\sqrt2 3
+no  \frac{1}
+no  \frac{1}{2
+yes \frac{}{2}
+no  \frac
+yes \sqrt2
+yes \sqrt x
+yes \sqrt\alpha
+yes \sqrt[3]{x}
+yes \sqrt[3]x
+yes \sqrt\frac12
+yes \sqrt{}
+no  \sqrt
+yes \bar x
+yes \bar{x}
+yes \bar xy
+no  \bar\frac12
+no  \bar\sqrt2
+no  \bar\mathbf{x}
+yes \bar\bar{x}
+yes \hat{\hat{x}}
+yes \hat\beta_1
+yes \hat{\beta}_1^2
+no  \hat
+yes \bar{}
+yes \overline{x+y}
+yes \overline xy
+yes \widehat{\beta}
+no  x\bar
+no  x^2^3
+yes x^{2^3}
+yes {x^2}^3
+no  x_1_2
+no  x^2'
+yes x'^2
+no  x'_t^2
+yes x'_t
+yes x_t'
+yes x''
+yes x'''
+no  x^'
+yes x^\prime
+yes x^{\prime}
+yes x^2_1
+yes x_1^2
+yes ^2
+yes _1
+no  x_
+no  x^
+yes x^{}
+yes x_{}
+yes x^-1
+yes x^+
+yes x_\alpha
+yes x_\alpha\beta
+yes x^\frac12
+yes x^\frac{1}{2}
+no  x_\sqrt2
+no  x_\sqrt{2}
+no  x_\bar{y}
+no  x_\hat y
+yes x_\text{max}
+yes x_\mathrm{max}
+yes x_\mathbf{a}
+no  x_\operatorname{a}
+no  x_\binom{n}{k}
+no  x_\left(a\right)
+no  x_\sum
+no  x_\ln
+no  x_\min
+yes x_(1)
+yes x_{(1)}
+yes {x}
+no  {x
+no  x}
+yes {}
+no  }
+yes {{x}}
+yes {x_i}^2
+yes \left(x\right)
+no  \left(x
+no  \left(x)
+no  x\right)
+yes \left(\frac{a}{b}\right)^2
+yes \left(x\right]
+yes \left.x\right|
+yes \left.x\right|_{0}
+no  \left x\right)
+yes \left\{x\right\}
+no  \left{x\right}
+yes \left(\left(x\right)\right)
+no  {\left(x}\right)
+no  \left({x\right)}
+yes \left<x\right>
+yes \left\langle x\right\rangle
+yes \left|x\right|
+yes \left\lvert x\right\rvert
+no  \left\alpha x\right)
+yes \bigl(x\bigr)
+yes \big(x\big)
+no  \big x
+yes \left(a\middle|b\right)
+yes \{x\}
+yes \lbrace x\rbrace
+yes \|x\|
+yes 100\%
+yes 100%
+yes 100% x
+yes \%
+yes \$100
+no  $100
+no  a&b
+no  a#b
+yes \#
+yes \&
+yes a_b
+yes a\_b
+yes a~b
+yes a\,b
+yes a\;b
+yes a\:b
+yes a\!b
+yes a\ b
+yes a\quad b
+yes a\>b
+yes \sum_{i=1}^n x_i
+yes \sum\limits_{i=1}^n x_i
+yes \sum_{i=1}\limits^n x
+yes \sum^n_{i=1}
+yes \sum_i=1^n
+yes \sum_(i=1)^n
+no  x\limits_1
+yes \min\limits_x
+yes \int_0^1 f(x)\,dx
+yes \int\limits_0^1
+yes \lim_{x\to0}
+yes \prod_{i=1}^n
+yes \text{Var}(X)
+no  \text{a_b}
+yes \text{a b}
+yes \text ab
+no  \text{\alpha}
+yes \text{$x$}
+yes \mathrm{Var}(X)
+yes \mathrm{d}x
+yes \operatorname{Var}(X)
+yes \operatorname*{argmin}_x
+yes \mathbf{x}
+yes \mathbb{R}
+yes \mathcal{N}
+yes \mathbf x
+yes \mathit{SST}
+yes \boldsymbol{\beta}
+yes \binom{n}{k}
+yes \binom nk
+yes {n \choose k}
+yes n \choose k
+yes {n \atop k}
+yes {a \over b}
+yes a \over b
+no  a \over b \over c
+yes {a \over b}^2
+no  \frac{a \over b}{c}
+yes \not=
+yes \not\in
+yes \neq
+yes \ne
+yes \le
+yes \leq
+yes \leqslant
+yes \geqslant
+yes \iff
+yes \implies
+yes \to
+yes \cdots
+yes \dots
+yes \ldots
+yes a+\dots+b
+no  \alph
+no  \Alpha
+no  \foo
+no  \degree
+no  \inc
+yes \cdot
+yes \times
+yes \ast
+yes a*b
+yes \varnothing
+yes \emptyset
+yes \mid
+yes \vert
+yes \lvert x\rvert
+yes \ln x
+no  \lnx
+yes \ln(x)
+yes \log_2 x
+yes \exp(x)
+no  \argmax
+yes \max(a,b)
+yes \Pr(X)
+yes \displaystyle x
+yes \dfrac{a}{b}
+yes \tfrac12
+yes \cfrac{a}{b}
+yes f'(x)
+yes f'
+yes Y'_t
+yes \partial f
+yes \infty
+yes (x)^2
+yes )x(
+yes [0,1)
+yes |x|
+yes a/b
+yes a:b
+yes a<b
+yes a>b
+yes a\
+yes \
+yes \\
+yes "x"
+yes 0{,}25
+yes 0.25
+yes 1{=}2
+yes \dot{x}
+yes \ddot x
+yes \vec{x}
+yes \tilde{x}
+yes \underline{x}
+yes \frac{a}{b}'
+yes \frac{a}{b}^2
+yes \chi^2_{n-1}
+yes \chi_{n-1}^2
+yes \hat{\mu}_{x}
+yes e^{-\lambda}
+yes e^-\lambda
+yes x^{a}b
+yes x^{a^b}
+yes x_{a_b}
+no  x_{a}_{b}
+yes \sqrt{\frac{a}{b}}
+yes \sqrt[n]{x}
+no  \sqrt[n
+yes \sqrt[]{x}
+yes \left(\right)
+yes \cdot\cdot
+yes \sim N(0;1)
+yes \bar{x}'
+yes \bar{x'}
+yes \frac'2 
+no  \sqrt'
+yes \bar'
+no  x_'
+yes \bar{x}\pm z_{\frac{\alpha}{2}}
+yes \sum_{i=1}^{n}{x_i}
+no  \Delta\Q
+yes \overset{a}{b}
+yes \stackrel{a}{b}
+yes \mathrm x
+yes \mathrm{x_1}
+yes \mathrm{max}\,x
+yes x^\cdot
+yes x_=
+yes x_,
+yes x^!
+yes \pm\mp
+yes \mathbf{\alpha}
+yes \bar\hat x
+no  \hat\overline{x}
+no  \vec\frac12
+yes \sqrt\text{a}
+yes \sqrt\mathrm{a}
+no  \sqrt\bar x
+no  \sqrt\binom nk
+no  \frac\text{a}b
+no  \frac\bar x2
+yes \sum'_i
+yes \sum_i'
+no  \sum^n'
+yes \ln^2 x
+yes \ln_2^3 x
+yes \ln\limits_x
+no  x^{a}^{b}
+no  x'^{a}^b
+yes x_a'^b
+no  x_a^b'
+yes x''^2_3
+yes {x}'
+no  {x}^2_3'
+yes \left(x\right)'^2
+no  \left(x\right)_1_2
+yes \frac{x}{y}_1
+yes a^\pm
+no  a^\cdots
+no  a^\dots
+yes a_\infty^\infty
+yes a_\{
+yes a_\%
+no  a^\,
+no  a^~
+yes a_{}^{}
+yes a_{b_{c_{d}}}
+no  a_{b_{c}_{d}}
+yes \overset{*}x
+yes \underset{x}{\max}
+yes \stackrel{iid}\sim
+no  \overset
+yes \underline x
+yes \underline{x}_1
+yes \text{a $x_1$ b}
+no  \text{a $x_1 b}
+no  \text{ab
+no  \text
+yes \mathbb R
+yes \mathbb{R}^n
+yes x_\mathbb{R}
+yes \mathcal N(\mu,\sigma^2)
+no  \left(\frac{a}{b}\right
+yes \left(\frac{a}{b}\right.
+yes \left.\frac{a}{b}\right)
+yes \left[0;1\right)
+yes \left(a|b\right)
+yes \left(a\mid b\right)
+yes \Bigl[\frac{1}{2}\Bigr]
+yes \Bigg|x\Bigg|
+no  \bigl x
+no  \right)
+no  \middle|
+yes \frac{1}{n}{}\sum
+yes {}^2x
+yes a+{}^2b
+no  \mu\hat
+no  \beta_0\hat
+yes \hat{\beta_0}
+yes \sqrt[3]{x}^2
+yes \sqrt[2]{\frac ab}
+no  \sqrt{x
+yes \sqrt x^2
+yes \sqrt{x}_1
+yes n!
+yes k!(n-k)!
+yes P(A\cup B)
+yes P(\bar A)
+yes x\text{ if }y
+yes a\quad\text{hvis }b
+yes \neg A
+yes \lnot A
+yes A\setminus B
+yes A\subseteq B
+yes x\in\mathbb{R}
+yes x\notin A
+yes \Leftrightarrow
+yes \Longleftrightarrow
+yes \longrightarrow
+yes \approxeq
+yes \simeq
+yes \triangleq
+yes \perp
+yes \bot
+yes \hbar
+yes \ell
+yes \nabla f
+yes \sum\sum
+yes \sum_i\sum_j
+yes \int\int
+yes \iint
+yes \oint
+yes x\over y
+yes {x\over y}+1
+yes \frac{{a\over b}}{c}
+yes 1\over2
+yes \choose
+yes {n\choose}
+yes \over
+yes {\frac12}
+yes \sin x\cos y
+yes \operatorname{Cov}(X,Y)
+yes \operatorname{Cov}_x
+no  \operatorname
+no  \mathrm
+yes \mathrm{a b}
+yes \mathrm{a_b}
+no  \mathrm{a_b
+yes \textbf{x}
+yes \textit{x}
+yes \mbox{a}
+yes \bm{\beta}
+no  \Beta
+no  \Epsilon
+no  \omicron
+yes \geqq
+no  \lt
+no  \gt
+yes \dotsc
+yes \dotsb
+yes \hdots
+yes \ddots
+yes \vdots
+yes \prime
+yes x\prime
+yes \backslash
+yes \colon
+yes \S
+no  \euro
+yes \pounds
+no  \degree C
+yes ^\circ
+yes 90^\circ
+yes 90^{\circ}C
+yes \left\|x\right\|
+yes \left\Vert x\right\Vert
+yes \left\vert x\right\vert
+yes \left\lfloor x\right\rfloor
+yes \lfloor x\rfloor
+yes \lceil x\rceil
+yes \left/x\right/
+yes \left\uparrow x\right\downarrow
+yes x \\ y
+yes \,
+yes \!
+yes \ x
+yes \;=\;
+yes \displaystyle\sum_{i=1}^n x_i
+yes \textstyle\sum_{i=1}^n x_i
+yes {\displaystyle\frac12}
+no  \nolimits
+yes \sum\nolimits_i
+no  \limits
+no  x_{1
+no  x^{2
+no  x_{1}}
+no  {{x}
+no  \frac{a}}{b}
+no  \frac{a}{b}}
+no  \bar{x
+no  \hat{\beta
+no  \sum_{i=1
+yes \frac{\frac{a}{b}}{c}
+no  \frac\frac abc
+yes \frac12\frac34
+yes \frac 1 2
+yes \frac 12 3
+yes x _ 1
+yes x ^ 2 _ 1
+yes \bar  x
+yes \alpha\beta
+yes \alpha beta
+no  \alphabeta
+no  x_\mu_\nu
+yes x_\mu^\nu
+yes x_\mu'
+yes x_{\mu}'
+no  $x$
+yes 'Y_t=Y_t-Y_{t-1}
+no  (1+i_t)=(1+i_t^*)\left(\frac{E_t}{E_{t+1}^e}\right
+yes (\bar{A})=1-P(A)
+no  (\bar{x}-\bar{y}) \pm t_{n_x+n_y-2,\alpha/2}\sqtr{\frac{s_p^2}{n_x}+\frac{s_p^2}{n_y}}
+no  (\hat{p}_x-\hat{p}_y) \pm z_{\alpha/2}\sqrt{\fac{\hat{p}_x (1-\hat{p}_x)}{n_x}+\frac{\hat{p}_y (1-\hat{p}_y)}{n_y}}
+no  1+r_t=\frac{
+yes 1+r_t=\frac{1+i_t}{1+\pi_{t+}^e}
+yes =\frac{\$100-\$P_B}{\$P_B}
+yes A \cap B=\emptyset \Rightarrow P(A \cup B)=P(A)+PB()
+no  AC=AFC+AVC=\frac{F}{q}+\frac{VC}{q
+no  AP_L=\fra%c{q}{L}
+no  AP_L=\fra{cq}{L}
+yes AVC=\frac{w}{A_L}
+yes B_t-B_{t-1}=rB_{t-1}+^2\bar{G}_t-T_t
+no  B_t{=(1+r)B_{t-1}+\bar{G}_t-T_t
+yes C=c_0\frac+c_1 Y_D
+no  CV=\frac{s}{\ar{x}} \cdot 100\%
+yes Cor(X,Y)=\frac{Cov(X,Y)}{\sqrt{Var(X) \cdot Var(Y)}}
+no  Cov(X,Y)=E(XY)-\mu_X \u_Y
+no  Cov(X,Y)=\rho \cdot \sigmaX \cdot \sigma_Y
+yes Cov(X,Y)=\sum_x 
+yes Cov(X,Y)=\sum_x \sum_y (x-mu_X)(y-\mu_Y)P(x,y)
+yes DW \approx 2(1^-r_1 (e))
+yes DW=\frac{\sum_{t=2}^n (e_t-e_{t-1})^2}{\sum_{t=1}^n e_t2}
+no  DWL=\frac{1}{2}\Delta p\De
+no  E(W)=\mu_W=a\mu_X+b\u_Y
+no  E(X-Y)=\mu_X-\m
+yes E(X_1+\cdots+X_n)=n \cdot\mu_X
+yes E(n \cdot X)=n 
+yes E(n \cdot X)=n \frac\cdot \mu_X
+no  EU=\theta\sqrt{V_1}+(1-\theta)\sqrt{V_}
+no  E_ij}=\frac{R_i C_j}{n}
+no  E_t=\fra{c1+i_t}{1+i_t^*}E_{t+1}^e
+no  E_{ij}=\frac%{R_i C_j}{n}
+no  E_{ij}=\frac{R_i C_}j{n}
+yes En \cdot X)=n \cdot \mu_X
+no  F(u_n,z)=\fr
+yes F(x_0)
+yes F(x_0)=P(X \leq x0)
+no  F=\fac{\frac{SSR}{K}}{\frac{SSE}{n-K-1}}
+no  F=\frac{SS\fracR}{\frac{SSE}{n-2}}
+yes F=\frac{\frac{SSE(r)-SSE}{r}}{\cdots_e^2}
+no  F=\frac{\frac{SSR}{K}}{\fr\right)ac{SSE}{n-K-1}}
+no  F=\frca{\frac{SSG}{K-1}}{\frac{SSW}{n-K}}
+no  F_\bar{test}>F_{n_x-1;n_y-1;\alpha/2}
+no  F_{test}=\frac{\fra
+yes F_{test}=\frac{_sx^2}{s_y^2} \sim F_{n_x-1;n_y-1}
+yes F_{test}=\frac{s_x^2}{s_y^2} \sim F_{n_x1;n_y-1}
+yes F_{test}=t_{est}^2
+yes F_{test}>F_{n_x-1;ny-1;\alpha/2}
+yes H
+yes H_0:\beta_1=\beta_2=\cdot=\beta_K=0
+yes H_0:\beta_{K+1}=\beta_{K+2}=\cdots=\beta_{K+R}0
+yes H_0:\mu \geq \mu_0;H1:\mu<\mu_0
+yes H_0:\mu \leq \mu_0^;H_1:\mu>\mu_0
+no  H_0:\mu=\mu_0;H_1:\mu \neq \u_0
+no  H_0:\mu_x-\mu_y=D_0;H_1:\mu_x-\mu_y n\eq D_0
+no  H_0:\roh=0;H_1:\rho>0
+no  H_0:\u \leq \mu_0;H_1:\mu>\mu_0
+yes H_0:px=p_y;H_1:p_x \neq p_y
+yes I=b_0^2+b_1 Y-b_2 i
+no  IQR=Q_
+yes JB=n \cdot \left(\frac{Skewn_iess^2}{6}+\frac{(Kurtosis-3)^2}{24}\right) \sim \chi_2^2
+yes JB=n \cdot \left(\frac{Skweness^2}{6}+\frac{Kurtosis^2}{24}\right)
+no  JB>\chi_{2;\
+yes KV= \pm _t{n-K-1,\alpha/2}
+no  KV=F_\sqrt{R,n-K-R-1,\alpha}
+yes KV=F{R,n-K-R-1,\alpha}
+yes K\frac{\partial Q}{\partial K}+L
+no  K_t+1}=(1-\delta)K_t+I_t
+yes K_{t+1}=(1-\
+no  K_{t+1}=(1-\dela)K_t+I_t
+yes M=Rp\left(1+\frac{1}{\varepsilon}\right)
+no  MAD=\frac{1}{n_}\sum_{t=1}^n|Y_t-\hat{Y}_t|
+yes MAD=\frac{1}{n}\sum_{t=1}^n|_t-\hat{Y}_t|
+no  MAPE=\frac{1}{n}\sum_{t=1}^n \frac{|Y_t-\hatY}_t|}{|Y_t|}
+yes MC=\frac{\&Delta C}{\Delta q}
+yes MC=\frac{dV C}{dq}=\frac{dC}{dq}
+yes MC\frac{\Delta C}{\Delta q}
+yes MC^s=M^p+MC^g
+no  MPE=\frac{1}n}\sum_{t=1}^n \frac{Y_t-\hat{Y}_t}{Y_t}
+no  MPE=\frac{1}{n}\sum_{t=1}^n \frac{Y_t-\h1at{Y}_t}{Y_t}
+no  MP_L=\frac{\partial q}\partial L}
+no  MR=\frac{\Dela R}{\Delta Q}=p+\left(\frac{\Delta p}{\Delta Q}\right)Q
+no  MR=\frac{\Delta R}{\Delta Q}=p+\left(\frac{\Delta p}{\Delta Q}\right\bar)Q
+no  MR=p\left(1+\frac{1}{\vare
+no  MR=p\left(1+\frac{1}{\varepsion}\right)
+no  MRS=-\fac{MU_Z}{MU_B}
+yes MRS=-\frac{MU_Z}M{U_B}
+yes MRS=-\frac{U_1}{U_2}=-\frac{p_1}{p2}=MRT
+no  MRT=-\f
+no  MRT=-\rac{p_1}{p_2}
+yes MRTS=-\frac{MPL}{MP_K}=-\frac{w}{r}
+no  MRTS=-\frac{MP_L}{MP_K}=-\fac{w}{r}
+no  MRTS=-\frac{\alp^ha K}{\beta L}
+yes MRTS=\frac{MP_L}{MP_K}
+yes MR_TS=-\frac{MP_L}{MP_K}
+no  MSE=\frac{1}{n}\sum_{t=1}^n (Y_t-\hat{Y}{_t)^2
+no  MU_q=\frac{\partia lU}{\partial q}
+yes MU_q=frac{\partial U}{\partial q}
+yes P( \geq x)=1-P(X \leq x-1)
+no  P(A \cap B)=P(A) \cdot P(B) \Lefrightarrow P(A|B)=P(A)
+yes P(A \cap B)=P(A) \cdot P(B) \Leftrightarrow P(|B)=P(A)
+no  P(A \cup B)=P(A)+P(B)-P(A \ca{}p B)
+yes P(A)=\sum_{i=1}^K P(A|B_)P(B_i)
+yes P(A)=\sum_{i=1}^K P(A|Bi)P(B_i)
+yes P(A_1 cap A_2)=P(A_2|A_1) \cdot P(A_1)
+yes P(A_1|B)=\frac{P(B|A_1) cdot P(A_1)}{P(B)}
+no  P(A|B)=\frac{P(A \cap B){P(B)}
+yes P(B)=P(B|A_1) \cdot P(A_1)+P(B|A_2) \cdot (A_2)+\cdots
+yes P(B_1|A)=\frac{(PA|B_1)P(B_1)}{P(A|B_1)P(B_1)+P(A|B_2)P(B_2)}
+yes P(X \geq x)=1-P (X \leq x-1)
+no  P(X \leq x)=P\left(Z \leq \frac{x-\mu}{\sigma}\right
+yes P(X=x)=\binom{n}{x} \cdot p^x cdot (1-p)^{n-x}
+no  P(x)=\frac{C_x^S C_i_{n-x}^{N-S}}{C_n^N}
+yes P(x)=\frac{n!}{x!(n-)!}P^x (1-P)^{n-x}
+no  PV=\frac{f}{(1+i)^}
+no  PV=\frac{f}{1+i}+\frac{f}{(1+i)^2}+\cdots+\frac{f}(1+i)^t}
+no  P__it=\frac{\$Y_t}{Y_t}
+no  P_k^n=\rfac{n!}{(n-k)!}
+no  P_t=\frac{\$Yt_}{Y_t}
+yes Pt=\frac{\$Y_t}{Y_t}
+yes Q=Ap^varepsilon
+yes Q_t=\frac{D_{t+1}^e}{1+r{_1t}}+\frac{D_{t+2}^e}{(1+r_{1t})(1+r_{1t+1}^e)}+\cdots
+no  RMSE=\sqrt{\frac{1}{n}\sum_{t=1}^n (Y_
+yes R^2=\frac{SSR}{ST}=1-\frac{SSE}{SST}
+yes S=-c_0+(1-c_1)Y-T)
+yes SE(r_)=\sqrt{\frac{1+2\sum_{i=1}^{k-1}r_i^2}{n}}
+no  SE=\sqrt{\frac{\sigma_x^2}{n_x\sqrt}+\frac{\sigma_y^2}{n_y}}
+no  SE=\sqrt{\hat{p}_x \cdot \f1rac{1-\hat{p}_x}{n_x}+\hat{p}_y \cdot \frac{1-\hat{p}_y}{n_y}}
+yes SE=sqrt{\frac{s_x^2}{n_x}+\frac{s_y^2}{n_y}}
+yes SS=\frac{(n-1) \cdot s_{xy}^2}{s_x^2}
+no  SSE=(1-R^2) \cdot (n-1) \c\hatdot s_y^2
+yes SSE=1-R^2) \cdot (n-1) \cdot s_y^2
+no  SSE=\sum_{i{=1}^n e_i^2
+no  SSG=\sum_{i=1}^K n_i (\bar{&x}_i-\bar{x})^2
+no  SSG=\sum_{i=1}^K n_i (\bar{x}_i-\bar{x})2^
+yes SSR=R^^2 \cdot SST=R^2 \cdot s_y^2 \cdot (n-1)
+yes SSR=\hat{\beta}_1^2 \cdot (n1) \cdot s_x^2
+no  SSR=\sum_{i=1}^n (\hat{y}}_i-\bar{y})^2
+yes SST=SSR+SSE=\sum_{i=1}^1n (y_i-\bar{y})^2
+yes SST=SSR+SSE=\sum_{i=1}^n( y_i-\bar{y})^2
+yes SST=s_y^2 \cdot %(n-1)=\frac{SSR}{R^2}
+yes SS^R=\sum_{i=1}^n (\hat{y}_i-\bar{y})^2
+yes S_t=\frac{\gamma Y_t}{L_t}+1-\gamma)S_{t-s}
+yes Skewness=\frac{\frac{1}{n} \cdot \sum_{i=1}^n (x_i-\bar{x})^3}{ s^3}
+yes T_t\beta(L_t-L_{t-1})+(1-\beta)T_{t-1}
+yes U=\theta U(V_1)+(1-\theta)U(V_2)
+no  V(\Pi_t)=\frac{\Pit}{r_t+\delta}
+yes Va
+no  Var(X)=E\(X^2)-E(X)^2
+no  Var(X_1+\cdots+X_n)=n \cdot \si\right)gma_X^2
+yes Var(aX+bY)a^2 Var(X)+b^2 Var(Y)+2abCov(X,Y)
+yes Var(n \cdot X=n^2 \cdot \sigma_X^2
+yes X=X(Y^*\varepsilon)
+no  Y'_t=Y_t-\rho \sqrtY_{t-1}
+yes Y-Y_n-L(u-u_n)
+yes Y=C(Y-T)+I (Y,r)+\bar{G}+NX\left(Y,Y^*,\frac{1+i}{1+i^*}\bar{E}^e \right)
+yes Y=C(Y-T)+I(Y,r)+\bar{G}+NX\left(Y,^*,\frac{1+i}{1+i^*}\bar{E}^e \right)
+yes Y=C(Y-T)+I(Y,r)+\bar{G}NX(Y,Y^*,\varepsilon)
+no  Y=\frac{1}{1-c_1}[c_0+\bar{\hatI}+\bar{G}-c_1 T]
+no  Y=c_0+c_1 (Y-T)+b_0+b_1 Y-b_2 i+\bar{G\}
+no  Y_D \eqiv Y-T
+yes Y_D ^\equiv Y-T
+no  Y_i=\beta_0+\beta_1 \cdot \sqrtX_{i,1}+\beta_2 \cdot X_{i,2}+\cdots+\beta_K \cdot X_{i,K}+\varepsilon_i
+yes Y_n=L(1-u_n
+yes Y_t=T_t \cdot S_t \
+no  Y_t=\m+\varepsilon_t-\omega_1 \varepsilon_{t-1}
+no  Y_t=\mu+\varepsilon_t-\omega_1 \varepsilno_{t-1}-\omega_2 \varepsilon_{t-2}-\cdots-\omega_q \varepsilon_{t-q}
+no  Y_t=\mu+\varepsilon_t-\omega_1 \vxarepsilon_{t-1}
+no  Y_t=\mu+\varepsilon{_t-\omega_1 \varepsilon_{t-1}
+no  Y_t=\phi_0+\ph_1 Y_{t-1}+\varepsilon_t
+no  Y_t=\phi_0+\phi_1 Y_{t-1}+\phi_2 Y_{t-2}+\cdots+\phi_p Y_{t-p}+\var^epsilon_t
+no  Y_t=\phi_0+\phi_1 Y_{t-1}+\varepsiln_t-\omega_1 \varepsilon_{t-1}
+yes Y_t=\phi_0+\phi_11 Y_{t-1}+\varepsilon_t
+yes Y_t=c_0+c_1 Y_{t-1}+Y_{t-12}\bar-c_1 Y_{t-13}+e_t
+no  Z=\fra
+no  Z=\frac\hat{p}-P}{\sigma_{\hat{p}}}
+no  Z=\frac{X-\mu}{\s\left(igma}
+no  Z=\frac{X-nP%}{\sqrt{nP(1-P)}}
+no  Z=\frac{\bar{x}-\mu}{\frac{\siga}{\sqrt{n}}}
+no  Z=\frac{\hat{p}-P{\sigma_{\hat{p}}}
+yes Z_t{est}<-z_\alpha
+yes Z_{test}<-z
+no  Z_{test}=\fra\cdotc{(\hat{\mu}_x-\hat{\mu}_y)-D_0}{\sqrt{\frac{\sigma_x^2}{n_x}+\frac{\sigma_y^2}{n_y}}}
+yes Z_{test}=\frac{(\hat{\mu}_x-\hat{_\mu}_y)-D_0}{\sqrt{\frac{\sigma_x^2}{n_x}+\frac{\sigma_y^2}{n_y}}}
+no  Z_{test}=\frac{\hat{\mu}-\mu_0}{\frac{\sigma}{\sqrt{n}
+yes Z_{test}>
+no  Z_{t}est}>z_\alpha
+yes [(\hat{\mu}_x-\hat{\mu}_y)-t_{n_x+n_y-2;\\right)alpha/2} \cdot SE;(\hat{\mu}_x-\hat{\mu}_y)+t_{n_x+n_y-2;\alpha/2} \cdot SE]
+no  [(\hat{\mu}_x-\hat{\mu}_y)-z_{\alph/a2} \cdot SE;(\hat{\mu}_x-\hat{\mu}_y)+z_{\alpha/2} \cdot SE]
+yes [\bar{x}-k \cdot s;\bar{x} +k \cdot s]
+yes [\mu-2 \cdot \sigma;\mu{}+2 \cdot \sigma]
+no  [c \cdot (\hat{\beta}_j-t_{n-K-1;\alpha/2} \cdot s_{\hat{\beta}_j});c \cdot (\hat{\beta}_j+t_
+yes [c \cdot (\hat{\beta}_j-t_{n-K-1;\alpha/} \cdot s_{\hat{\beta}_j});c \cdot (\hat{\beta}_j+t_{n-K-1;\alpha/2} \cdot s_{\hat{\beta}_j})]
+no  \$P_B=\fac{\$100}{1+i}
+no  \$P__{1t}=\frac{100}{1+i_{1t}}
+yes \$V_t=\$z_t+\frac{\$_iz_{t+1}^e}{1+i_t}+\frac{\$z_{t+2}^e}{(1+i_t)(1+i_{t+1}^e)}+\cdots
+yes \$V_t=\$z_t+\frac{\$z_{t+1}^e}{1+i_t}+\frac{\$z_{t+2}^e}{(1+i_t)(1+i_{t+1}^e}+\cdots
+yes \$_B=\frac{\$100}{1+i}
+no  \Delta\hat{y}=\hatc \cdot \hat{\beta}_j
+yes \P_{2t}=\frac{100}{(1+i_{1t})(1+i_{1t+1}^e)}
+no  \at{y}=b_0+b_1 x_1+b_2 D
+no  \barx}=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}
+yes \bar{R}^2=1-\frac{\frac{SSE}{n-K-1}}{\frac{SST}{n-}1}
+no  \bar{X} \sim N\left(\mu;\frac{\sigma}{\sqrt{n}\right)
+no  \bar{X}=\frac{\bar{y}-\hat{\beta}_0}{\hat{\b^2eta}_1}
+no  \bar{d} \pm \frac{t_{n-1,\lpha/2}s_d}{\sqrt{n}}
+yes \bar{i}=r_n+^2\bar{\pi}
+yes \bar{x\hat}=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}
+no  \bar{x} \pm \frac{t_{n-1,\alp}ha/2}s}{\sqrt{n}}
+no  \bar{x}=\frac
+yes \bar{x}=\frac{\sum\cdot_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}
+no  \bar{x}=\frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_
+no  \bar{x}=\frac{\sum_{i=1}}^K f_i m_i}{n}
+no  \bar{x}=w_1 \cdot x_1+w_2 \cdot x_2+\cdots+w_k \cdo x_k
+no  \ch_{n-1}^2=\frac{(n-1)s^2}{\sigma_0^2}
+no  \chi^2=\sum_{i=1}^r \sum_{j=1}^c \frac(O_{ij}-E_{ij})^2}{E_{ij}}
+no  \chi_{n-1}^2=\fra{(n-1)s^2}{\sigma_0^2}
+no  \chi_{test}^2=\frac{(n-1) \cdot s^2}{\sigma_0^2} \sim \c_hi_{n-1}^2
+no  \chi_{test}^2>\chi_{n-1;\alha/2}^2
+yes \chi_{tet}^2>\chi_{n-1;\alpha/2}^2
+no  \fr\left(ac{d\pi}{dQ}=MR-MC=0
+no  \frac{(n-1)s^2}{\chi_{n-1,\alpha/2}^2}<\sigma^2<\frac{(n-1)\s^2}{\chi_{n-1,1-\alpha/2}^2}
+no  \frac{B_t}{Y_t}-\frac^2{B_{t-1}}{Y_{t-1}}=\frac{(r-g)B_{t-1}}{Y_{t-1}}+\frac{\bar{G}_t-T_t}{Y_t}
+yes \frac{B_t}{Y_t}=\frac{(1+r-g)B_{t-1}}1{Y_{t-1}}+\frac{\bar{G}_t-T_t}{Y_t}
+no  \frac{C}{N}=\fac{(1-s)Y}{N}
+yes \frac{C}{N}=\frac{(1{}-s)Y}{N}
+no  \frac{K^*}{N}=\left(\frc{s}{\delta}\right)^2
+no  \frac{MU_Z}{p_Z}=\^frac{MU_B}{p_B}
+no  \frac{Y^*}{N=\frac{s}{\delta}
+no  \frac{Y^*}{N}=\left(\frac{s}{\dlta}\right)^{\frac{\alpha}{1-\alpha}}
+no  \frac{Y}{AN}=f\left\cdot(\frac{K}{AN}\right)
+no  \frac{Y}{N}=\sqrt{\fac{K}{N}}
+no  \frac{\Delta p}{\De\left(lta\tau}=\frac{\eta}{\eta-\varepsilon}
+no  \frac{\cdotK^*}{N}=\left(\frac{s}{\delta}\right)^2
+no  \frac{\partial L}{\partia B}=MU_B-\lambda p_B=0
+no  \frac{d\pi(q)}{dq}=\frac{dR(q)}{dq}-\frac{dC(q)}{dq=0
+no  \frac{p-MC}{p}=-\frac\sqrt{1}{n\varepsilon}
+no  \frac{p-MC}{p}=-\frac{1}{\varepsion}
+yes \frac{p-MC}{p}=-frac{1}{\varepsilon}
+no  \frac{p_1}{p_2}=\frac{1+\frac{1}{\vare%psilon_2}}{1+\frac{1}{\varepsilon_1}}
+no  \f{rac{MU_Z}{p_Z}=\frac{MU_B}{p_B}
+no  \hat{Y_{t+p}=(L_t+pT_t)S_{t-s+p}
+no  \hat{Y}_{t+1}=\frac{Y_\bart+Y_{t-1}+\cdots+Y_{t-k+1}}{k}
+yes \hat{Y}_{t+p}=(L_+pT_t)S_{t-s+p}
+no  \hat{Y}_{t+p}=L_t+p}T_t
+yes \hat{\beta}_0=\bar{y}-\\hathat{\beta}_1 \cdot \bar{x}
+yes \hat{\beta}_1=\frac{s_{xy}}{s_x^2}=r_{y} \cdot \frac{s_y}{s_x}
+yes \hat{\beta}_j \pm t_{n-K-1,\alpha/2} \cdot s_{\hat{\beta}x_j}
+yes \hat{\beta}_x+\hat{\_beta}_{A \cdot x}
+no  \hat{\mu} \sim N\left(\mu;\frac{\sigma}{s\qrt{n}}\right)
+no  \hat{p}_0=\frac{n_x \hat&{p}_x+n_y \hat{p}_y}{n_x+n_y}
+no  \hat{y}=\hat{\be\barta}_0+\hat{\beta}_1 \cdot x_1+\hat{\beta}_2 \cdot x_2+\cdots+\hat{\beta}_K \cdot x_K
+yes \hat{y}=\hat{\beta}_0+\hat{\beta}_1 \\hatcdot x+\hat{\beta}_2 \cdot x^2
+no  \hat{y}=\hat{\beta}_0+\hat{\beta}_1 \cdot x+\hat{\beta}_2 \cdot& x^2
+no  \hat{y}=\hat{\beta}_0+\hat{\beta}_1 \cdot x_1+\hat{\beta}_2 \cdot x_2+\cdots+\hat{\bet}_K \cdot x_K
+yes \hat{y}=^b_0+b_1 x_1+b_2 D
+no  \hat{y}_{n+1} \pm t_{n-2,\alpha/2}\sqrt{\left(1+\frac{1}{n}+\frac{(x_{n+1}-\b{ar{x})^2}{\sum_{i=1}^n (x_i-\bar{x})^2}\right)s_e^2}
+yes \hat{}_{t+p}=L_t+pT_t
+no  \ha{y}_{n+1} \pm t_{n-2,\alpha/2}\sqrt{\left(1+\frac{1}{n}+\frac{(x_{n+1}-\bar{x})^2}{\sum_{i=1}^n (x_i-\bar{x})^2}\right)s_e^2}
+no  \igma=\frac{x_2-x_1}{z_2-z_1}
+no  \left(1-\^frac{1}{k^2}\right) \cdot 100\%
+yes \left[\hat{\mu}-t_{n-1;\alpha/2}^ \cdot s \cdot \sqrt{\frac{1}{n}+1};\hat{\mu}+t_{n-1;\alpha/2} \cdot s \cdot \sqrt{\frac{1}{n}+1}\right]
+no  \ln y=\ln\beta_0+\beta_1 \ln x_1+\beta_2 \ln x_2+\ln\varepsilo
+no  \ln\left(\frac{p}{1-p}\right)=b_0+b_1 X__1+\cdots+b_n X_n
+no  \m=u\frac{1}{N}\sum_{i=1}^N x_i
+no  \mu=\frac{1{\lambda}
+yes \mu=\frac{a+b}{}
+yes \mu=n \cdot p;\sigma^2=n \cdot p \cot (1-p)
+yes \mu=w_1 \cdot \mu_+(1-w_1) \cdot \mu_2
+no  \mu=w_1 \cdot \mu_1+w_2 \cdot m\u_2
+yes \mu_=x_1-z_1 \cdot \sigma
+no  \mu_Y=E(a+bX)=a+b\muX
+yes \mu_YE(a+bX)=a+b\mu_X
+yes \pi-\bar{\pi}=\left(\\barfrac{\alpha}{L}\right)(Y-Y_n)
+yes \pi-\pi^e=\left(\frac{alpha}{L}\right)(Y-Y_n)
+yes \pi_t-\pi_t^e=-\alpha(_ut-u_n)
+no  \pi_t-\pi_{t-1}=-\alpah(u_t-u_n)
+yes \pi_t-\pi_{t-}=-\alpha(u_t-u_n)
+yes \pi_t=\frac{Pt-P_{t-1}}{P_{t-1}}
+no  \pi_t=\pit^e+(m+z)-\alpha u_t
+no  \rac{B_t}{Y_t}=\frac{(1+r-g)B_{t-1}}{Y_{t-1}}+\frac{\bar{G}_t-T_t}{Y_t}
+no  \rho=\frac{Cov(X,Y)}{\sigma_X \sigam_Y}
+no  \rho=\frac{Var(X+Y)-\sigma_X^2-\sigma_Y^2}{2 \cdot \sigmaX \cdot \sigma_Y}
+no  \right)Y'_t=Y_t-Y_{t-1}
+no  \sgma^2=\theta(V_1-EV)^2+(1-\theta)(V_2-EV)^2
+no  \sigam_{\bar{x}}^2=\frac{\sigma^2}{n} \cdot \frac{N-n}{N-1}
+no  \sigm_a{\bar{x}}^2=\frac{\sigma^2}{n} \cdot \frac{N-n}{N-1}
+yes \sigma^2=E[(-\mu)^2]=\sum_x (x-\mu)^2 P(x)
+yes \sigma^2=\frac{1{}}{N}\sum_{i=1}^N (x_i-\mu)^2
+yes \sigma^2=\sum_x x^2 P(x)-\mu2
+no  \sigma^2=\theta(V_\left(1-EV)^2+(1-\theta)(V_2-EV)^2
+yes \sigma^2=nP\frac(1-P)
+yes \sigma^2=w_1 \cdot (\sigma_1^2+(\mu_1-\mu)^2)+w_2 \cdot (\sigma_2^2(\mu_2-\mu)^2)
+no  \sigma^2=w_1_i \cdot (\sigma_1^2+(\mu_1-\mu)^2)+w_2 \cdot (\sigma_2^2+(\mu_2-\mu)^2)
+yes \sigma_Y=|b| \cdot \sigma
+no  \sigma_{X-Y}^2=\sigm\fraca_X^2+\sigma_Y^2-2Cov(X,Y)
+yes \sigma_{\hat{1\mu}}=\frac{s}{\sqrt{n}}
+no  \sigma_{\hat{p}}=\sqrt{\fra{P(1-P)}{n}}
+yes \sum_{i=1}^n M{}B_i=MC
+yes \theta=\frac{p_1 q_1}{^Y}
+no  \varepsilo%n=\frac{\frac{\Delta Q}{Q}}{\frac{\Delta p}{p}}
+no  \varepsilon=\frac{\frac{\1Delta Q}{Q}}{\frac{\Delta p}{p}}
+yes \varepsilon=\frac{\partial Q}{\_partial p} \cdot \frac{p}{Q}
+yes \varepsilon=\varepsilon^*
+yes \varepsilon_i \sim N(0,\sigma^)
+no  \varepsilon_{Q,p_o}=\frac{\fra{\Delta Q}{Q}}{\frac{\Delta p_o}{p_o}}
+no  \xi=\frac_{\partial Q}{\partial Y} \cdot \frac{Y}{Q}
+yes \xi=\frac{\partial Q}{\partial Y} \cdot \frac{Y}{}Q
+no  \xi=\frac{\partila Q}{\partial Y} \cdot \frac{Y}{Q}
+yes \{chi_{n-1}^2=\frac{(n-1)s^2}{\sigma^2}
+yes _0:\mu \leq \mu_0;H_1:\mu>\mu_0
+yes _{test}=\frac{\hat{\beta}_j-\beta_j^*}{s_{\hat{\beta}_j}}
+yes b_ \pm t_{n-2,\alpha/2}s_{b_1}
+no  b_0=\bar{y}-b_1 \bar}{x}
+yes b_1 \pm t{n-2,\alpha/2}s_{b_1}
+yes b_1=\frac{\sum_{i=1}^n (x_i-\bar{x})(y_i-\bar{y)}}{\sum_{i=1}^n (x_i-\bar{x})^2}
+no  b_1=\frac{s%_{xy}}{s_x^2}
+no  c_1 \cdot X_{i,1+c_2 \cdot X_{i,2}+\cdots+c_K \cdot X_{i,K}=0
+no  d=\frac{\sum_{t=2}^n (e_t-e_{t-1})^2{\sum_{t=1}^n e_t^2}
+yes e_i=y_i-\hat{}y_i
+no  e_t=Y_t-\aht{Y}_t
+no  f(x)=\fra{c1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}
+no  g_Y=\frac{Y_t-Y_{t-1}}{Y_{t
+yes g_Y=g_Kg_A+g_N
+no  i=\bar{i
+no  i=\frac{\$100-\$P_B}{\ $P_B}
+yes i^=\frac{\$100-\$P_B}{\$P_B}
+no  i_t \aprox i_t^*-\frac{E_{t+1}^e-E_t}{E_t}
+no  i_t=\bar{i}+a(\pi_t-&\bar{\pi})-b(u_t-u_n)
+yes i_{2t} \approx \frac{1}{2}(i_{1t}+i_{11t+1}^e)
+yes k=\sqrt{\frac{}{1-p}}
+no  m=\frac{1}{1-c^_1-d_1+m_1}
+no  m=\rac{1}{1-c_1 (1-t)}
+no  n=\frac{0.25z_{\alpha/2}^}{ME^2}
+no  odds=e^b_0+b_1 X_1+\cdots+b_n X_n}
+no  odds=e^{b_0+b_1 X_1+\cots+b_n X_n}
+yes p1 q_1+p_2 q_2=Y
+no  p=\frac{MC}{1+\frac{1}{\arepsilon}}
+no  p=\frac{MC}{1+}\frac{1}{\varepsilon}}
+no  p=\frac{e^{b_0+b_1 X_1}}{1+e^{b_0+b_1 X_1}
+yes pi_t-\pi_t^e=-\alpha(u_t-u_n)
+yes q_1
+yes q_1=\frac{-m}{2b}
+no  q_1=\frac{a-m_}{2b}
+no  q_1=\frac{aY}{p^_1}
+yes q_1=q2=\frac{a-m}{3b}
+no  q_2=\frac{&(1-a)Y}{p_2}
+yes q_2=\frac{-am}{4b}
+no  q_2=\fra{(1-a)Y}{p_2}
+no  q_\sqrt1=\frac{a-m}{2b}
+yes r_k=\frac{\sum_{t=k+1}^n Y_t-\bar{Y})(Y_{t-k}-\bar{Y})}{\sum_{t=1}^n (Y_t-\bar{Y})^2}
+no  r_t \approx i_t-\pi_t+1}^e
+yes r_{xy}=\frac{s_{xy}'}{s_x s_y}
+yes r_{xy}=\hat{\beta}_1 \cdot \frac{s_x}{s_y}=\frac{s_{xy}}'{s_x \cdot s_y}
+yes r_{x}=\hat{\beta}_1 \cdot \frac{s_x}{s_y}=\frac{s_{xy}}{s_x \cdot s_y}
+yes residual \equiv g_Y-[\alpha g_N+(1-\alpha\frac)g_K]
+yes residual \equiv g_Y[-\alpha g_N+(1-\alpha)g_K]
+yes s f\left(\frac{K^*}{N}\right)=\frac{\delta K^*}{N}
+no  s=\sqrt{\frac{1}{n-1}\sum_{i=1}^n (x_i-\ar{x})^2}
+yes s^2=\frac{1}{n-1}\sum_{i=1}n (x_i-\bar{x})^2
+yes s_\varepsilon=\sqrt{\frac{SSE}{n-K-1} }
+no  s_\varesilon^2=\frac{SSE}{n-K-1}
+yes s_e^2=\frac{SSE}n{-2}
+yes s_e^2=\frac{S^2SE}{n-2}
+yes s_p^2=\frac{(n_x-1)s_x^2+(n_y-1)s_y^2}{n_x+n_y-}
+no  s_y=\sqrt{\frac{SST}{n-1}
+yes s_y^2=\frac{^SST}{n-1}
+no  s_{\hat{\beta}_1}=\fac{s_\varepsilon}{s_x \cdot \sqrt{n-1}}
+yes s_{b_1}^2=\frac{s_e^2}{\sum_{i=1}^n (x_i-\bar{x}^2}
+no  s_{xy}=r_{xy} \cdot s_x _i\cdot s_y
+no  sf\left(\frac{K}{AN}\right)=\rac{(\delta+g_A+g_N)K}{AN}
+no  sf\let(\frac{K}{AN}\right)=\frac{(\delta+g_A+g_N)K}{AN}
+no  t=\frac{\bar
+no  t=\frac{\bar{d}}{\frca{s_d}{\sqrt{n}}}
+no  t=\frac{\bar{x}-\mu_0}{\frac{s}{\sqrt{n^}}}
+yes t=\frac{b_1-\beta_1}{s_{b1}}
+yes t=\frac{bar{x}-\bar{y}}{\sqrt{\frac{s_p^2}{n_x}+\frac{s_p^2}{n_y}}}
+no  t_{test}=\frac{(\hat{\mu}_x-\ha't{\mu}_y)-D_0}{\sqrt{\frac{s_x^2}{n_x}+\frac{s_y^2}{n_y}}}
+yes t_{test}=\frac{(\hat{\mu}_x-\hat{\mu}_y)-D_0}{\sqrt{\frac{s_p^2}{n_x}+\frac{s{}_p^2}{n_y}}}
+no  t_{test}=\frac{(\hat{\mu}_x-\hat{\mu}_y)-D_0}{\sqr{\frac{s_x^2}{n_x}+\frac{s_y^2}{n_y}}}
+yes t_{test}=\frac{\hat{\mu}-\mu_0'}{\frac{s}{\sqrt{n}}} \sim t_{n-1}
+yes u
+no  u=\fra{U}{L}=\frac{U}{N+U}
+no  x=\mu+z_\alpha \cdo \sigma
+no  x=\mu-z_\alpha \cdot \igma
+no  x=\mu-z_\alpha \cdo}t \sigma
+yes y=\beta_0x_1^{\beta_1}x_2^{\beta_2}\varepsilon
+no  z=\frac{\barx}-\mu_0}{\frac{\sigma}{\sqrt{n}}}
+yes z=\frac{\bar{x}-\bar{y}}{\sqrt{\frac{\sigma_x^2}{n_x}+\\left(frac{\sigma_y^2}{n_y}}}
+yes z=\frac{\bar{}-\bar{y}}{\sqrt{\frac{\sigma_x^2}{n_x}+\frac{\sigma_y^2}{n_y}}}
+yes z=\frac{\hat{p}_x-\hat{p}_y}{\sqrt{\frac{\hat{p}_0 (1-hat{p}_0)}{n_x}+\frac{\hat{p}_0 (1-\hat{p}_0)}{n_y}}}
+yes z=\frac{x_i-\bar{x}}{^2s}
+no  z_{\alpha/2}=&\frac{ME}{SE}
+no  |Skewness|>2 \cdo t \sqrt{\frac{6}{n}}
+yes |Skewness|>2 \cot \sqrt{\frac{6}{n}}
+yes |Z_{test}|z_{\alpha/2}
+no  |r| \geq \frac{2}{\sqtr{n}}
+yes |t_{test}'|>t_{n-1;\alpha/2}

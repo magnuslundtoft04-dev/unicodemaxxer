@@ -8,7 +8,10 @@ describe('cleanMsg', () => {
     expect(cleanMsg({ type: 'hello', name: 'anna' })).toEqual({ type: 'hello', name: 'anna' })
     expect(cleanMsg({ type: 'progress', pos: 2.5, hops: 3 })).toEqual({ type: 'progress', pos: 2.5, hops: 3 })
     const lobby = cleanMsg({ type: 'lobby', players: { a: { name: 'anna', order: 0, pos: 0, hops: 0, look: 'suit' } }, settings: { subject: 'micro', level: 2, duration: 120 } })
-    expect(lobby).toEqual({ type: 'lobby', players: { a: { name: 'anna', order: 0, pos: 0, hops: 0, look: 'suit', gone: undefined } }, settings: { subject: 'micro', level: 2, duration: 120 } })
+    expect(lobby).toEqual({ type: 'lobby', players: { a: { name: 'anna', order: 0, pos: 0, hops: 0, look: 'suit', gone: undefined } }, settings: { subject: 'micro', level: 2, duration: 120, format: 'word' } })
+    // a room that types LaTeX; anything else (or an older version that sends nothing) is Word
+    const latex = cleanMsg({ type: 'lobby', players: {}, settings: { subject: 'micro', level: 2, duration: 120, format: 'latex' } })
+    expect(latex).toMatchObject({ settings: { format: 'latex' } })
   })
 
   it('drops what is not a message', () => {
@@ -27,8 +30,8 @@ describe('cleanMsg', () => {
   })
 
   it('falls back to sane settings', () => {
-    const m = cleanMsg({ type: 'start', players: {}, settings: { subject: 'chem', level: 9, duration: 'x' }, seed: 'NaN' })
-    expect(m).toEqual({ type: 'start', players: {}, settings: { subject: 'stats', level: 1, duration: 60 }, seed: 0 })
+    const m = cleanMsg({ type: 'start', players: {}, settings: { subject: 'chem', level: 9, duration: 'x', format: 'pdf' }, seed: 'NaN' })
+    expect(m).toEqual({ type: 'start', players: {}, settings: { subject: 'stats', level: 1, duration: 60, format: 'word' }, seed: 0 })
   })
 
   it('never lets in more than ten players', () => {

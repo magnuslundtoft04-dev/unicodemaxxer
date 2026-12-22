@@ -11,20 +11,21 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- For search engines and link previews only (nothing here is shown on the page).
-         Keep it true to what the site is; see public/robots.txt and public/sitemap.xml. -->
+         Keep it true to what the site is. The title and description are also in
+         src/seo/text.ts, which has them for every other address (a test keeps them alike). -->
     <meta
       name="description"
-      content="Øv dig i at skrive ligninger og formler i Word med Words egne genveje (lineært format, UnicodeMath). Formler fra statistik, mikro- og makroøkonomi til HA på CBS – gratis, og du kan dyste mod dine venner."
+      content="Øv dig i at skrive ligninger og formler i Word med Words egne genveje (lineært format, UnicodeMath) eller i LaTeX. Formler fra statistik, mikro- og makroøkonomi til HA på CBS – gratis, og du kan dyste mod dine venner."
     />
     <link rel="canonical" href="https://unicodemaxxer.com/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="unicodemaxxer" />
     <meta property="og:url" content="https://unicodemaxxer.com/" />
-    <meta property="og:title" content="unicodemaxxer – øv ligninger i Word: formler i statistik, mikro og makro" />
+    <meta property="og:title" content="unicodemaxxer – øv ligninger i Word og LaTeX: statistik, mikro og makro" />
     <meta
       property="og:description"
-      content="Skriv formler fra statistik, mikro- og makroøkonomi i Words ligningsformat (UnicodeMath) – hurtigere for hver runde. Gratis, på dansk og engelsk."
+      content="Øv dig i at skrive ligninger og formler i Word med Words egne genveje (lineært format, UnicodeMath) eller i LaTeX. Formler fra statistik, mikro- og makroøkonomi til HA på CBS – gratis, og du kan dyste mod dine venner."
     />
     <meta property="og:locale" content="da_DK" />
     <meta property="og:locale:alternate" content="en_GB" />
@@ -50,7 +51,7 @@
             "@id": "https://unicodemaxxer.com/#app",
             "url": "https://unicodemaxxer.com/",
             "name": "unicodemaxxer",
-            "description": "Øv dig i at skrive ligninger i Word med Words genveje (lineært format, UnicodeMath): formler fra statistik, mikroøkonomi og makroøkonomi, i tre niveauer, med en tabel over hvordan du skriver dem og kapløb mod dine venner.",
+            "description": "Øv dig i at skrive ligninger i Word med Words genveje (lineært format, UnicodeMath) eller i LaTeX: formler fra statistik, mikroøkonomi og makroøkonomi, i tre niveauer, med en tabel over hvordan du skriver dem og kapløb mod dine venner.",
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript",
@@ -58,19 +59,21 @@
             "isAccessibleForFree": true,
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "DKK" },
             "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
-            "keywords": "ligninger i Word, formler i Word, genveje til ligninger i Word, ligningseditor, UnicodeMath, lineært format, statistik, mikroøkonomi, makroøkonomi, HA, CBS, Word equation shortcuts",
+            "keywords": "ligninger i Word, formler i Word, genveje til ligninger i Word, ligningseditor, UnicodeMath, lineært format, statistik, mikroøkonomi, makroøkonomi, HA, CBS, LaTeX, LaTeX til Word, Word equation shortcuts, LaTeX to Word, typing practice",
             "isPartOf": { "@id": "https://unicodemaxxer.com/#website" }
           }
         ]
       }
     </script>
-    <title>unicodemaxxer – øv ligninger i Word: formler i statistik, mikro og makro</title>
+    <title>unicodemaxxer – øv ligninger i Word og LaTeX: statistik, mikro og makro</title>
     <script>
       // before the first paint (no flash): light, unless you picked dark with the moon
       document.documentElement.dataset.theme = 'light'
       try {
         if (JSON.parse(localStorage.getItem('umx:theme')) === 'dark') document.documentElement.dataset.theme = 'dark'
       } catch (e) {}
+      // the plain text inside #root is for when the app doesn't run (styles.css)
+      document.documentElement.classList.add('js')
     </script>
   </head>
   <body>

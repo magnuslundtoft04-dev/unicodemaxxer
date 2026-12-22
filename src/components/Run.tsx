@@ -3,12 +3,14 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Formula } from '../data/formulas'
-import { isDone, partialMatch, renderLive, renderWord } from '../umath/compare'
+import { renderLive } from '../umath/compare'
 import { applyInput, backspace, buildAll, deleteForward, extendSelection, moveCaret, moveVertical, snapCaret, tidy, wordAt, type Edit } from '../umath/word'
 import { formatTime, formulaNotations, formulaPoints, type RunResult, HINT_STUCK } from '../lib/util'
 import { hardestPart } from '../lib/hint'
+import { partOf, solves, sourceOf, targetOf, type Format } from '../lib/format'
 import { formulaName, useLang, useT } from '../lib/i18n'
 import { MathView } from './MathView'
+import { TexField } from './TexField'
 import { caretBox, posFromPoint, selectionRects, symbolAt, type CaretBox, type SelRect } from './caret'
 
 
@@ -17,6 +19,7 @@ type Snap = { s: string; a: number; c: number } // text, selection anchor, caret
 interface Props {
   formulas: Formula[]
   duration: number // seconds, 0 = zen
+  format?: Format // typed as in Word (default) or as LaTeX
   startNow?: boolean // race: clock runs from mount, not first key
   allowRestart?: boolean
   onRestart?: () => void
@@ -39,7 +42,7 @@ interface Props {
 /** The answer field takes at most this many characters (the longest formula is ~110). */
 const MAX_INPUT = 400
 
-export function Run({ formulas, duration, startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true, onStart, onSkip, reward }: Props) {
+export function Run({ formulas, duration, format = 'word', startNow, allowRestart = true, onRestart, onProgress, onFinish, onPartial, onSolved, hintAfter, allowPeek = true, showPoints = true, untimedLabel, allowStop = true, onStart, onSkip, reward }: Props) {
   const t = useT()
   const lang = useLang()
   const [idx, setIdx] = useState(0)
@@ -53,6 +56,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const [showAnswer, setShowAnswer] = useState(false)
   const done = useRef(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const texRef = useRef<HTMLTextAreaElement>(null) // the field, when it is LaTeX
   const fieldRef = useRef<HTMLLabelElement>(null)
   const targetRef = useRef<HTMLDivElement>(null)
   const runRef = useRef<HTMLDivElement>(null)
@@ -71,7 +75,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const bestPart = useRef(0) // the furthest you've been in the current formula, 0…1
 
   const formula = formulas[idx % formulas.length]
-  const target = useMemo(() => renderWord(formula.src), [formula])
+  const target = useMemo(() => targetOf(formula, format), [formula, format])
+  const source = sourceOf(formula, format)
 
   // long formulas shrink to fit the column instead of spilling out of it
   useLayoutEffect(() => {
@@ -101,13 +106,14 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     ro.observe(el)
     return () => ro.disconnect()
   }, [target])
-  const live = useMemo(() => (input ? renderLive(input) : ''), [input])
+  const live = useMemo(() => (input && format === 'word' ? renderLive(input) : ''), [input, format])
 
   const elapsed = startedAt ? (now - startedAt) / 1000 : 0
 
   const left = duration ? duration - elapsed : 0
 
-  useEffect(() => inputRef.current?.focus(), [])
+  const focus = () => (inputRef.current ?? texRef.current)?.focus()
+  useEffect(focus, [])
 
   // The caret and selection: arrow keys, Home/End, clicks and dragging move
   // them, like in Word. The browser's selection in the hidden input is kept in
@@ -264,8 +270,8 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     }
     setInput(value)
     select(p, p)
-    const solved = isDone(value, formula.src)
-    const part = solved ? 1 : partialMatch(value, formula.src)
+    const solved = solves(value, formula, format)
+    const part = solved ? 1 : partOf(value, formula, format)
     if (part > bestPart.current) {
       bestPart.current = part
       setMovedAt(Date.now())
@@ -276,14 +282,14 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
       const r = {
         ...result,
         solved: result.solved + 1,
-        points: result.points + (peeked ? 0 : formulaPoints(formula)),
+        points: result.points + (peeked ? 0 : formulaPoints(formula, format)),
         chars: result.chars + value.length,
         notations: (result.notations ?? 0) + (peeked ? 0 : formulaNotations(formula)),
       }
       setResult(r)
       onProgress?.(r)
       if (!peeked) {
-        const pts = formulaPoints(formula)
+        const pts = formulaPoints(formula, format)
         const text = reward ? reward(formula, pts) : showPoints ? '+' + pts : null
         if (text) {
           // float up to the right of the formula that was just solved, never over it
@@ -367,6 +373,17 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
     if (['Enter', 'Escape', 'Tab'].includes(e.key)) e.stopPropagation()
   }
 
+  // LaTeX is a plain text box: only the keys of the round are ours
+  function onTexKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Tab') {
+      if (!flash) next(true)
+    } else if (e.key === 'Escape') escape()
+    else if (e.key !== 'Enter') return
+    else if (e.shiftKey && allowPeek) toggleAnswer()
+    e.preventDefault()
+    e.stopPropagation()
+  }
+
   function toggleAnswer() {
     setPeeked(true)
     setShowAnswer((v) => !v)
@@ -382,7 +399,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   // a control button was clicked: do it, and keep typing in the answer
   function act(f: () => void) {
     f()
-    inputRef.current?.focus()
+    focus()
   }
 
   // the hint is for being stuck, not for being slow: enough time on the formula
@@ -390,7 +407,7 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
   const showHint = !!hintAfter && !!startedAt && !flash && now - shownAt > hintAfter(formula) * 1000 && now - movedAt > HINT_STUCK * 1000
 
   return (
-    <div ref={runRef} className="run">
+    <div ref={runRef} className={format === 'latex' ? 'run tex' : 'run'}>
       <div ref={targetRef} className={'target' + (flash ? ' ok' : '')}>
         <span className="target-in">
           <MathView mathml={target} />
@@ -431,51 +448,62 @@ export function Run({ formulas, duration, startNow, allowRestart = true, onResta
 
       {/* The real input is invisible; what you see is the equation as Word
           would show it right now, built up on space, = , + and so on. */}
-      <label ref={fieldRef} className={'answer' + (flash ? ' ok' : '')} onMouseDown={onMouseDown} onDoubleClick={onDoubleClick}>
-        <input
-          ref={inputRef}
+      {format === 'latex' ? (
+        <TexField
+          fieldRef={texRef}
           value={input}
-          onChange={(e) => onChange(e.target)}
-          onKeyDown={onKeyDown}
-          onSelect={readCaret}
-          onCopy={onCopy}
-          spellCheck={false}
-          autoComplete="off"
-          autoCapitalize="off"
-          autoCorrect="off"
-          aria-label={t.yourAnswer}
+          onChange={(v) => change(v, v.length)}
+          onKeyDown={onTexKeyDown}
+          placeholder={idx === 0 && !startedAt ? t.placeholderTex : null}
+          ok={flash}
         />
-        {live ? (
-          <span className="typed">
-            {selRects.map((r, i) => (
-              <span key={i} className={`sel ${r.kind}`} style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
-            ))}
-            <MathView mathml={live} fit />
-            {caretAt && (
-              <span
-                key={caret}
-                className="caret moved"
-                style={{ left: caretAt.left, top: caretAt.top, height: Math.max(caretAt.height, 15) }}
-              />
-            )}
-          </span>
-        ) : (
-          <span className="typed">
-            <span className="caret" />
-            {idx === 0 && !startedAt && <span className="hint placeholder">{t.placeholder}</span>}
-          </span>
-        )}
-      </label>
+      ) : (
+        <label ref={fieldRef} className={'answer' + (flash ? ' ok' : '')} onMouseDown={onMouseDown} onDoubleClick={onDoubleClick}>
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={(e) => onChange(e.target)}
+            onKeyDown={onKeyDown}
+            onSelect={readCaret}
+            onCopy={onCopy}
+            spellCheck={false}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            aria-label={t.yourAnswer}
+          />
+          {live ? (
+            <span className="typed">
+              {selRects.map((r, i) => (
+                <span key={i} className={`sel ${r.kind}`} style={{ left: r.left, top: r.top, width: r.width, height: r.height }} />
+              ))}
+              <MathView mathml={live} fit />
+              {caretAt && (
+                <span
+                  key={caret}
+                  className="caret moved"
+                  style={{ left: caretAt.left, top: caretAt.top, height: Math.max(caretAt.height, 15) }}
+                />
+              )}
+            </span>
+          ) : (
+            <span className="typed">
+              <span className="caret" />
+              {idx === 0 && !startedAt && <span className="hint placeholder">{t.placeholder}</span>}
+            </span>
+          )}
+        </label>
+      )}
 
       {showHint && (
         <div className="hint-pop">
-          {t.stuck} <code className="mono">{hardestPart(formula.src)}</code>
+          {t.stuck} <code className="mono">{hardestPart(source)}</code>
         </div>
       )}
 
       {showAnswer && (
         <div className="peek mono">
-          {formula.src} <span className="hint">{t.noPoints}</span>
+          {source} <span className="hint">{t.noPoints}</span>
         </div>
       )}
 

@@ -1,5 +1,5 @@
 // The race hint: after a while without solving, show how to type the hardest
-// part of the formula – exactly as you'd type it in Word.
+// part of the formula – exactly as you'd type it in Word (or in LaTeX).
 
 /** Split a typed formula into its top-level terms (at = + − ± outside brackets). */
 function terms(src: string): string[] {
@@ -28,7 +28,7 @@ function terms(src: string): string[] {
 /** How many Word tricks a piece of typed formula uses. */
 function tricks(t: string): number {
   return (
-    (t.match(/\//g)?.length ?? 0) * 2 +
+    (t.match(/\/|\\(frac|binom)(?![a-z])/g)?.length ?? 0) * 2 +
     (t.match(/[_^]/g)?.length ?? 0) +
     (t.match(/\\(sqrt|sum|prod|int)/g)?.length ?? 0) * 3 +
     (t.match(/\\(bar|hat|tilde|dot)/g)?.length ?? 0) * 2 +

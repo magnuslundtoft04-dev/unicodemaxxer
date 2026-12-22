@@ -1,37 +1,45 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Practice } from './pages/Practice'
 import { Race } from './pages/Race'
 import { CheatSheet } from './pages/CheatSheet'
 import { Bests } from './pages/Bests'
+import { Convert } from './pages/Convert'
 import { Flags } from './components/Flags'
 import { ThemeToggle } from './components/ThemeToggle'
 import { Guard } from './components/Guard'
 import { LangContext, LANGS, STRINGS, type Lang } from './lib/i18n'
+import { APP_PATHS, SUBJECT_PATHS, SYMBOL_PATHS, whereAmI } from './lib/site'
 import { store } from './lib/util'
+import { SUBJECTS } from './data/formulas'
 
 const PAGES = {
   practice: <Practice />,
   race: <Race />,
   bests: <Bests />,
   help: <CheatSheet />,
+  convert: <Convert />,
 }
 type PageId = keyof typeof PAGES
+// the converter is not in the menu: it has its own address, linked from "how to type"
+const MENU: Exclude<PageId, 'convert'>[] = ['practice', 'race', 'bests', 'help']
+
+// the address says which page and language to open (/saadan-skriver-du/, /en/ …)
+const HERE = whereAmI(location.pathname)
 
 function pageFromHash(): PageId {
   // #practice/makro: the part after the slash picks the subject (see Practice)
   const h = location.hash.slice(1).split('/')[0]
   // own keys only: #toString or #constructor must not count as a page
   if (Object.prototype.hasOwnProperty.call(PAGES, h)) return h as PageId
-  // /saadan-skriver-du/ (the address search engines know the help page by, see vite.config.ts)
-  return !h && /\/saadan-skriver-du\/?$/.test(location.pathname) ? 'help' : 'practice'
+  return h || HERE.page === 'home' ? 'practice' : HERE.page === 'convert' ? 'convert' : 'help'
 }
 
-// Danish unless you picked English with the flag. Only a click on a flag is
-// saved ('language'); the old 'lang' key was saved on every visit, so it says
+// Danish, or English on an address under /en/, unless you picked one with the
+// flags. Only a click on a flag is saved ('language'); the old 'lang' key was saved on every visit, so it says
 // nothing about a choice and is ignored.
 function savedLang(): Lang {
-  const l = store.get<string>('language', 'da')
-  return (LANGS as string[]).includes(l) ? (l as Lang) : 'da'
+  const l = store.get<string>('language', HERE.lang)
+  return (LANGS as string[]).includes(l) ? (l as Lang) : HERE.lang
 }
 
 function pickLang(l: Lang, set: (l: Lang) => void) {
@@ -72,7 +80,7 @@ export default function App() {
           {/* phones: Word's equation editor is a pc thing, so say so (shown by CSS on touch screens only) */}
           <p className="phone-notice">{t.phoneNotice}</p>
           <nav>
-            {(Object.keys(PAGES) as PageId[]).map((id) =>
+            {MENU.map((id) =>
               id === page ? (
                 <b key={id}>{t.nav[id]}</b>
               ) : (
@@ -100,6 +108,15 @@ export default function App() {
             grzegorz
           </a>{' '}
           {t.betweenLectures}
+          <p className="more">
+            {t.formulas}:{' '}
+            {SUBJECTS.map((s) => (
+              <Fragment key={s}>
+                <a href={HERE.root + SUBJECT_PATHS[lang][s]}>{t.subjectShort[s]}</a> ·{' '}
+              </Fragment>
+            ))}
+            <a href={HERE.root + SYMBOL_PATHS[lang]}>{t.symbols}</a> · <a href={HERE.root + APP_PATHS[lang].convert}>{t.convertTitle}</a>
+          </p>
         </footer>
       </div>
     </LangContext.Provider>
