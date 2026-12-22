@@ -6,13 +6,14 @@
 
 import { createContext, useContext } from 'react'
 import type { Formula, Level, Subject } from '../data/formulas'
+import type { Format } from './format'
 
 export type Lang = 'en' | 'da'
 export const LANGS: Lang[] = ['en', 'da']
 
 const en = {
   langName: 'English',
-  tagline: 'get fast at typing equations in word',
+  tagline: 'get fast at typing equations in word and latex',
   phoneNotice: 'made for a computer with a keyboard – open it on a pc to practise',
   toDark: 'dark theme',
   toLight: 'light theme',
@@ -30,6 +31,8 @@ const en = {
   subjectShort: { stats: 'stats', micro: 'micro', macro: 'macro' } as Record<Subject, string>,
   subjectLong: { stats: 'statistics', micro: 'microeconomics', macro: 'macroeconomics' } as Record<Subject, string>,
   levels: { 1: 'basic', 2: 'mid', 3: 'maxx' } as Record<Level, string>,
+  format: 'format',
+  formats: { word: 'unicode', latex: 'latex' } as Record<Format, string>,
   seconds: (s: number) => `${s}s`,
   zen: 'flow-state',
   firstTo12: 'first to 12', // the untimed race
@@ -40,6 +43,18 @@ const en = {
   solved: 'solved',
   pts: 'pts',
   placeholder: 'type it like you would in word …',
+  placeholderTex: 'type it like you would in latex …',
+  // what LaTeX would complain about, under the answer
+  texUnknown: (c: string) => `latex knows no ${c}`,
+  texMissingArg: (c: string) => `${c} needs { } around what comes next`,
+  texMisplaced: (c: string) => (c === '\\over' ? 'only one \\over in each { }' : c === '$' ? 'no $ needed: this is math already' : `${c} needs a backslash: \\${c}`),
+  texProblem: {
+    doubleSup: 'two ^ on the same base',
+    doubleSub: 'two _ on the same base',
+    extraBrace: 'one } too many',
+    left: '\\left and \\right go in pairs',
+  },
+  texComment: '% starts a comment – write \\%',
   yourAnswer: 'your answer',
   stuck: 'stuck? the hard part is typed',
   noPoints: '(no points for this one)',
@@ -54,10 +69,17 @@ const en = {
   resultLine: (solved: number, skipped: number, perMin: number | null) =>
     `${solved} solved · ${skipped} skipped` + (perMin === null ? '' : ` · ${perMin.toFixed(1)} notations/min`),
   again: 'again',
+  copyResult: 'copy result',
+  copied: 'copied',
+  // what "copy result" puts on the clipboard, for a group chat
+  share: (points: number, what: string, time: string, url: string) => `${points} pts on unicodemaxxer (${what}, ${time}) – can you beat it? ${url}`,
 
   // how to type
-  helpTitle: 'how to type it in word',
-  helpLead: 'In Word, Alt+= starts an equation. Press space to finish a notation.',
+  helpTitle: { word: 'how to type it in word', latex: 'how to type it in latex' } as Record<Format, string>,
+  helpLead: {
+    word: 'In Word, Alt+= starts an equation. Press space to finish a notation.',
+    latex: 'In LaTeX, an equation goes between $ and $. Commands start with \\ and take one symbol, or everything in { }.',
+  } as Record<Format, string>,
   nothingNew: 'nothing new here – what you know from the level above is enough',
 
   // your bests
@@ -76,7 +98,8 @@ const en = {
   join: 'join',
   connecting: 'connecting…',
   room: 'room',
-  sendCode: 'send this code to the others',
+  sendCode: 'send this code to the others, or',
+  copyLink: 'copy a link',
   inTheRoom: 'in the room',
   waitingJoin: 'waiting for someone to join…',
   start: 'start',
@@ -105,7 +128,7 @@ export type Strings = typeof en
 
 const da: Strings = {
   langName: 'Dansk',
-  tagline: 'bliv hurtig til at skrive ligninger i word',
+  tagline: 'bliv hurtig til at skrive ligninger i word og latex',
   phoneNotice: 'lavet til en computer med tastatur – åbn den på en pc for at øve',
   toDark: 'mørkt tema',
   toLight: 'lyst tema',
@@ -121,6 +144,8 @@ const da: Strings = {
   subjectShort: { stats: 'stat', micro: 'mikro', macro: 'makro' },
   subjectLong: { stats: 'statistik', micro: 'mikroøkonomi', macro: 'makroøkonomi' },
   levels: { 1: 'basic', 2: 'mid', 3: 'maxx' },
+  format: 'format',
+  formats: { word: 'unicode', latex: 'latex' },
   seconds: (s: number) => `${s}s`,
   zen: 'flow-state',
   firstTo12: 'først til 12',
@@ -130,6 +155,17 @@ const da: Strings = {
   solved: 'løst',
   pts: 'point',
   placeholder: 'skriv den, som du ville i word …',
+  placeholderTex: 'skriv den, som du ville i latex …',
+  texUnknown: (c) => `latex kender ikke ${c}`,
+  texMissingArg: (c) => `${c} skal have { } om det næste`,
+  texMisplaced: (c) => (c === '\\over' ? 'kun én \\over i hver { }' : c === '$' ? 'ingen $ her: det er allerede matematik' : `${c} skal have en backslash: \\${c}`),
+  texProblem: {
+    doubleSup: 'to ^ på det samme',
+    doubleSub: 'to _ på det samme',
+    extraBrace: 'der er en } for meget',
+    left: '\\left og \\right skal følges ad',
+  },
+  texComment: '% starter en kommentar – skriv \\%',
   yourAnswer: 'dit svar',
   stuck: 'sidder du fast? det svære stykke skrives',
   noPoints: '(ingen point for denne)',
@@ -143,9 +179,15 @@ const da: Strings = {
   resultLine: (solved, skipped, perMin) =>
     `${solved} løst · ${skipped} sprunget over` + (perMin === null ? '' : ` · ${perMin.toFixed(1).replace('.', ',')} notationer/min`),
   again: 'igen',
+  copyResult: 'kopiér resultat',
+  copied: 'kopieret',
+  share: (points, what, time, url) => `${points} point på unicodemaxxer (${what}, ${time}) – kan du slå det? ${url}`,
 
-  helpTitle: 'sådan skriver du det i word',
-  helpLead: 'I Word starter Alt+= en ligning. Tryk mellemrum for at færdiggøre notation.',
+  helpTitle: { word: 'sådan skriver du det i word', latex: 'sådan skriver du det i latex' },
+  helpLead: {
+    word: 'I Word starter Alt+= en ligning. Tryk mellemrum for at færdiggøre notation.',
+    latex: 'I LaTeX står en ligning mellem $ og $. Kommandoer starter med \\ og gælder ét tegn eller alt i { }.',
+  },
   nothingNew: 'intet nyt her – det fra niveauet over er nok',
 
   bestsTitle: 'dine rekorder',
@@ -162,7 +204,8 @@ const da: Strings = {
   join: 'deltag',
   connecting: 'forbinder…',
   room: 'rum',
-  sendCode: 'send koden til de andre',
+  sendCode: 'send koden til de andre, eller',
+  copyLink: 'kopiér et link',
   inTheRoom: 'i rummet',
   waitingJoin: 'venter på, at nogen deltager…',
   start: 'start',

@@ -82,7 +82,7 @@ function formulaPage(f: Formula, path: string, paths: Map<Formula, string>): Pag
         <div class="target"><span class="math">${renderWord(f.src)}</span></div>
         <h3>sådan skriver du den i word</h3>
         <p><code>${esc(f.src)}</code></p>
-        <p class="hint">${esc(t.helpLead)}</p>
+        <p class="hint">${esc(t.helpLead.word)}</p>
         ${
           rows.length
             ? `<section class="help-level"><table class="cheat"><tbody>${rows
@@ -134,7 +134,7 @@ function subjectPage(s: Subject, paths: Map<Formula, string>): Page {
   const body = `
       <div class="page help">
         <h1>formler i ${esc(subj)}</h1>
-        <p class="hint">Alle formlerne fra ${esc(subj)} på HA, og hvad du skriver for hver af dem i en Word-ligning. ${esc(t.helpLead)}</p>
+        <p class="hint">Alle formlerne fra ${esc(subj)} på HA, og hvad du skriver for hver af dem i en Word-ligning. ${esc(t.helpLead.word)}</p>
         <p class="hint">Se også ${others} · <a href="${up}saadan-skriver-du/">${esc(t.nav.help)}</a></p>
         ${levels}
       </div>`
@@ -201,7 +201,7 @@ export function homeStatic(): string {
         <h2>Tre niveauer</h2>
         <p>Niveauerne er basic, mid og maxx: fra de formler, der er nemmest at skrive, til dem med summer, rødder og brøker i brøker.</p>
         <h2>Sådan skriver du ligninger i Word</h2>
-        <p>${esc(t.helpLead)} Genvejene til brøker, sænket og hævet skrift, kvadratrødder, summer og accenter står samlet på siden <a href="saadan-skriver-du/">sådan skriver du</a>.</p>
+        <p>${esc(t.helpLead.word)} Genvejene til brøker, sænket og hævet skrift, kvadratrødder, summer og accenter står samlet på siden <a href="saadan-skriver-du/">sådan skriver du</a>.</p>
         <h2>Kapløb</h2>
         <p>Dyst mod op til ni venner: alle får de samme formler, og først til 12 vinder.</p>
         <p><a href="./#practice">Start med at øve</a></p>
@@ -220,7 +220,7 @@ export function howtoStatic(up: string): string {
     `
       <div class="page help">
         <h1>Sådan skriver du ligninger i Word</h1>
-        <p class="hint">${esc(t.helpLead)}</p>
+        <p class="hint">${esc(t.helpLead.word)}</p>
         <section class="help-level"><table class="cheat"><tbody>${rows}</tbody></table></section>
         <p class="hint">Formlerne, hvor du bruger dem: ${subjects}</p>
       </div>`,

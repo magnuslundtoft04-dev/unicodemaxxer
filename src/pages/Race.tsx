@@ -11,13 +11,15 @@
 import { track, trackReturn, trackSkip } from '../lib/track'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Formula, type Level, type Subject } from '../data/formulas'
+import { Copy } from '../components/Copy'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
 import { COLORS, LOOKS, Podium, type Climber, type Look } from '../components/Ladder'
 import { Ruler } from '../components/Ruler'
 import { GRADES, climbPosition, formulaSequence, formulaWeight, gradeIndex, hintDelay, ladderTotal, partialWeight as partialWeightOf, randomSeed, store, TOP, validLevel, validSubject, validTime } from '../lib/util'
 import { useT, type Strings } from '../lib/i18n'
-import { levelOptions, subjectOptions, timeOptions } from './Practice'
+import { validFormat, type Format } from '../lib/format'
+import { formatOptions, levelOptions, subjectOptions, timeOptions } from './Practice'
 import type { Room } from '../lib/room'
 
 // the broker client is only loaded when you actually make or join a room
@@ -27,6 +29,7 @@ interface Settings {
   subject: Subject
   level: Level
   duration: number
+  format: Format // everyone in the room types the same
 }
 
 interface Player {
@@ -70,6 +73,11 @@ function newCode() {
   return String(Math.floor(Math.random() * 10000)).padStart(4, '0')
 }
 
+/** The room in an invite link, unicodemaxxer.com/#race/1234 ('' if there is none). */
+function codeFromHash(): string {
+  return /^#race\/(\d{4})$/.exec(location.hash)?.[1] ?? ''
+}
+
 function fresh(name: string, order: number, look?: Look): Player {
   return { name, order, pos: 0, hops: 0, look }
 }
@@ -109,7 +117,7 @@ function cleanPlayers(v: unknown): Record<string, Player> | null {
 function cleanSettings(v: unknown): Settings | null {
   if (!v || typeof v !== 'object') return null
   const st = v as Record<string, unknown>
-  return { subject: validSubject(st.subject), level: validLevel(st.level), duration: validTime(st.duration) }
+  return { subject: validSubject(st.subject), level: validLevel(st.level), duration: validTime(st.duration), format: validFormat(st.format) }
 }
 
 export function cleanMsg(raw: unknown): Msg | null {
@@ -149,7 +157,7 @@ export function cleanMsg(raw: unknown): Msg | null {
 export function Race() {
   const t = useT()
   const [name, setName] = useState<string>(() => { const n = store.get<unknown>('name', ''); return typeof n === 'string' ? n.slice(0, 20) : '' })
-  const [joinCode, setJoinCode] = useState('')
+  const [joinCode, setJoinCode] = useState(codeFromHash)
   const [phase, setPhase] = useState<Phase>('menu')
   const [role, setRole] = useState<'host' | 'guest' | null>(null)
   const [code, setCode] = useState('')
@@ -157,7 +165,7 @@ export function Race() {
   const setError = (e: Err | null) => setErrorFn(() => e)
   const [myId, setMyId] = useState('')
   const [players, setPlayers] = useState<Record<string, Player>>({})
-  const [settings, setSettings] = useState<Settings>(() => ({ subject: validSubject(store.get('subject', 'stats')), level: validLevel(store.get('level', 1)), duration: validTime(store.get('raceDuration', 60)) }))
+  const [settings, setSettings] = useState<Settings>(() => ({ subject: validSubject(store.get('subject', 'stats')), level: validLevel(store.get('level', 1)), duration: validTime(store.get('raceDuration', 60)), format: validFormat(store.get('format', 'word')) }))
   const [seed, setSeed] = useState(0)
   const [count, setCount] = useState(COUNTDOWN)
   const [end, setEnd] = useState<End | null>(null)
@@ -186,6 +194,12 @@ export function Race() {
 
   useEffect(() => () => closeRoom(), [])
   useEffect(() => store.set('name', name), [name])
+  // an invite link opened while this page is already up
+  useEffect(() => {
+    const onHash = () => codeFromHash() && setJoinCode(codeFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   useEffect(() => store.set('raceDuration', settings.duration), [settings.duration])
 
   const formulas = useMemo(() => formulaSequence(settings.subject, settings.level, seed), [settings, seed])
@@ -420,7 +434,7 @@ export function Race() {
     for (const [id, pl] of Object.entries(playersRef.current)) if (!pl.gone) reset[id] = fresh(pl.name, pl.order, pl.look)
     updatePlayers(reset)
     broadcast({ type: 'start', seed: s, settings, players: reset })
-    track(`race-start/${settings.subject}/${settings.level}`)
+    track(`race-start/${settings.subject}/${settings.level}` + (settings.format === 'latex' ? '/latex' : ''))
     startCountdown(s, settings)
   }
 
@@ -467,12 +481,12 @@ export function Race() {
     partialBest.current = Math.max(partialBest.current, fraction)
     // every right symbol moves you a little, up to just over half of the
     // formula's share; finishing it gives the rest as one clear step
-    partialWeight.current = partialWeightOf(partialBest.current, f)
+    partialWeight.current = partialWeightOf(partialBest.current, f, settings.format)
     climb()
   }
 
   function onSolved(f: Formula) {
-    solvedWeight.current += formulaWeight(f)
+    solvedWeight.current += formulaWeight(f, settings.format)
     partialWeight.current = 0
     partialBest.current = 0
     partialOf.current = null
@@ -552,13 +566,14 @@ export function Race() {
     return (
       <div className="page race">
         <p className="mono">
-          {t.room} <b className="roomcode">{code}</b> <span className="hint">· {t.sendCode}</span>
+          {t.room} <b className="roomcode">{code}</b> <span className="hint">· {t.sendCode} <Copy label={t.copyLink} text={`${location.origin}${location.pathname}#race/${code}`} /></span>
         </p>
         <div className="settings-wrap">
           <div className="settings">
             <Pick label={t.subject} options={subjectOptions(t)} value={settings.subject} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, subject: v })} />
             <Pick label={t.level} options={levelOptions(t)} value={settings.level} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, level: v })} />
             <Pick label={t.time} options={timeOptions(t, t.firstTo12)} value={settings.duration} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, duration: v })} />
+            <Pick label={t.format} options={formatOptions(t)} value={settings.format} disabled={role !== 'host'} onChange={(v) => changeSettings({ ...settings, format: v })} />
           </div>
         </div>
         <h3>
@@ -605,13 +620,14 @@ export function Race() {
           key={seed}
           formulas={formulas}
           duration={settings.duration}
+          format={settings.format}
           untimedLabel={t.firstTo12}
           allowStop={false}
           startNow
           allowRestart={false}
           allowPeek={false}
           showPoints={false}
-          hintAfter={hintDelay}
+          hintAfter={(f) => hintDelay(f, settings.format)}
           onPartial={onPartial}
           onSolved={onSolved}
           reward={() => {
@@ -619,7 +635,7 @@ export function Race() {
             gradeUp.current = null
             return g ? t.gradeUp(g) : null
           }}
-          onSkip={trackSkip}
+          onSkip={(f) => trackSkip(f, settings.format)}
           onStart={() => trackReturn()}
           onFinish={timeUp}
         />

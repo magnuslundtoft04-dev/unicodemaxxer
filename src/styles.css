@@ -183,14 +183,14 @@ footer a { color: var(--muted); }
 
 /* ---- settings row ---- */
 
-/* Three separate choices – subject, level, time – as three ruled cells on one
+/* Separate choices – subject, level, time, format – as ruled cells on one
    line. When the column gets too narrow for that (a small phone, or a big
    browser zoom) they stack, one per line. Sizes are in px, so zooming in
    narrows the column and the switch happens on its own. */
 .settings-wrap { container-type: inline-size; margin-bottom: 10px; }
 .settings {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-template-columns: repeat(4, auto);
   justify-content: center;
 }
 .pick {
@@ -217,6 +217,14 @@ footer a { color: var(--muted); }
 .pick a.lv1:hover, .pick a.lv2:hover, .pick a.lv3:hover { opacity: 1; }
 .pick a.off.lv1, .pick a.off.lv2, .pick a.off.lv3 { opacity: 0.35; }
 
+@container (max-width: 709px) {
+  /* all four of them (practice, race) need more room than the one or two on the other pages */
+  .settings:has(> :nth-child(4)) { grid-template-columns: minmax(0, 289px); }
+  .settings:has(> :nth-child(4)) .pick { flex-direction: row; align-items: baseline; gap: 10px; padding: 6px 0; border-left: none; border-top: 1px solid var(--rule); }
+  .settings:has(> :nth-child(4)) .pick:first-child { border-top: none; }
+  .settings:has(> :nth-child(4)) .pick-label { flex: 0 0 4.5em; text-align: left; }
+  .settings:has(> :nth-child(4)) .pick-opts { justify-content: flex-start; }
+}
 @container (max-width: 509px) {
   .settings { grid-template-columns: minmax(0, 289px); }
   .pick {
@@ -231,6 +239,9 @@ footer a { color: var(--muted); }
   .pick-label { flex: 0 0 4.5em; text-align: left; }
   .pick-opts { justify-content: flex-start; }
 }
+
+/* the lobby's column is narrower than the four settings on one line */
+.page.race .settings-wrap { width: min(100vw - 34px, 800px); position: relative; left: 50%; transform: translateX(-50%); }
 
 /* ---- the game ---- */
 
@@ -327,6 +338,30 @@ footer a { color: var(--muted); }
 .math .ph { color: transparent; border: 0.11em dotted var(--fg); }
 /* Word sets a fraction inside a fraction as large as the outer one; MathML shrinks it */
 math mfrac > * { math-depth: inherit; }
+/* LaTeX: its own font, and a fraction inside a fraction gets smaller */
+.tex { --mathfont: 'LM Math', 'Latin Modern Math', 'STIX Two Math', 'Cambria Math', math; }
+.tex mfrac > * { math-depth: auto-add; }
+.tex .prime { font-size: 1.35em; }
+
+/* the answer in LaTeX: a plain text box, and under it what LaTeX makes of it */
+.tex-answer textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--fg);
+  font-size: 18px;
+  line-height: 1.45;
+  text-align: center;
+  resize: none;
+  overflow: hidden;
+}
+.tex-answer textarea::placeholder { color: var(--muted); opacity: 1; font: italic 16px var(--serif); line-height: 1.6; }
+.tex-answer { padding: 9px 2px; }
+.tex-out { overflow-x: clip; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; min-height: 78px; padding: 12px 0 0; font-size: 20px; }
+.tex-out .hint { margin: 0; min-height: 20px; font-size: 13px; line-height: 20px; }
 .math .unk { color: var(--bad); font-family: var(--mono); font-size: 0.8em; }
 
 .peek { text-align: center; margin: 5px 0; white-space: pre-wrap; }

@@ -19,15 +19,15 @@ export const SC = '\uE001' // box end
 export const BB = '\uE002'
 
 export type Node =
-  | ({ t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string } & Src)
-  | { t: 'group'; open: string; close: string; body: Node[]; oa?: number; ca?: number }
+  | ({ t: 'mi' | 'mn' | 'mo' | 'fn' | 'text' | 'unk'; v: string; tight?: boolean } & Src) // tight: no space around it, never stretched (LaTeX's "(" "|" "/")
+  | { t: 'group'; open: string; close: string; body: Node[]; oa?: number; ca?: number; tall?: boolean } // tall: \left( … \right) in LaTeX
   | { t: 'frac'; num: Node[]; den: Node[]; atop?: boolean }
-  | { t: 'script'; base: Node; sub?: Node[]; sup?: Node[] }
+  | { t: 'script'; base: Node; sub?: Node[]; sup?: Node[]; over?: boolean } // over: right above / below the base (LaTeX's \lim_, \overset)
   | ({ t: 'acc'; base: Node; acc: string } & Src)
-  | ({ t: 'sqrt'; op: string; body: Node[] } & Src)
+  | ({ t: 'sqrt'; op: string; body: Node[]; deg?: Node[] } & Src) // deg: LaTeX's \sqrt[n]{x}
   | ({ t: 'nary'; op: string; sub?: Node[]; sup?: Node[]; body?: Node[] } & Src)
   | ({ t: 'ph'; typed?: boolean } & Src) // empty box; typed: you typed it as "()" (√(), 1/())
-  | ({ t: 'sp' } & Src) // a space Word keeps (nothing to build): shown as a thin space
+  | ({ t: 'sp'; w?: number } & Src) // a space Word keeps (nothing to build): shown as a thin space (w: another width in em, LaTeX's \quad …)
   | ({ t: 'lit'; v: string } & Src) // typed but not built up yet, e.g. the "/" in "1/n" before a space
 
 type Tok = (
@@ -37,12 +37,12 @@ type Tok = (
   | { k: 'uscript'; slot: 'sub' | 'sup'; v: string } // x² or x₁ typed directly
 ) & Src
 
-const FUNCTIONS = new Set([
+export const FUNCTIONS = new Set([
   'ln', 'log', 'exp', 'sin', 'cos', 'tan', 'max', 'min', 'lim', 'det',
   'sup', 'inf', 'arg', 'mod', 'gcd', 'argmax', 'argmin',
 ])
 
-const OPERATORS = new Set([
+export const OPERATORS = new Set([
   '+', '-', '−', '=', '<', '>', '≤', '≥', '≠', '≈', '≡', '±', '∓', '⋅', '·', '×', '÷',
   ',', ';', ':', '→', '←', '⇒', '⇐', '⇔', '↔', '∈', '∉', '⊂', '⊆', '⊃', '⊇', '∪', '∩',
   '∖', '∼', '∝', '≪', '≫', '*', '∗', '∣', '|', '∀', '∃', '¬', '∧', '∨', '⋯', '…',

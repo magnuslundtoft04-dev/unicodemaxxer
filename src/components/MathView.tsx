@@ -8,7 +8,7 @@ export function MathView({ mathml, fit }: { mathml: string; fit?: boolean }) {
   useLayoutEffect(() => {
     const el = ref.current
     if (!fit || !el) return
-    const box = el.closest('.answer, .target') as HTMLElement | null
+    const box = el.closest('.answer, .target, .tex-out') as HTMLElement | null
     const resize = () => {
       el.style.transform = ''
       const math = el.firstElementChild as HTMLElement | null

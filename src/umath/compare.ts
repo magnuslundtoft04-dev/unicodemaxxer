@@ -5,7 +5,9 @@
 // "text"  = the answer field's content: typed through word.ts, with boxes.
 
 import { SO, type Node } from './parse'
+import { parseLatex, plain, toLatex, type Tex } from './latex'
 import { toMathML } from './render'
+import { toTexMathML } from './texRender'
 import { displayNodes, finalNodes, typeAll } from './word'
 
 const CHAR_NORMALIZE: Record<string, string> = {
@@ -51,7 +53,7 @@ function key(n: Node): string {
     case 'frac':
       return `${n.atop ? 'A' : 'F'}{${seq(n.num)}}{${seq(n.den)}}`
     case 'script':
-      return `S{${key(n.base)}}{${seq(n.sub)}}{${seq(n.sup)}}`
+      return `${n.over ? 'O' : 'S'}{${key(n.base)}}{${seq(n.sub)}}{${seq(n.sup)}}`
     case 'acc':
       return `C{${key(n.base)}}{${n.acc === '̄' ? '̅' : n.acc}}`
     case 'sqrt':
@@ -139,4 +141,65 @@ export function renderWord(typed: string): string {
 /** The answer field as Word shows it right now: not-yet-built parts as typed. */
 export function renderLive(text: string): string {
   return toMathML(displayNodes(text))
+}
+
+// ---- the same, for LaTeX ------------------------------------------------------
+// Here `text` is LaTeX source, and the target is still the bank's formula.
+
+const latexCache = new Map<string, { src: string; key: string; leaves: string[] }>()
+
+function latexTarget(targetTyped: string) {
+  let t = latexCache.get(targetTyped)
+  if (!t) {
+    const nodes = finalNodes(typeAll(targetTyped))
+    const flat = plain(nodes)
+    t = { src: toLatex(nodes), key: seq(flat), leaves: symbols(flat) }
+    latexCache.set(targetTyped, t)
+  }
+  return t
+}
+
+// a formula's symbols without its brackets and slashes: those depend on how it is written
+const symbols = (flat: Node[]) => leaves(flat).filter((v) => !'()[]{}/|'.includes(v))
+
+/** A formula from the bank, as you'd write it in LaTeX. */
+export function latexOf(targetTyped: string): string {
+  return latexTarget(targetTyped).src
+}
+
+/** Structure of a tree, the same whether it was typed as Word or as LaTeX. */
+export function structure(nodes: Node[]): string {
+  return seq(plain(nodes))
+}
+
+/** Structure of LaTeX source, in the form that is the same for the same formula. */
+export function canonicalLatex(source: string): string {
+  return seq(plain(parseLatex(source).nodes))
+}
+
+/** The same for a formula from the bank. */
+export function canonicalLatexTarget(targetTyped: string): string {
+  return latexTarget(targetTyped).key
+}
+
+/** Done: LaTeX would compile it, and what comes out is the target. */
+export function isDoneLatex(source: string, targetTyped: string): boolean {
+  const tex = parseLatex(source)
+  return !!tex.nodes.length && !tex.open && !tex.problems.length && seq(plain(tex.nodes)) === latexTarget(targetTyped).key
+}
+
+/** Like partialMatch. */
+export function partialMatchLatex(source: string, targetTyped: string): number {
+  if (!source.trim()) return 0
+  if (isDoneLatex(source, targetTyped)) return 1
+  const t = latexTarget(targetTyped).leaves
+  const u = symbols(plain(parseLatex(source).nodes))
+  let k = 0
+  while (k < t.length && k < u.length && t[k] === u[k]) k++
+  return Math.min(0.9, (0.9 * k) / Math.max(1, t.length))
+}
+
+/** LaTeX source as LaTeX would show it (unfinished parts as empty boxes). */
+export function renderLatex(source: string, tex: Tex = parseLatex(source)): string {
+  return toTexMathML(tex.nodes)
 }

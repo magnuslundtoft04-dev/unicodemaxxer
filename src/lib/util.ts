@@ -1,4 +1,5 @@
 import { FORMULAS, LEVELS, SUBJECTS, typingScore, type Formula, type Level, type Subject } from '../data/formulas'
+import { sourceOf, type Format } from './format'
 
 // Small seeded RNG so everyone in a race gets the same formulas in the same order.
 export function rng(seed: number) {
@@ -70,9 +71,9 @@ export function validTime(d: unknown, zen = true): number {
 export const GRADES = ['−3', '00', '02', '4', '7', '10', '12']
 export const TOP = GRADES.length - 1
 
-/** How much typing a formula is worth on the ladder. */
-export function formulaWeight(f: Formula) {
-  return f.src.replace(/\s/g, '').length
+/** How much typing a formula is worth on the ladder (LaTeX is more to type than Word). */
+export function formulaWeight(f: Formula, format: Format = 'word') {
+  return sourceOf(f, format).replace(/\s/g, '').length
 }
 
 // How many average formulas it takes to get from −3 to 12. Exam formulas are
@@ -81,7 +82,11 @@ export function formulaWeight(f: Formula) {
 const FORMULAS_TO_TOP: Record<Level, number> = { 1: 4, 2: 3, 3: 2.5 }
 const HARDER = 1.2
 
-/** Total weight needed to climb from −3 to 12 in a race with these settings. */
+/**
+ * Total weight needed to climb from −3 to 12 in a race with these settings. It
+ * is the same amount of typing in both formats, so a LaTeX race takes as long
+ * as a Word one – with fewer formulas in it, as each is longer to type.
+ */
 export function ladderTotal(subject: Subject, level: Level, duration: number) {
   const pool = FORMULAS.filter((f) => f.subject === subject && f.level === level)
   const avg = pool.reduce((a, f) => a + formulaWeight(f), 0) / Math.max(1, pool.length)
@@ -100,8 +105,8 @@ const PARTIAL_SHARE = 0.55
 const RUNG_GAP = 0.05 // how close to the next rung typing alone can take you
 
 /** The weight a half-typed formula is worth: `fraction` is partialMatch (0 … 0.9, 1 = done). */
-export function partialWeight(fraction: number, f: Formula) {
-  return PARTIAL_SHARE * formulaWeight(f) * Math.min(1, fraction / 0.9)
+export function partialWeight(fraction: number, f: Formula, format: Format = 'word') {
+  return PARTIAL_SHARE * formulaWeight(f, format) * Math.min(1, fraction / 0.9)
 }
 
 /** Ladder position 0 (−3) … TOP (12) for solved weight alone. */
@@ -146,8 +151,8 @@ export function gradeAt(position: number) {
  * the hint only comes when you are stuck (see HINT_STUCK): being slow is not
  * being stuck.
  */
-export function hintDelay(f: Formula) {
-  return 20 + Math.max(0, formulaWeight(f) - 15) * 0.8
+export function hintDelay(f: Formula, format: Format = 'word') {
+  return 20 + Math.max(0, formulaWeight(f, format) - 15) * 0.8
 }
 
 /** Seconds without getting any further in the formula before the hint may show. */
@@ -155,8 +160,8 @@ export const HINT_STUCK = 8
 
 export const LEVEL_MULTIPLIER: Record<Level, number> = { 1: 1, 2: 1.5, 3: 2 }
 
-export function formulaPoints(f: Formula) {
-  return Math.round((10 + f.src.replace(/\s/g, '').length) * LEVEL_MULTIPLIER[f.level])
+export function formulaPoints(f: Formula, format: Format = 'word') {
+  return Math.round((10 + formulaWeight(f, format)) * LEVEL_MULTIPLIER[f.level])
 }
 
 // localStorage that never throws (private mode, quota, …)
@@ -207,8 +212,8 @@ export function storedBests(): Record<string, Best> {
   return b && typeof b === 'object' && !Array.isArray(b) ? (b as Record<string, Best>) : {}
 }
 
-export function bestKey(subject: Subject, level: Level, duration: number) {
-  return `${subject}-${level}-${duration || 'zen'}`
+export function bestKey(subject: Subject, level: Level, duration: number, format: Format = 'word') {
+  return `${subject}-${level}-${duration || 'zen'}` + (format === 'latex' ? '-latex' : '')
 }
 
 /** Saves the run if it beats the old best. Returns true if it did. */
