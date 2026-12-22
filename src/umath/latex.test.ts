@@ -4,7 +4,7 @@ import katex from 'katex'
 import { FORMULAS } from '../data/formulas'
 import { rng } from '../lib/util'
 import { canonicalLatex, canonicalLatexTarget, isDoneLatex, latexOf, partialMatchLatex, renderLatex, structure } from './compare'
-import { fromLatex, fromWord, toPlainMathML, toWord } from './convert'
+import { fromLatex, fromWord, toPlainMathML, toWord, stripDelimiters } from './convert'
 import { knownCommand, parseLatex, TEX_ACCENTS, TEX_SYMBOLS, toLatex } from './latex'
 import { randomFormula } from './random'
 import { finalNodes, typeAll } from './word'
@@ -203,5 +203,15 @@ describe('between Word and LaTeX', () => {
       }
       expect(open).toEqual([])
     }
+  })
+})
+
+describe('pasted LaTeX', () => {
+  it('loses what stands around the formula', () => {
+    for (const s of ['$x^2$', '$$x^2$$', '\\[ x^2 \\]', '\\(x^2\\)', '\\begin{equation}\n x^2 \\label{eq:a}\n\\end{equation}', '\\begin{equation*}x^2\\end{equation*}', ' x^2 \\nonumber ']) {
+      expect(stripDelimiters(s)).toBe('x^2')
+    }
+    expect(stripDelimiters('\\$V_t')).toBe('\\$V_t')
+    expect(stripDelimiters('$')).toBe('$')
   })
 })

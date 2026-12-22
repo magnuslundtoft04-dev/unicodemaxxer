@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",
+    "images": "node scripts/formula-images.mjs",
     "e2e": "node e2e/smoke.mjs"
   },
   "dependencies": {

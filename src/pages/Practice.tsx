@@ -1,10 +1,11 @@
+import { APP_PATHS, practiceLink, SITE } from '../lib/site'
 import { roundKey, track, trackReturn, trackSkip } from '../lib/track'
 import { useEffect, useMemo, useState } from 'react'
-import { LEVELS, SUBJECTS, type Level, type Subject } from '../data/formulas'
+import { LEVELS, SUBJECTS, type Formula, type Level, type Subject } from '../data/formulas'
 import { Copy } from '../components/Copy'
 import { Pick } from '../components/Pick'
 import { Run } from '../components/Run'
-import { useT, type Strings } from '../lib/i18n'
+import { useLang, useT, type Strings } from '../lib/i18n'
 import { FORMATS, validFormat, type Format } from '../lib/format'
 import { bestKey, formulaSequence, notationsPerMinute, randomSeed, saveBest, store, TIMES, subjectFromHash, validLevel, validSubject, validTime, type RunResult } from '../lib/util'
 
@@ -22,10 +23,14 @@ export const formatOptions = (t: Strings) => FORMATS.map((f) => ({ value: f, lab
 
 export function Practice() {
   const t = useT()
-  const [subject, setSubject] = useState<Subject>(() => subjectFromHash(location.hash) ?? validSubject(store.get('subject', 'stats')))
-  const [level, setLevel] = useState<Level>(() => validLevel(store.get('level', 1)))
+  const lang = useLang()
+  // a link can pick the subject, one formula to start with, and the format
+  const [link] = useState(() => practiceLink(location.hash))
+  const [first, setFirst] = useState<Formula | null>(link.formula)
+  const [subject, setSubject] = useState<Subject>(() => link.formula?.subject ?? subjectFromHash(location.hash) ?? validSubject(store.get('subject', 'stats')))
+  const [level, setLevel] = useState<Level>(() => link.formula?.level ?? validLevel(store.get('level', 1)))
   const [duration, setDuration] = useState<number>(() => validTime(store.get('duration', 60)))
-  const [format, setFormat] = useState<Format>(() => validFormat(store.get('format', 'word')))
+  const [format, setFormat] = useState<Format>(() => link.format ?? validFormat(store.get('format', 'word')))
   const [seed, setSeed] = useState(randomSeed)
   const [result, setResult] = useState<{ r: RunResult; best: boolean } | null>(null)
 
@@ -39,17 +44,27 @@ export function Practice() {
   // a link to #practice/makro while the page is already open switches subject too
   useEffect(() => {
     const onHash = () => {
-      const s = subjectFromHash(location.hash)
-      if (s) change(setSubject)(s)
+      const { formula, format } = practiceLink(location.hash)
+      const s = formula?.subject ?? subjectFromHash(location.hash)
+      if (!s && !format) return
+      if (s) setSubject(s)
+      if (formula) setLevel(formula.level)
+      if (format) setFormat(format)
+      restart()
+      setFirst(formula)
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  const formulas = useMemo(() => formulaSequence(subject, level, seed), [subject, level, seed])
+  const formulas = useMemo(() => {
+    const all = formulaSequence(subject, level, seed)
+    return first ? [first, ...all.filter((f, i) => i || f !== first)] : all
+  }, [subject, level, seed, first])
 
   function restart() {
     setResult(null)
+    setFirst(null)
     setSeed(randomSeed())
   }
 
@@ -107,7 +122,7 @@ export function Practice() {
                     result.r.points,
                     [t.subjectLong[subject], t.levels[level], ...(format === 'latex' ? [t.formats.latex] : [])].join(', '),
                     duration ? t.seconds(duration) : t.zen,
-                    `https://unicodemaxxer.com/#practice/${t.subjectShort[subject]}`,
+                    `${SITE}${APP_PATHS[lang].home}#practice/${t.subjectShort[subject]}${format === 'latex' ? '/latex' : ''}`,
                   )}
                 />
               </>

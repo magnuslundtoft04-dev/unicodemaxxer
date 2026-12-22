@@ -1,17 +1,32 @@
 # unicodemaxxer
 
-> A free, Danish-language practice site for typing equations in Microsoft Word's equation editor (the linear format / UnicodeMath). Built for HA students at CBS, free to use, no login.
+> A free practice site for typing equations in Microsoft Word's equation editor (the linear format / UnicodeMath) and in LaTeX. In Danish and English, no login. Built for business and economics students at Copenhagen Business School (HA, CBS).
 
-You see a formula from statistics, microeconomics or macroeconomics, type it the way you would in a Word equation (for example x\bar=1/n \sum_(i=1)^n x_i), and the site checks that it builds up correctly. Three levels: basic, mid and maxx. There is also a race mode for up to ten players.
+You see a formula from statistics, microeconomics or macroeconomics and type it the way you would in a Word equation (for example x\bar=1/n \sum_(i=1)^n x_i) or in LaTeX (\bar{x}=\frac{1}{n}\sum_{i=1}^n x_i). The site checks that it builds up correctly. Three levels: basic, mid and maxx. There is also a race mode for up to ten players.
 
-## Pages
+In Word, Alt+= starts an equation, and space finishes a notation. An accent such as x\bar needs two spaces.
 
-- [Home / practice](https://unicodemaxxer.com/): the practice tool
-- [How to type equations in Word](https://unicodemaxxer.com/saadan-skriver-du/): shortcuts for fractions, scripts, roots, sums, accents and Greek letters
-- [Statistics formulas](https://unicodemaxxer.com/statistik/): every formula and what to type for it
-- [Microeconomics formulas](https://unicodemaxxer.com/mikrooekonomi/)
-- [Macroeconomics formulas](https://unicodemaxxer.com/makrooekonomi/)
-- [Sitemap](https://unicodemaxxer.com/sitemap.xml): one page per formula under /formler/
+## Practice
+
+- [Practise in English](https://unicodemaxxer.com/en/)
+- [Øv på dansk](https://unicodemaxxer.com/)
+
+## Reference, in English
+
+- [How to type equations in Word](https://unicodemaxxer.com/en/how-to-type/): fractions, scripts, roots, sums, accents and Greek letters
+- [How to type equations in LaTeX](https://unicodemaxxer.com/en/latex/)
+- [Math symbols in Word and LaTeX](https://unicodemaxxer.com/en/symbols/): x-bar, p-hat, sigma, square root, summation …, one page each
+- [LaTeX to Word equation converter, and back](https://unicodemaxxer.com/en/latex-to-word/)
+- [Statistics formulas](https://unicodemaxxer.com/en/statistics/), [microeconomics formulas](https://unicodemaxxer.com/en/microeconomics/), [macroeconomics formulas](https://unicodemaxxer.com/en/macroeconomics/): every formula with what to type in both formats
+
+## Reference, in Danish
+
+- [Sådan skriver du ligninger i Word](https://unicodemaxxer.com/saadan-skriver-du/)
+- [Sådan skriver du ligninger i LaTeX](https://unicodemaxxer.com/latex/)
+- [Matematiske tegn i Word og LaTeX](https://unicodemaxxer.com/tegn/)
+- [LaTeX til Word](https://unicodemaxxer.com/latex-til-word/)
+- [Formler i statistik](https://unicodemaxxer.com/statistik/), [mikroøkonomi](https://unicodemaxxer.com/mikrooekonomi/), [makroøkonomi](https://unicodemaxxer.com/makrooekonomi/)
+- [Sitemap](https://unicodemaxxer.com/sitemap.xml)
 
 ## Source
 

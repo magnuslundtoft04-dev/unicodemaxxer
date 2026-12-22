@@ -30,7 +30,10 @@ export function validLevel(l: unknown): Level {
  * (Danish or English, either form). Null if the address names none.
  */
 export function subjectFromHash(hash: string): Subject | null {
-  const word = decodeURIComponent(hash.replace(/^#/, '').split('/')[1] ?? '').toLowerCase()
+  let word = ''
+  try {
+    word = decodeURIComponent(hash.replace(/^#/, '').split('/')[1] ?? '').toLowerCase()
+  } catch { /* a cut-off link */ }
   const names: Record<string, Subject> = {
     stat: 'stats', stats: 'stats', statistik: 'stats', statistics: 'stats',
     mikro: 'micro', micro: 'micro', mikroøkonomi: 'micro', microeconomics: 'micro',

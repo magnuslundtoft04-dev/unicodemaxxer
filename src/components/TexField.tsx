@@ -10,7 +10,7 @@ import { MathView } from './MathView'
 /** The longest answer in LaTeX is ~160 characters. */
 const MAX_TEX = 1000
 
-function problemText(p: TexProblem, t: Strings): string {
+export function problemText(p: TexProblem, t: Strings): string {
   switch (p.kind) {
     case 'unknown': return t.texUnknown(p.what)
     case 'missingArg': return t.texMissingArg(p.what)
@@ -19,22 +19,8 @@ function problemText(p: TexProblem, t: Strings): string {
   }
 }
 
-interface Props {
-  fieldRef: RefObject<HTMLTextAreaElement | null>
-  value: string
-  onChange: (v: string) => void
-  onKeyDown: (e: React.KeyboardEvent) => void
-  placeholder: string | null
-  ok: boolean
-}
-
-export function TexField({ fieldRef, value, onChange, onKeyDown, placeholder, ok }: Props) {
-  const t = useT()
-  const tex = useMemo(() => parseLatex(value), [value])
-  const math = useMemo(() => (value.trim() ? renderLatex(value, tex) : ''), [value, tex])
-  const problem = tex.problems[0]
-
-  // as tall as what is in it
+/** A text box as tall as what is in it. */
+export function useFit(fieldRef: RefObject<HTMLTextAreaElement | null>, value: string) {
   useLayoutEffect(() => {
     const el = fieldRef.current
     if (!el) return
@@ -52,6 +38,24 @@ export function TexField({ fieldRef, value, onChange, onKeyDown, placeholder, ok
     ro.observe(el)
     return () => ro.disconnect()
   }, [value, fieldRef])
+}
+
+interface Props {
+  fieldRef: RefObject<HTMLTextAreaElement | null>
+  value: string
+  onChange: (v: string) => void
+  onKeyDown: (e: React.KeyboardEvent) => void
+  placeholder: string | null
+  ok: boolean
+}
+
+export function TexField({ fieldRef, value, onChange, onKeyDown, placeholder, ok }: Props) {
+  const t = useT()
+  const tex = useMemo(() => parseLatex(value), [value])
+  const math = useMemo(() => (value.trim() ? renderLatex(value, tex) : ''), [value, tex])
+  const problem = tex.problems[0]
+
+  useFit(fieldRef, value)
 
   return (
     <>

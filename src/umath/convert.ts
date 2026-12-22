@@ -182,3 +182,22 @@ export function fromWord(typed: string): Converted {
   const nodes = finalNodes(typeAll(typed))
   return { nodes, latex: toLatex(nodes), word: typed, mathml: toPlainMathML(nodes), problems: [], open: canonical(typed).includes('□') }
 }
+
+/** LaTeX as people copy it: without the $ … $, \[ … \] or \begin{equation} around it. */
+export function stripDelimiters(source: string): string {
+  let s = source.trim()
+  for (let again = true; again; ) {
+    again = false
+    for (const [open, close] of DELIMITERS) {
+      if (s.length >= open.length + close.length && s.startsWith(open) && s.endsWith(close)) {
+        s = s.slice(open.length, s.length - close.length).trim()
+        again = true
+      }
+    }
+  }
+  return s.replace(/\\(label|tag\*?)\{[^{}]*\}|\\(nonumber|notag)(?![A-Za-z])/g, '').replace(/\s+/g, ' ').trim()
+}
+const DELIMITERS = [
+  ['$$', '$$'], ['$', '$'], ['\\[', '\\]'], ['\\(', '\\)'],
+  ...['equation', 'equation*', 'displaymath', 'math'].map((e) => [`\\begin{${e}}`, `\\end{${e}}`]),
+]

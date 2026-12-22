@@ -6,6 +6,7 @@ import { cheatFor } from '../data/cheatsheet'
 import { LEVELS, type Subject } from '../data/formulas'
 import { validFormat, type Format } from '../lib/format'
 import { useLang, useT } from '../lib/i18n'
+import { whereAmI } from '../lib/site'
 import { store } from '../lib/util'
 import { formatOptions, subjectOptions } from './Practice'
 
@@ -16,8 +17,8 @@ export function CheatSheet() {
   const t = useT()
   const lang = useLang()
   const [subject, setSubject] = useState<Subject>(store.get('subject', 'stats'))
-  // /latex/ is the address search engines know the LaTeX table by (vite.config.ts)
-  const [format, setFormat] = useState<Format>(() => (/\/latex\/?$/.test(location.pathname) ? 'latex' : validFormat(store.get('format', 'word'))))
+  // /latex/ and /en/latex/ open the LaTeX table
+  const [format, setFormat] = useState<Format>(() => (whereAmI(location.pathname).page === 'latex' ? 'latex' : validFormat(store.get('format', 'word'))))
   const rows = cheatFor(subject, format)
 
   return (

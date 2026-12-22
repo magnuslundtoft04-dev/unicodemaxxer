@@ -180,6 +180,10 @@ footer {
   color: var(--muted);
 }
 footer a { color: var(--muted); }
+footer .more { margin: 2px 0 0; }
+.wrap:has(.race:not(.page)) footer .more { display: none; }
+/* the plain page inside #root is only for when the app doesn't run: no flash of it */
+.js #root > .static { visibility: hidden; }
 
 /* ---- settings row ---- */
 
@@ -449,6 +453,29 @@ table.cheat td { border-bottom: 1px solid var(--rule); }
 table.cheat td.mono { width: 42%; white-space: pre-wrap; overflow-wrap: anywhere; }
 table.cheat td.res { font-size: 17px; width: 28%; }
 table.cheat .math math { display: inline-block; }
+
+/* the static pages (src/seo/pages.ts): what to type in each format, with a copy button */
+table.sources { margin: 12px auto 16px; text-align: left; }
+table.sources th { font-weight: normal; color: var(--muted); font-size: 0.85em; white-space: nowrap; }
+table.sources td, table.sources th { border-bottom: 1px solid var(--rule); padding: 5px 13.5px 5px 0; }
+table.sources td:last-child { padding-right: 0; text-align: right; }
+table.sources code { overflow-wrap: anywhere; }
+button.copy { font-size: 12px; color: var(--link); border: none; padding: 0; background: none; text-decoration: underline; white-space: nowrap; }
+button.copy:hover:not(:disabled) { background: none; color: var(--fg); }
+.static .help h2 { font-size: 15.5px; margin: 26px 0 5px; }
+.static .help-level h2 { font-size: 17px; text-align: center; margin: 0 0 4px; }
+.static .help-level h2.lv1 { color: var(--lv1); }
+.static .help-level h2.lv2 { color: var(--lv2); }
+.static .help-level h2.lv3 { color: var(--lv3); }
+.formula-row { padding: 11px 0 12px; border-bottom: 1px solid var(--rule); text-align: center; }
+.formula-row .res { font-size: 19px; margin: 6px 0; overflow-x: auto; overflow-y: hidden; }
+.formula-row code { display: block; overflow-wrap: anywhere; }
+.static .target { min-height: 0; margin: 22px 0 16px; }
+.legend math { display: inline math; }
+table.symbols td.mono { width: auto; font-size: 0.85em; }
+table.symbols td.res { width: auto; }
+@media (max-width: 600px) { table.symbols thead { display: none; } table.symbols td.res { justify-self: end; } }
+.convert code.made { font-size: 15px; overflow-wrap: anywhere; }
 
 /* ---- race ---- */
 
